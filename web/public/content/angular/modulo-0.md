@@ -2,9 +2,7 @@
 
 **Objetivo:** dejar listo tu computador para programar en Angular: Node.js y npm, Visual Studio Code con su terminal, la Angular CLI y tu primera aplicación funcionando en el navegador.
 
-**Fuente:** documentación oficial de Angular 22 (requisitos y `ng new`). Probado el 8 de diciembre de 2026 en Linux con Node.js 22.23.5, npm 10.9.9 y Angular CLI 22.3.0: las preguntas de `ng new`, la lista de archivos que crea, lo que muestran `ng version` y `npm start`, y la página de bienvenida son los reales. Los instaladores de Windows y macOS no se pudieron probar aquí.
-
-En cada ejemplo ves, en orden, lo que haces y lo que responde la terminal, copiado de una instalación real. En tu computador los números de versión pueden ser más nuevos y el tiempo de cada comando cambia.
+En cada ejemplo ves, en orden, lo que haces y lo que responde la terminal. En tu computador los números de versión pueden ser más nuevos y el tiempo de cada comando cambia.
 
 ## Aprende construyendo
 
@@ -57,6 +55,13 @@ Ese mensaje es el de Linux. En Windows y macOS cambian las palabras, pero dice l
 2. Ábrelos de nuevo y repite `node -v`.
 3. Si sigue igual, reinstala Node.js y reinicia el computador.
 
+#### Comprueba que funciona
+
+1. Abre una terminal nueva, escribe `node -v` y presiona Enter. Debes ver: un número de versión que empieza con `v22` o `v24`, como `v22.23.5`.
+2. Escribe `npm -v` y presiona Enter. Debes ver: otro número, como `10.9.9`, sin ningún mensaje de error.
+
+**Si no ves eso:** sale `command not found` (o el aviso de Windows de que no reconoce `node`) → la terminal se abrió antes de instalar; ciérrala, ábrela de nuevo y repite. Si sigue igual, reinstala Node.js y reinicia el computador. Sale un número que empieza con `v18` o `v20` → tienes un Node.js viejo; instala la versión LTS de nodejs.org.
+
 ### Tema 2: Visual Studio Code y su terminal · Básico · 10 min
 
 #### Explicación
@@ -103,6 +108,13 @@ $ cat .vscode/extensions.json
 
 `angular.ng-template` es la extensión **Angular Language Service**. Cuando VS Code la sugiera abajo a la derecha, toca **Install**: completa el HTML de tus componentes y subraya en rojo los errores antes de guardar.
 
+#### Comprueba que funciona
+
+1. En VS Code usa **Terminal → New Terminal**, escribe `node -v` y presiona Enter. Debes ver: el mismo número del tema 1, por ejemplo `v22.23.5`.
+2. Cuando tengas el proyecto del tema 4, ábrelo con **File → Open Folder** y escribe `cat .vscode/extensions.json`. Debes ver: la línea `"recommendations": ["angular.ng-template"]`.
+
+**Si no ves eso:** `node` funciona en la terminal normal pero no en la de VS Code → VS Code estaba abierto cuando instalaste Node.js; ciérralo del todo y ábrelo otra vez. `cat` dice que el archivo no existe → abriste otra carpeta; vuelve a **File → Open Folder** y elige `mi-primera-app`, no la carpeta que la contiene.
+
 ### Tema 3: Angular CLI · Básico · 10 min
 
 #### Explicación
@@ -148,6 +160,13 @@ En Windows, PowerShell puede negarse a ejecutar `ng`: el mensaje dice que `ng.ps
 1. En PowerShell escribe `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y confirma.
 2. Cierra la terminal y ábrela de nuevo.
 3. Repite `ng version`: debe verse como en el ejemplo 1.
+
+#### Comprueba que funciona
+
+1. En la terminal escribe `ng version`. Debes ver: el dibujo grande que dice «Angular CLI» y, debajo, la línea `Angular CLI       : 22.3.0` (o una versión 22 más nueva).
+2. En la misma respuesta mira la línea de Node.js. Debes ver: el mismo número que te dio `node -v`, por ejemplo `Node.js           : 22.23.5`.
+
+**Si no ves eso:** la terminal no reconoce `ng` → la instalación no terminó o la terminal es anterior a ella; repite `npm install -g @angular/cli`, espera a que acabe y abre una terminal nueva. En Windows sale que `ng.ps1` no se puede cargar → ejecuta `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, cierra la terminal y ábrela de nuevo.
 
 ### Tema 4: Crear y arrancar tu aplicación · Básico · 20 min
 
@@ -272,3 +291,12 @@ Component update sent to client(s).
 ```
 
 `Changes detected` quiere decir que vio tu cambio; `Component update sent` que ya lo envió al navegador. Para apagar el servidor, en esa terminal presiona **Ctrl + C**; para encenderlo otra vez, `npm start`.
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng new mi-primera-app` y presiona Enter en las tres preguntas. Debes ver: muchas líneas que empiezan con `CREATE mi-primera-app/` y, al final, `✔ Packages installed successfully.`
+2. Escribe `cd mi-primera-app` y luego `npm start`. Debes ver: la línea `➜  Local:   http://localhost:4200/`.
+3. Abre `http://localhost:4200/` en el navegador. Debes ver: «Hello, mi-primera-app» y debajo «Congratulations! Your app is running. 🎉».
+4. Cambia el `<h1>` de `src/app/app.html` a `Hola` y guarda. Debes ver: en la terminal, `Component update sent to client(s).`, y en la página, «Hola, mi-primera-app», sin recargar.
+
+**Si no ves eso:** `npm start` se queja de que no encuentra `package.json` → no entraste a la carpeta; escribe `cd mi-primera-app` y repite. La página no cambia en el paso 4 → el archivo no está guardado (la pestaña de VS Code muestra un punto blanco) o cerraste la terminal del servidor; guarda con Ctrl + S y vuelve a correr `npm start`.

@@ -2,8 +2,6 @@
 
 **Objetivo:** conectar el servicio de Reparto con HTTP: agregar Spring Web, escribir `PedidoController` con `@RestController`, separar el JSON del dominio con records de request y response, traducir los errores del dominio a respuestas HTTP con `ProblemDetail` y probar todo con `curl`.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: el adaptador web), y documentación oficial de Spring Boot 4.2 (Spring Web MVC, `@RestControllerAdvice` y `ProblemDetail`). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: cada `./gradlew bootRun` y cada petición `curl` de este capítulo, con sus respuestas reales.
-
 **Para practicar:** el proyecto `reparto` del capítulo 12. Cada ejemplo muestra los archivos completos que cambian. Después de guardarlos, detén la aplicación con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y, en otra terminal, la petición `curl` del ejemplo. Tu id será distinto: es un UUID nuevo en cada pedido.
 
 ## Aprende construyendo
@@ -83,6 +81,14 @@ BUILD SUCCESSFUL in 2m 2s
 ```
 
 La aplicación crea sus beans (`PedidoService`, los adaptadores), dice `Started` y termina: `BUILD SUCCESSFUL`. No se queda esperando porque no hay ningún servidor que escuche peticiones. Eso es lo que agrega este capítulo.
+
+#### Comprueba que funciona
+
+1. En la carpeta `reparto` del capítulo 12 ejecuta `./gradlew bootRun`. Debes ver: `Started RepartoApplication in ...` y, enseguida, `BUILD SUCCESSFUL`. La aplicación se apaga sola porque todavía no tiene servidor web.
+2. Ejecuta `./gradlew test`. Debes ver: `RepartoApplicationTests > laAplicacionArranca() PASSED`.
+
+**Si no ves eso:** si sale `APPLICATION FAILED TO START` con `required a bean of type ... PedidoRepository`, quedó sin hacer el arreglo del tema 6 del capítulo 12 → devuelve el `@Bean` `pedidoRepository()` a `PedidoConfig`. Si aparecen líneas de `Pedido ... tarifa`, no borraste `PedidosDeEjemplo.java`.
+
 
 ### Tema 2: Spring Web: el servidor que escucha HTTP · Básico · 10 min
 
@@ -169,6 +175,14 @@ Date: Wed, 09 Dec 2026 03:24:46 GMT
 ```
 
 `-i` muestra también la línea de estado y los encabezados. El servidor responde, pero con `404 Not Found`: todavía no hay ninguna clase que atienda `/pedidos`. Eso es el tema 3.
+
+#### Comprueba que funciona
+
+1. Cambia las dos líneas de `dependencies` en `build.gradle`, guarda y ejecuta `./gradlew bootRun`. Debes ver: `Tomcat initialized with port 8080 (http)`, `Tomcat started on port 8080 (http)` y `Started RepartoApplication`. Esta vez la terminal se queda esperando, sin `BUILD SUCCESSFUL`.
+2. Con la aplicación encendida, abre otra terminal y ejecuta `curl -si localhost:8080/pedidos`. Debes ver: `HTTP/1.1 404` y en el cuerpo `"error":"Not Found","path":"/pedidos"`. El servidor responde, aunque aún nadie atiende esa ruta.
+
+**Si no ves eso:** si la aplicación sigue apagándose sola, Gradle no recargó las dependencias porque el archivo no se guardó → guarda `build.gradle` y vuelve a ejecutar. Si dice `Port 8080 was already in use`, quedó otra aplicación encendida → ciérrala con Ctrl+C en su terminal.
+
 
 ### Tema 3: @RestController y @PostMapping · Básico · 15 min
 
@@ -279,6 +293,14 @@ Date: Tue, 08 Dec 2026 23:01:10 GMT
 ```
 
 La primera línea ahora dice `201`. El cuerpo sigue mostrando el dominio por dentro; el tema 4 lo separa.
+
+#### Comprueba que funciona
+
+1. Guarda `PedidoController.java` del ejemplo 1, detén la aplicación con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y, en otra terminal, envía el `curl` del ejemplo. Debes ver: `{"id":{"valor":"<un id>"},"tarifa":{"pesos":9000}}`. Spring devolvió los records del dominio tal cual.
+2. Cambia el controlador por la versión del ejemplo 2, reinicia y envía el `curl` con `-si`. Debes ver: la primera línea `HTTP/1.1 201` y el mismo cuerpo de antes.
+
+**Si no ves eso:** si sigues recibiendo `404`, no reiniciaste `bootRun` después de guardar → Ctrl+C y vuelve a arrancar. Si el `curl` responde `415`, falta `-H 'Content-Type: application/json'`. En Windows, si el JSON da error de comillas, ejecuta el `curl` desde Git Bash.
+
 
 ### Tema 4: DTOs de request y response y su mapeo · Básico · 20 min
 
@@ -518,6 +540,15 @@ $ curl -s localhost:8080/pedidos/46362ee0-2ac3-4ed8-a562-0b8c19204b79
 
 El primer `curl` crea el pedido; el segundo usa su id (el tuyo será otro). `PedidoResponse` decide qué se muestra: el destino como texto, el estado como `CREADO` y el conductor en `null` porque todavía no tiene uno.
 
+#### Comprueba que funciona
+
+1. Guarda `CrearPedidoRequest.java`, `PedidoCreadoResponse.java` y el controlador del ejemplo 1, reinicia y envía el `curl` del ejemplo. Debes ver: `HTTP/1.1 201` y `{"id":"<un id>","tarifa":9000}`, ya sin `valor` ni `pesos`.
+2. Guarda los cuatro archivos del ejemplo 2, reinicia y crea un pedido con el primer `curl`. Debes ver: `{"id":"<un id>","tarifa":9000}`. Copia ese id.
+3. Ejecuta `curl -s localhost:8080/pedidos/` seguido de tu id. Debes ver: `"cliente":"Ana Gómez","destino":"Calle 80 # 15-20, Bogotá","pesoKg":2,"tarifa":9000,"estado":"CREADO","conductor":null`.
+
+**Si no ves eso:** si el GET responde `404` o `500`, usaste un id de antes de reiniciar → el repositorio está en memoria y se vacía en cada arranque; crea el pedido otra vez y usa ese id. Si `PedidoService` no compila, le falta `implements ConsultarPedidoUseCase` o su método `consultar`.
+
+
 ### Tema 5: Errores del dominio a HTTP con ProblemDetail · Intermedio · 20 min
 
 #### Explicación
@@ -657,6 +688,15 @@ Date: Tue, 08 Dec 2026 23:10:14 GMT
 
 Cada excepción del dominio tiene su código HTTP en un solo lugar del adaptador web. `Pedido` y `PedidoService` siguen sin saber que existe HTTP.
 
+#### Comprueba que funciona
+
+1. Con el código del tema 4, envía el pedido de 80 kg y luego el GET al id `00000000-0000-0000-0000-000000000001`. Debes ver: `HTTP/1.1 500` en los dos, y en la terminal de `bootRun` las líneas `ReglaDeNegocioException: El peso debe estar entre 1 y 50 kg: 80` y `PedidoNoEncontradoException: No existe el pedido ...`.
+2. Guarda `ErroresWeb.java` del ejemplo 2, reinicia y repite el pedido de 80 kg. Debes ver: `HTTP/1.1 422` y `{"detail":"El peso debe estar entre 1 y 50 kg: 80","status":422,"title":"Unprocessable Content"}`.
+3. Cambia `ErroresWeb.java` por la versión del ejemplo 3, reinicia y repite el GET. Debes ver: `HTTP/1.1 404` y `"detail":"No existe el pedido 00000000-0000-0000-0000-000000000001"`.
+
+**Si no ves eso:** si después de agregar `ErroresWeb` sigue el `500`, a la clase le falta `@RestControllerAdvice` o quedó fuera del paquete `co.reparto.pedidos` → revisa la anotación y la ruta. Si el `Content-Type` no dice `application/problem+json`, el método no devuelve un `ProblemDetail`.
+
+
 ### Tema 6: El error más común: el JSON no coincide con el request · Básico · 10 min
 
 #### Explicación
@@ -712,3 +752,10 @@ Date: Tue, 08 Dec 2026 23:10:58 GMT
 ```
 
 Con `"pesoKg"`, el mismo pedido responde `201`. El record `CrearPedidoRequest` es el contrato de tu API: quien la use debe enviar exactamente esos nombres.
+
+#### Comprueba que funciona
+
+1. Con el código del tema 5, envía el pedido con `"peso":2` en vez de `"pesoKg":2`. Debes ver: `HTTP/1.1 400` y, en la terminal de `bootRun`, `JSON parse error: Cannot map `null` into type `int``.
+2. Envía el mismo pedido con `"pesoKg":2`. Debes ver: `HTTP/1.1 201` y `{"id":"<un id>","tarifa":9000}`. El nombre del campo es el contrato.
+
+**Si no ves eso:** si en el paso 1 responde `201`, escribiste `pesoKg` sin querer → el ejemplo usa `peso` a propósito. Si no encuentras el mensaje de Jackson, búscalo en la terminal donde corre `bootRun`, no en la del `curl`: aparece en una línea `WARN`.

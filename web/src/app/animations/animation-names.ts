@@ -511,4 +511,11 @@ export const ANIMATION_TITLES: Record<string, string> = {
   'sb17-docker-capas': 'Despliegue: imagen Docker por capas',
   'sb17-cds': 'Despliegue: arranque más rápido con CDS',
   'sb17-error-interna': 'Modulith: usar una clase interna de otro módulo',
+  'sb18-donde-estamos': 'Proyecto final: el punto de partida',
+  'sb18-entregar': 'Proyecto final: entregar un pedido',
+  'sb18-evento': 'Proyecto final: el evento PedidoEntregado',
+  'sb18-punta-a-punta': 'Proyecto final: la prueba de punta a punta',
+  'sb18-flujo-curl': 'Proyecto final: todo el flujo con curl',
+  'sb18-docker': 'Proyecto final: la imagen Docker',
+  'sb18-error-docker': 'Proyecto final: Docker no encuentra la base',
 };

@@ -2,8 +2,6 @@
 
 **Objetivo:** leer la configuración de `reparto-api` en un record tipado y validado, y ver por dentro la aplicación encendida: su salud y su información con Actuator, sus métricas con Micrometer (incluido un contador propio) y sus logs en formato JSON.
 
-**Fuente:** documentación oficial de Spring Boot 4.2 («Externalized Configuration: Type-safe Configuration Properties», «Production-ready Features: Endpoints, Metrics» y «Logging: Structured Logging»). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.9.3: cada `./gradlew bootRun`, cada `curl` y cada error de arranque de este capítulo, con sus respuestas reales.
-
 **Para practicar:** el proyecto `reparto-api` tal como quedó en el capítulo 6. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa, detén la aplicación con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y, en otra terminal, los `curl` del ejemplo. Los números de pedido y las horas serán otros en tu equipo.
 
 ## Aprende construyendo
@@ -57,6 +55,13 @@ HTTP/1.1 404
 ```
 
 `404`: todavía no existe `/actuator`. Lo agregas en el tema 4.
+
+#### Comprueba que funciona
+
+1. Arranca el proyecto del capítulo 6 sin cambiar nada y crea un pedido con el `POST` del Ejemplo 1. Debes ver: un JSON con `"cliente":"Ana Gómez"` y `"estado":"CREADO"`.
+2. Ejecuta `curl -si localhost:8080/actuator | head -1`. Debes ver: `HTTP/1.1 404`: todavía no hay tablero.
+
+**Si no ves eso:** responde `401` → tu proyecto tiene la seguridad del capítulo 6 y `curl` no manda usuario; agrega `-u operador:operador123` a cada `curl`. `curl` no muestra nada → la aplicación no está corriendo o no ha terminado de arrancar; espera `Started RepartoApiApplication`.
 
 ### Tema 2: @ConfigurationProperties con records · Básico · 15 min
 
@@ -241,6 +246,14 @@ $ curl -s "localhost:8080/tarifas?km=5"
 
 Ahora el tiempo máximo es 60 minutos. No compilaste nada distinto: cambió la configuración. Lo mismo lograrías sin tocar el archivo, con la variable de entorno `REPARTO_TIEMPOMAXIMO=1h`.
 
+#### Comprueba que funciona
+
+1. Guarda `RepartoProperties`, pon `@ConfigurationPropertiesScan` en la clase principal, guarda `TarifaController` y el bloque `reparto` en `application.yml`. Reinicia y ejecuta `curl -s "localhost:8080/tarifas?km=5"`. Debes ver: `{"km":5,"valor":9000}`.
+2. Agrega `tiempoMaximo` con `@DefaultValue("45m")`, reinicia y repite. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":45}`.
+3. Agrega `tiempo-maximo: 1h` en `application.yml`, reinicia y repite. Debes ver: `"minutosMaximos":60`, sin haber cambiado el código.
+
+**Si no ves eso:** sale `"valor":0` → la clave del YAML está mal escrita o fuera de `reparto:` (debe ser `tarifa-base` con dos espacios de sangría). La aplicación no arranca porque no hay un bean de `RepartoProperties` → falta `@ConfigurationPropertiesScan` en `RepartoApiApplication`.
+
 ### Tema 3: Validar la configuración con @Validated · Básico · 10 min
 
 #### Explicación
@@ -374,6 +387,14 @@ $ curl -s "localhost:8080/tarifas?km=5"
 ```
 
 Las reglas siguen ahí; simplemente se cumplen.
+
+#### Comprueba que funciona
+
+1. Pon `@Validated` y las reglas `@Min` en el record, escribe `tarifa-base: 500` y arranca. Debes ver: `APPLICATION FAILED TO START`, `Property: reparto.tarifaBase`, `Value: "500"` y `Reason: must be greater than or equal to 1000`.
+2. Corrige la tarifa, borra `valor-km` y arranca. Debes ver: `Property: reparto.valorKm` y `Value: "0"`.
+3. Escribe los valores correctos del Ejemplo 3, arranca y ejecuta `curl -s "localhost:8080/tarifas?km=5"`. Debes ver: `{"km":5,"valor":9000,"minutosMaximos":60}`.
+
+**Si no ves eso:** arranca con `500` sin quejarse → falta `@Validated` en el record, o el `import` de `@Min` no es de `jakarta.validation.constraints`. El error dice otro número de línea → es normal si tu `application.yml` tiene más o menos líneas; lo que importa es la propiedad y el valor.
 
 ### Tema 4: Spring Boot Actuator: /actuator/health e /actuator/info · Básico · 15 min
 
@@ -567,6 +588,15 @@ $ curl -s localhost:8080/actuator/info
 
 `app` sale de `application.yml` (por `management.info.env.enabled`), y `build` sale del archivo que generó `buildInfo()`. Así sabes qué versión exacta está corriendo en cada servidor.
 
+#### Comprueba que funciona
+
+1. Agrega `spring-boot-starter-actuator`, reinicia y ejecuta `curl -s localhost:8080/actuator/health`. Debes ver: `{"groups":["liveness","readiness"],"status":"UP"}`.
+2. Ejecuta `curl -si localhost:8080/actuator/info`. Debes ver: `HTTP/1.1 404`, porque solo `health` está expuesto.
+3. Agrega el bloque `management` con `show-details`, reinicia y repite el `health`. Debes ver: `"db":{"details":{"database":"PostgreSQL"` y `"status":"UP"`.
+4. Agrega `info.app`, la exposición de `info` y `springBoot { buildInfo() }`, reinicia y ejecuta `curl -s localhost:8080/actuator/info`. Debes ver: `{"app":{"nombre":"Reparto API",…}` y `"build":{"artifact":"reparto-api"`.
+
+**Si no ves eso:** `health` responde `"status":"DOWN"` → mira qué componente está `DOWN`; casi siempre es `db` porque Docker está cerrado. `info` no trae `app` → falta `management.info.env.enabled: true`.
+
 ### Tema 5: Métricas con Micrometer · Intermedio · 15 min
 
 #### Explicación
@@ -682,6 +712,13 @@ $ curl -s localhost:8080/actuator/metrics/reparto.pedidos.creados
 ```
 
 Dos pedidos, `COUNT` 2.0. El contador vive en memoria: al reiniciar la aplicación vuelve a cero. Guardar la historia es trabajo del sistema que lee las métricas, no de la aplicación.
+
+#### Comprueba que funciona
+
+1. Agrega `metrics` a `include`, reinicia, crea un pedido y ejecuta `curl -s "localhost:8080/actuator/metrics/http.server.requests?tag=uri:/pedidos&tag=method:POST"`. Debes ver: `{"tag":"status","values":["201"]}` y `{"statistic":"COUNT","value":1.0}`.
+2. Cambia `PedidoService` para registrar el contador, reinicia y crea dos pedidos. Ejecuta `curl -s localhost:8080/actuator/metrics/reparto.pedidos.creados`. Debes ver: `{"statistic":"COUNT","value":2.0}` y `"name":"reparto.pedidos.creados"`.
+
+**Si no ves eso:** `/actuator/metrics/reparto.pedidos.creados` da `404` → no reiniciaste después de cambiar `PedidoService`, o el nombre en `Counter.builder(...)` no es exactamente `reparto.pedidos.creados`. `http.server.requests` da `404` con los filtros → falta la comilla doble alrededor de la URL.
 
 ### Tema 6: Logs estructurados (logging.structured.format.console) · Intermedio · 10 min
 
@@ -904,6 +941,14 @@ $ LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs ./gradlew bootRun
 
 Sin la variable, el log es texto y dice solo `Pedido creado`: los campos de `addKeyValue` no salen en el formato de texto, solo en los formatos estructurados. Con `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`, el mismo código escribe JSON con `pedidoId` y `cliente`. En el resto del curso los logs se muestran en texto.
 
+#### Comprueba que funciona
+
+1. Agrega el `Logger` a `PedidoService`, reinicia y crea un pedido. Debes ver: en el log, `INFO … co.reparto.api.pedido.PedidoService      : Pedido 12 creado para Ana Gómez` (con tu número).
+2. Agrega `logging.structured.format.console: ecs`, reinicia y crea otro pedido. Debes ver: una línea que empieza con `{"@timestamp":` y contiene `"message":"Pedido 13 creado para An…` (con tu número).
+3. Cambia el log por `addKeyValue`, quita el bloque `logging` y arranca con `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs ./gradlew bootRun`. Debes ver: `"message":"Pedido creado"` y un campo `"pedidoId"`.
+
+**Si no ves eso:** el log sigue en texto después del paso 2 → el bloque `logging` quedó dentro de `spring:`; debe ir al nivel raíz del YAML. En Windows la variable de entorno no funciona así → en PowerShell escribe antes `$env:LOGGING_STRUCTURED_FORMAT_CONSOLE="ecs"`.
+
 ### Tema 7: El error más común: el endpoint de Actuator no está expuesto · Básico · 10 min
 
 #### Explicación
@@ -984,3 +1029,11 @@ $ curl -s localhost:8080/actuator/loggers/co.reparto.api
 ```
 
 Ahora responde. El primer `curl` dice que el nivel efectivo es `INFO`; el `POST` lo cambia a `DEBUG` (respuesta `204`, sin cuerpo) y el último lo confirma, sin reiniciar. En producción, ese poder de cambiar la aplicación por HTTP se protege con Spring Security, como viste en el capítulo 6.
+
+#### Comprueba que funciona
+
+1. Con el código del tema 6, ejecuta `curl -si localhost:8080/actuator/loggers/co.reparto.api`. Debes ver: `HTTP/1.1 404` y `"path":"/actuator/loggers/co.reparto.api"`.
+2. Agrega `loggers` a `include`, reinicia y repite. Debes ver: `{"effectiveLevel":"INFO"}`.
+3. Manda el `POST` con `{"configuredLevel":"DEBUG"}` y vuelve a consultar. Debes ver: `HTTP/1.1 204` y luego `{"configuredLevel":"DEBUG","effectiveLevel":"DEBUG"}`, sin reiniciar.
+
+**Si no ves eso:** sigue el `404` → escribiste `logger` en singular o lo agregaste en otra lista; debe ir en `management.endpoints.web.exposure.include`. El `POST` responde `415` → falta `-H 'Content-Type: application/json'`.

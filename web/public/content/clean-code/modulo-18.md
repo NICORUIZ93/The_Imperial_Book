@@ -2,8 +2,6 @@
 
 **Objetivo:** recorrer el servicio de pedidos de Reparto terminado (dominio, casos de uso, adaptadores, módulos y pruebas), usarlo de punta a punta con `./gradlew :adapters:bootRun` y `curl`, ver sus reglas desde HTTP, y reconocer la hexagonal de mentira y los casos en que no conviene usar arquitectura hexagonal.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture»), Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: estrategias de mapeo y atajos conscientes), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0, Gradle 9.2.1 y Docker: `./gradlew test` con sus 25 pruebas en verde (incluida la de PostgreSQL con Testcontainers), `./gradlew :adapters:bootRun` con cada `curl` de este capítulo, y los ejemplos de Java puro con `java Archivo.java`.
-
 **Para practicar:** el proyecto `reparto` como quedó en el capítulo 17. Los ejemplos de la hexagonal de mentira y de las capas que pasan datos son archivos sueltos: guárdalos en cualquier carpeta y ejecútalos con `java Mentira.java` o `java Mapeos.java`.
 
 ## Aprende construyendo
@@ -88,6 +86,14 @@ $ find . -type f \( -name "*.gradle" -o -name "*.java" \) | sort
 
 Tres módulos, cada paquete en su lugar. Los archivos de `src/main` son exactamente los que escribiste en los capítulos 10 a 16; los de `src/test`, los del capítulo 17.
 
+#### Comprueba que funciona
+
+1. En la raíz del proyecto `reparto` del capítulo 17 ejecuta `./gradlew :domain:test`. Debes ver: las once pruebas de `DineroTest` y `PedidoTest` en `PASSED` y `BUILD SUCCESSFUL`.
+2. Ejecuta `find . -type f \( -name "*.gradle" -o -name "*.java" \) | sort`. Debes ver: la misma lista del ejemplo, con tres módulos y, entre las pruebas, `PedidoPostgresTest.java`, `PedidoServiceTest.java` y `PedidoTest.java`.
+
+**Si no ves eso:** si en el paso 1 fallan cinco pruebas de tarifa, quedó `POR_KILO` en `1_000` del ejemplo 3 del tema 2 del capítulo 17 → vuelve a `1_500`. Si en la lista falta algún archivo de prueba, regresa al tema del capítulo 17 donde se escribe y guárdalo en su ruta.
+
+
 ### Tema 2: El ciclo completo con bootRun y curl · Básico · 15 min
 
 #### Explicación
@@ -152,6 +158,15 @@ $ ./gradlew :adapters:bootRun
 ```
 
 Cada petición pasó por el adaptador web, un puerto de entrada, `PedidoService`, el dominio y los adaptadores de salida. El pedido cambió de estado solo por los métodos de `Pedido`.
+
+#### Comprueba que funciona
+
+1. Ejecuta `./gradlew :adapters:bootRun`. Debes ver: `> Task :domain:compileJava`, `> Task :application:compileJava`, `> Task :adapters:bootRun`, `Tomcat started on port 8080 (http)` y `Started RepartoApplication`.
+2. En otra terminal envía los cuatro `curl` del ejemplo 2 (crear, consultar, asignar y entregar), usando tu id. Debes ver: el estado pasar por `"estado":"CREADO"`, `"estado":"ASIGNADO"` y `"estado":"ENTREGADO"`.
+3. Mira la terminal de `bootRun`. Debes ver: `Aviso para Ana Gómez: Tu pedido fue entregado en Calle 80 # 15-20, Bogotá`.
+
+**Si no ves eso:** si `./gradlew bootRun` sin el prefijo `:adapters:` no hace nada útil, es lo esperado: la aplicación vive en el módulo `adapters`. Si el aviso no sale en el log, arrancaste con la propiedad de `mensajes.py` → arranca sin `--args`. Si un `curl` responde `404`, el id no es el que te devolvió el primer `curl`.
+
 
 ### Tema 3: Las reglas del ciclo vistas desde HTTP · Intermedio · 15 min
 
@@ -219,6 +234,16 @@ Date: Wed, 09 Dec 2026 03:20:46 GMT
 
 El conductor en blanco se rechaza; con `Carlos Ruiz` pasa a `ASIGNADO`; una segunda asignación choca con la regla del estado; y un id inventado responde `404`. Ninguna de estas reglas está escrita en el controlador.
 
+#### Comprueba que funciona
+
+1. Con la aplicación encendida, crea un pedido y, sin asignar conductor, envía `curl -si -X POST .../entrega`. Debes ver: `HTTP/1.1 422` y `{"detail":"Solo se entrega un pedido ASIGNADO; este está CREADO","status":422,"title":"Unprocessable Content"}`.
+2. Con el mismo pedido, asigna un conductor en blanco (`{"conductor":"  "}`). Debes ver: `HTTP/1.1 422` y `"detail":"El conductor es obligatorio"`.
+3. Asigna `Carlos Ruiz` dos veces. Debes ver: la primera vez `"estado":"ASIGNADO"`, y la segunda `HTTP/1.1 422` con `"detail":"Solo se asigna conductor a un pedido CREADO; este está ASIGNADO"`.
+4. Consulta `curl -si localhost:8080/pedidos/00000000-0000-0000-0000-000000000001`. Debes ver: `HTTP/1.1 404` y `"detail":"No existe el pedido 00000000-0000-0000-0000-000000000001"`.
+
+**Si no ves eso:** si alguna regla responde `500` en vez de `422`, el dominio lanza otra excepción que no es `ReglaDeNegocioException` → revísalo en `Pedido.java`. Si el conductor en blanco queda asignado, `asignarConductor` revisa `null` pero no `isBlank()`.
+
+
 ### Tema 4: Todas las pruebas en verde · Básico · 10 min
 
 #### Explicación
@@ -271,6 +296,14 @@ BUILD SUCCESSFUL in 22s
 ```
 
 25 pruebas, de la más rápida (el dominio, sin Spring) a la más completa (PostgreSQL en Docker). Las de `domain` y `application` no necesitan Spring; eso es posible porque el centro no depende de nada de afuera.
+
+#### Comprueba que funciona
+
+1. Ejecuta `docker info`. Debes ver: la información del servidor de Docker, sin un error de conexión. `PedidoPostgresTest` lo necesita.
+2. Ejecuta `./gradlew test` en la raíz del proyecto. Debes ver: 25 líneas en `PASSED`, de `ArquitecturaTest > elDominioNoConoceANadie PASSED` a `PedidoTest > unPedidoNuevoNaceCreadoYConSuTarifa() PASSED`, y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si solo falla `PedidoPostgresTest`, Docker está apagado → enciéndelo y repite. Si aparecen menos de 25 líneas, falta algún archivo de prueba del capítulo 17 o quedó en `src/main` en vez de `src/test`. Si `PedidoControllerTest` falla con `No qualifying bean`, le falta un `@MockitoBean`.
+
 
 ### Tema 5: El error más común: la hexagonal de mentira · Intermedio · 15 min
 
@@ -356,6 +389,15 @@ INSERT pedido de Ana Gómez, 80 kg
 
 Se guardó un pedido imposible. En Reparto, el mismo pedido choca con `Pedido.crear` y responde `422` (capítulo 13). Las interfaces no protegen nada; las reglas en el centro, sí.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 como `Mentira.java` en cualquier carpeta y ejecuta `java Mentira.java`. Debes ver: `INSERT pedido de Ana Gómez, 2 kg` y la traza con `PedidoOutputAdapter.crear`, `PedidoInputPortImpl.crear` y `PedidoController.crear`.
+2. Cambia la línea de `main` por `controlador.crear("Ana Gómez", 80);` y ejecuta. Debes ver: `INSERT pedido de Ana Gómez, 80 kg`. Cuatro capas y el pedido imposible pasó.
+3. Compara con el proyecto real: con `bootRun` encendido, envía el pedido de 80 kg con `curl -si` a `/pedidos`. Debes ver: `HTTP/1.1 422` y `"detail":"El peso debe estar entre 1 y 50 kg: 80"`, como en el capítulo 13.
+
+**Si no ves eso:** si en el paso 1 no sale la traza, falta la línea `Thread.dumpStack();` en el adaptador de salida. Si Java dice que no encuentra la clase principal, `Mentira` no es la primera clase del archivo → déjala arriba, como en el ejemplo.
+
+
 ### Tema 6: Capas que solo pasan datos · Intermedio · 10 min
 
 #### Explicación
@@ -428,6 +470,15 @@ PedidoEntidad[cliente=Ana Gómez, pesoKg=2, telefono=300 123 4567]
 ```
 
 Ocho cambios para un dato que nadie transforma.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 como `Mapeos.java` y ejecuta `java Mapeos.java`. Debes ver: `PedidoEntidad[cliente=Ana Gómez, pesoKg=2]`.
+2. Agrega `String telefono` a los cuatro records y ejecuta sin tocar los mapeos. Debes ver: `error: constructor PedidoComando in record PedidoComando cannot be applied to given types;` y `3 errors`.
+3. Corrige los tres mapeos con `r.telefono()`, `c.telefono()` y `m.telefono()`, pasa el teléfono al crear el request y ejecuta. Debes ver: `PedidoEntidad[cliente=Ana Gómez, pesoKg=2, telefono=300 123 4567]`.
+
+**Si no ves eso:** si en el paso 3 sale `telefono=null`, uno de los tres mapeos sigue sin pasar el teléfono → revísalos en orden. Si quedan errores de compilación, el `main` todavía crea el `PedidoRequest` con dos valores: agrégale `"300 123 4567"`.
+
 
 ### Tema 7: Cuándo NO usar hexagonal · Básico · 10 min
 
@@ -548,3 +599,11 @@ BUILD SUCCESSFUL in 8s
 ```
 
 Si mañana Reparto decide que una ciudad con pedidos sin entregar no se puede desactivar, esa es la primera regla y el momento de darle su propio dominio. No antes.
+
+#### Comprueba que funciona
+
+1. Guarda `Ciudad.java`, `CiudadRepository.java` y `CiudadController.java` en `adapters/src/main/java/co/reparto/pedidos/ciudades/`, arranca con `./gradlew :adapters:bootRun` y crea Bogotá y Medellín con los dos `curl` del ejemplo. Debes ver: `{"activa":true,"id":1,"nombre":"Bogotá"}` y `{"activa":true,"id":2,"nombre":"Medellín"}`.
+2. Ejecuta `curl -s localhost:8080/ciudades`. Debes ver: `[{"activa":true,"id":1,"nombre":"Bogotá"},{"activa":true,"id":2,"nombre":"Medellín"}]`.
+3. Ejecuta `./gradlew :adapters:test --tests '*ArquitecturaTest'`. Debes ver: las cuatro reglas en `PASSED`. Un CRUD simple sin hexágono no rompe la arquitectura.
+
+**Si no ves eso:** si el `POST /ciudades` responde `404`, no reiniciaste `bootRun` después de guardar los archivos, o quedaron fuera del paquete `co.reparto.pedidos`. Si los ids no empiezan en 1, ya habías creado ciudades antes en esa misma ejecución: reinicia la aplicación y repite.

@@ -2,8 +2,6 @@
 
 **Objetivo:** crear un proyecto Gradle con JUnit 5 y AssertJ, escribir pruebas con la estructura Dado-Cuando-Entonces y nombres que explican, usar pruebas parametrizadas, construir un cálculo de tarifa con TDD (rojo, verde, refactor) y lograr que las pruebas no dependan unas de otras.
 
-**Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 9) y de Kent Beck (TDD), la guía de usuario de JUnit 5, la documentación de AssertJ y la de Gradle. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1, JUnit 5.14.5 y AssertJ 3.27.7: cada ejemplo se ejecutó con `./gradlew test` en el proyecto `reparto-pruebas`; las salidas son las reales, recortadas a las pruebas y al resultado del build.
-
 **Para practicar:** crea el proyecto `reparto-pruebas` del tema 1. El código va en `src/main/java/co/reparto/` y las pruebas en `src/test/java/co/reparto/`. Copia los archivos completos de cada ejemplo (la ruta de arriba de cada bloque dice dónde va) y ejecuta `./gradlew test` en macOS y Linux, o `gradlew test` en Windows. Debe salir lo mismo que en el bloque de salida (solo cambian los segundos).
 
 ## Aprende construyendo
@@ -175,6 +173,15 @@ BUILD SUCCESSFUL in 11s
 
 Gradle corre todas las clases de prueba que encuentra en `src/test/java`: por eso salen las dos.
 
+#### Comprueba que funciona
+
+1. Dentro de `reparto-pruebas`, con `settings.gradle` y `build.gradle` ya creados, ejecuta los comandos del ejemplo 1 y luego `ls` (en Windows, `dir`). Debes ver: `BUILD SUCCESSFUL` y en la lista `gradlew`, `gradlew.bat`, la carpeta `gradle` y `src`.
+2. Guarda `PrimeraPruebaTest.java` en `src/test/java/co/reparto/` y ejecuta `./gradlew test` (en Windows, `gradlew test`). Debes ver: `PrimeraPruebaTest > sumaDePrueba() PASSED` y `BUILD SUCCESSFUL`.
+3. Agrega `CalculadoraDeTarifa.java` en `src/main/java/co/reparto/` y su prueba en `src/test/java/co/reparto/`, y ejecuta otra vez. Debes ver: `CalculadoraDeTarifaTest > envioNormalDe3KilosCuesta8600() PASSED` y también la línea de `PrimeraPruebaTest`.
+
+**Si no ves eso:** si `gradle wrapper` no se reconoce, Gradle no está instalado → instálalo o crea el proyecto desde IntelliJ IDEA con Build system Gradle. Si `./gradlew test` termina en `BUILD SUCCESSFUL` sin ninguna línea `PASSED`, la prueba quedó fuera de `src/test/java/co/reparto/` → muévela a esa ruta exacta.
+
+
 ### Tema 2: Estructura Arrange-Act-Assert (Dado-Cuando-Entonces) · Básico · 15 min
 
 #### Explicación
@@ -336,6 +343,15 @@ BUILD FAILED in 16s
 
 Solo falla `envioExpress`, y dice qué esperaba (`12600`) y qué recibió (`8600`): el problema está en el recargo, no en la tarifa base.
 
+#### Comprueba que funciona
+
+1. Copia los dos archivos del ejemplo 1 y ejecuta `./gradlew test`. Debes ver: `CalculadoraDeTarifaTest > envioNormal() PASSED`.
+2. Cambia la prueba por la del ejemplo 2 y ejecuta. Debes ver: dos líneas, `envioExpress() PASSED` y `envioNormal() PASSED`, en cualquier orden.
+3. Borra el recargo express de `CalculadoraDeTarifa.java`, como en el ejemplo 3, y ejecuta. Debes ver: `envioExpress() FAILED`, `expected: 12600L`, `but was: 8600L` y `envioNormal() PASSED`. Vuelve a poner el recargo y ejecuta: las dos deben quedar en `PASSED`.
+
+**Si no ves eso:** si en el paso 3 todo sigue en `PASSED`, el archivo no quedó guardado o borraste el recargo en otra copia de la clase → revisa que editas el de `src/main`. Si el orden de las líneas cambia, no pasa nada: JUnit no promete un orden.
+
+
 ### Tema 3: Nombres de pruebas y @DisplayName · Básico · 10 min
 
 #### Explicación
@@ -490,6 +506,15 @@ BUILD SUCCESSFUL in 15s
 ```
 
 Gradle muestra la frase en lugar del nombre del método.
+
+#### Comprueba que funciona
+
+1. Copia los archivos del ejemplo 1 y ejecuta `./gradlew test`. Debes ver: `test1() PASSED` y `test2() PASSED`, que no dicen qué se probó.
+2. Cambia la prueba por la del ejemplo 2 y ejecuta. Debes ver: `envioNormalDe3KilosCuesta8600() PASSED` y `envioExpressSumaRecargoDe4000() PASSED`.
+3. Cambia por el ejemplo 3, con `@DisplayName`, y ejecuta. Debes ver: `Un envío express suma 4000 de recargo PASSED` y `Un envío normal de 3 kg cuesta 8600 PASSED`.
+
+**Si no ves eso:** si en el paso 3 siguen saliendo los nombres de los métodos, falta `import org.junit.jupiter.api.DisplayName;` o la anotación quedó debajo del método → ponla encima, junto a `@Test`. Si salen los nombres viejos `test1`, Gradle no recompiló porque no guardaste el archivo.
+
 
 ### Tema 4: Aserciones con AssertJ · Básico · 15 min
 
@@ -669,6 +694,15 @@ BUILD SUCCESSFUL in 1m 49s
 
 `contains` revisa que esté, sin importar dónde; `containsExactly` revisa todos los elementos y también el orden.
 
+#### Comprueba que funciona
+
+1. Copia los archivos del ejemplo 1 y ejecuta `./gradlew test`. Debes ver: `envioExpressDe3Kilos() PASSED`.
+2. Cambia la prueba por la del ejemplo 2 y ejecuta. Debes ver: `pesoCeroSeRechaza() PASSED` junto a la anterior.
+3. Agrega `Bodega.java` y `BodegaTest.java` del ejemplo 3 y ejecuta. Debes ver: `BodegaTest > guardaLosPedidosEnElOrdenEnQueLlegan() PASSED` y las dos pruebas de la calculadora.
+
+**Si no ves eso:** si sale `cannot find symbol: method assertThatThrownBy`, falta su `import static` arriba de la prueba. Si `isBetween` no compila, escribiste `10000` y `20000` sin la `L` → la tarifa es `long`, usa `10000L` y `20000L`.
+
+
 ### Tema 5: Pruebas parametrizadas con @ParameterizedTest · Intermedio · 15 min
 
 #### Explicación
@@ -825,6 +859,15 @@ BUILD SUCCESSFUL in 1m 49s
 ```
 
 `longs = {...}` porque el parámetro es `long`; para texto sería `strings = {...}`.
+
+#### Comprueba que funciona
+
+1. Copia los archivos del ejemplo 1 y ejecuta `./gradlew test`. Debes ver: tres líneas, de `[1] 1, false, 6200 PASSED` a `[3] 3, true, 12600 PASSED`.
+2. Cambia la prueba por la del ejemplo 2 y ejecuta. Debes ver: cuatro líneas con nombre, la última `10 kg, express: true -> 21000 PASSED`. El caso nuevo fue solo una fila.
+3. Cambia por el ejemplo 3, con `@ValueSource`, y ejecuta. Debes ver: `0 kg se rechaza PASSED`, `-1 kg se rechaza PASSED` y `-50 kg se rechaza PASSED`.
+
+**Si no ves eso:** si sale `cannot find symbol: class ParameterizedTest`, falta la dependencia `junit-jupiter` del tema 1 o su `import` → revisa los dos. Si en el paso 3 Gradle dice que no puede convertir el valor, usaste `ints = {...}` con un parámetro `long` → cámbialo a `longs = {...}`.
+
 
 ### Tema 6: TDD: rojo, verde, refactor · Intermedio · 25 min
 
@@ -1015,6 +1058,15 @@ BUILD SUCCESSFUL in 21s
 
 La misma salida: el refactor cambió cómo se lee el código, no lo que hace. Ese es el ciclo completo.
 
+#### Comprueba que funciona
+
+1. Copia los archivos del ejemplo 1 (la prueba usa `calcular(3, true)` y la clase aún no lo acepta) y ejecuta `./gradlew test`. Debes ver: `error: method calcular in class CalculadoraDeTarifa cannot be applied to given types;` y `BUILD FAILED`. Eso es el rojo.
+2. Cambia los archivos por los del ejemplo 2 y ejecuta. Debes ver: `unKiloCuesta6200() PASSED`, `expressSuma4000() PASSED` y `tresKilosCuestan8600() PASSED`. Eso es el verde.
+3. Cambia solo `CalculadoraDeTarifa.java` por el del ejemplo 3, con `RECARGO_EXPRESS`, y ejecuta. Debes ver: las mismas tres líneas en `PASSED`. El refactor no cambió el resultado.
+
+**Si no ves eso:** si en el paso 2 sale el mismo error del paso 1, la prueba se actualizó pero la clase no → guarda `CalculadoraDeTarifa.java` con el parámetro `esExpress`. Si en el paso 2 fallan `unKiloCuesta6200` o `tresKilosCuestan8600`, a sus llamadas les falta el `false`.
+
+
 ### Tema 7: Pruebas que no se pisan · Intermedio · 15 min
 
 #### Explicación
@@ -1193,6 +1245,16 @@ BUILD SUCCESSFUL in 14s
 ```
 
 No se repite `new Bodega()` en cada prueba, y aun así ninguna ve lo que dejó la otra.
+
+#### Comprueba que funciona
+
+1. Copia los archivos del ejemplo 1 y ejecuta `./gradlew test`. Debes ver: `recibeUnPedido() PASSED` y `recibeOtroPedido() PASSED`.
+2. Cambia la prueba por la del ejemplo 2 (bodega `static` compartida) y ejecuta. Debes ver: una de las dos en `FAILED` con `expected: 1` y `but was: 2`.
+3. Ejecuta solo esa prueba con `./gradlew test --tests BodegaTest.recibeOtroPedido`. Debes ver: `BodegaTest > recibeOtroPedido() PASSED`. Sola pasa: depende de la otra.
+4. Cambia por el ejemplo 3, con `@BeforeEach`, y ejecuta `./gradlew test`. Debes ver: las dos en `PASSED`.
+
+**Si no ves eso:** si en el paso 2 falla `recibeUnPedido` en vez de `recibeOtroPedido`, JUnit las corrió en otro orden; es el mismo problema → en el paso 3 ejecuta sola la que falló. Si en el paso 4 sigue fallando, el campo todavía dice `static` → quítalo.
+
 
 ### Tema 8: El error más común: build.gradle incompleto · Básico · 10 min
 
@@ -1401,3 +1463,11 @@ BUILD SUCCESSFUL in 13s
 ```
 
 La prueba corre y pasa. Si alguna vez `./gradlew test` falla sin mostrar ninguna prueba, revisa primero estas dos líneas.
+
+#### Comprueba que funciona
+
+1. Quita de `build.gradle` la línea `testRuntimeOnly 'org.junit.platform:junit-platform-launcher'` y ejecuta `./gradlew test`. Debes ver: `Failed to load JUnit Platform` y al final del mensaje `including the JUnit Platform launcher`.
+2. Vuelve a poner esa línea, quita `useJUnitPlatform()` de `test { }` y ejecuta. Debes ver: `the test task did not discover any tests to execute`.
+3. Deja `build.gradle` completo, como en el tema 1, y ejecuta. Debes ver: `CalculadoraDeTarifaTest > envioNormalDe3KilosCuesta8600() PASSED` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si en el paso 1 o 2 la prueba pasa igual, Gradle usó un resultado guardado → ejecuta `./gradlew test --rerun-tasks`. Si en el paso 3 sigue el error, la línea del launcher quedó fuera del bloque `dependencies { }` o `useJUnitPlatform()` quedó fuera de `test { }`.

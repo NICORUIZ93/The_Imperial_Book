@@ -65,10 +65,18 @@ Texto corto.${extra}
 \`\`\`animacion
 ng-componente
 \`\`\`
+
+#### Comprueba que funciona
+
+1. Guarda y abre la página. Debes ver: «Hola».
+
+**Si no ves eso:** el archivo no está guardado → guárdalo.
 `;
 
-test('formato de temas: explicación y ejemplos, sin preguntas', () => {
+test('formato de temas: explicación, ejemplos y comprueba, sin preguntas', () => {
   assert.deepEqual(revisarCapitulo(tema()), []);
+  const sinComprueba = tema().replace(/#### Comprueba[\s\S]*$/, '');
+  assert.ok(revisarCapitulo(sinComprueba).some(p => p.includes('debe tener, en orden')));
   const sinEjemplos = tema().replace(/#### Ejemplos[\s\S]*$/, '');
   assert.ok(revisarCapitulo(sinEjemplos).some(p => p.includes('debe tener, en orden')));
   const conPreguntas = tema() + '\n#### Ejercicios\n\nTexto.\n';

@@ -2,8 +2,6 @@
 
 **Objetivo:** entender el proxy que Spring pone delante de tus beans, escribir un aspecto con `@Around` que mide el tiempo de los métodos, avisar que se creó un pedido con eventos (`@EventListener` y `@TransactionalEventListener`), programar una revisión periódica con `@Scheduled` y reconocer cuándo la autoinvocación salta el proxy.
 
-**Fuente:** documentación oficial de Spring Framework 7.1 («Aspect Oriented Programming with Spring», «Understanding AOP Proxies», «Standard and Custom Events», «Transaction-bound Events», «Task Execution and Scheduling») y de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.9.3: cada `./gradlew bootRun` y cada `curl` de este capítulo, con sus logs reales.
-
 **Para practicar:** el proyecto `reparto-api` del capítulo 7. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa, reinicia con `./gradlew bootRun` y ejecuta los `curl` en otra terminal. De los logs de `bootRun` se muestran solo las líneas que importan.
 
 ## Aprende construyendo
@@ -50,6 +48,13 @@ $ ./gradlew bootRun
 ```
 
 `PedidoService` guarda el pedido y escribe su log. En este capítulo verás qué hay entre el controlador y ese servicio.
+
+#### Comprueba que funciona
+
+1. Arranca el proyecto del capítulo 7 sin cambiar nada y crea un pedido con el `POST` del Ejemplo 1. Debes ver: un JSON con `"cliente":"Ana Gómez"` y `"estado":"CREADO"`.
+2. Mira la terminal de `bootRun`. Debes ver: `co.reparto.api.pedido.PedidoService      : Pedido creado`.
+
+**Si no ves eso:** no sale `Pedido creado` → `PedidoService` no tiene el log del capítulo 7, tema 6; agrégalo. Sale en JSON y no en texto → dejaste el bloque `logging` en `application.yml`; quítalo como en el capítulo 7, Ejemplo 4.
 
 ### Tema 2: Los proxies de Spring · Intermedio · 15 min
 
@@ -166,6 +171,13 @@ $ ./gradlew bootRun
 ```
 
 Antes de entrar a `PedidoService.crear`, el proxy crea la transacción; cuando el método termina, la confirma. Todo eso pasa sin que `crear` lo sepa.
+
+#### Comprueba que funciona
+
+1. Guarda `MostrarProxies.java` en el paquete `config` y arranca. Debes ver: `PedidoService -> co.reparto.api.pedido.PedidoService$$SpringCGLIB$$0 (proxy: true)` y `TarifaController -> co.reparto.api.tarifa.TarifaController (proxy: false)`.
+2. Borra `MostrarProxies.java`, agrega el log `DEBUG` de `JpaTransactionManager` a `application.yml`, reinicia y crea un pedido. Debes ver: `Creating new transaction with name [co.reparto.api.pedido.PedidoService.crear]` y luego `Initiating transaction commit`.
+
+**Si no ves eso:** `PedidoService` sale con `proxy: false` → al servicio le falta `@Transactional`; revisa el capítulo 3, tema 6. No aparecen las líneas `DEBUG` → el nombre del paquete en `logging.level` está mal escrito; debe ser `org.springframework.orm.jpa.JpaTransactionManager`, como en el ejemplo.
 
 ### Tema 3: @Aspect y @Around · Intermedio · 20 min
 
@@ -429,6 +441,13 @@ $ ./gradlew bootRun
 
 Hubo tres peticiones y dos mediciones: `listar` ya no se mide porque no tiene `@Medido`. Ahora el aspecto aplica a lo que tú marcas, en cualquier clase.
 
+#### Comprueba que funciona
+
+1. Agrega `spring-boot-starter-aspectj`, guarda `MedirTiempoAspect`, quita el log `DEBUG`, reinicia, crea un pedido y lista los pedidos. Debes ver: `PedidoService.crear(..) tardó` y `PedidoService.listar() tardó`, cada uno con sus milisegundos.
+2. Guarda `@Medido`, cambia el aspecto a `@annotation(...)`, marca `crear` y `calcular`, reinicia y repite las tres peticiones del Ejemplo 2. Debes ver: `PedidoService.crear(..) tardó …` y `TarifaController.calcular(..) tardó …`, y ninguna línea de `listar()`.
+
+**Si no ves eso:** no aparece ninguna línea `tardó` → falta `@Component` en el aspecto o no reiniciaste después de agregar el starter. Sigue midiendo `listar()` → el aspecto todavía usa `execution(...)`; cambia la expresión a la del Ejemplo 2.
+
 ### Tema 4: Eventos con ApplicationEventPublisher y @EventListener · Intermedio · 20 min
 
 #### Explicación
@@ -682,6 +701,14 @@ java.lang.IllegalArgumentException: El cliente es obligatorio
 
 El lote falló y la transacción se deshizo: Marta Díaz no quedó guardada (`0`). Pero el listener ya le había avisado que su pedido fue recibido. El tema 5 lo arregla.
 
+#### Comprueba que funciona
+
+1. Guarda `PedidoCreado`, el nuevo `PedidoService` y `NotificacionListener`, reinicia y crea un pedido. Debes ver: `Pedido creado` y justo después `Notificar a Ana Gómez: su pedido 5 fue recibido` (con tu número).
+2. Agrega `crearLote` y `POST /pedidos/lote`, reinicia y manda el lote con el segundo cliente vacío. Debes ver: `"status":500` y en el log `Notificar a Marta Díaz: su pedido 6 fue recibido` (con tu número).
+3. Ejecuta `curl -s localhost:8080/pedidos | grep -o 'Marta Díaz' | wc -l`. Debes ver: `0`: Marta no quedó guardada, pero ya fue notificada. Ese es el problema que arregla el tema 5.
+
+**Si no ves eso:** no aparece `Notificar` → el listener no tiene `@Component`, o el parámetro del método no es de tipo `PedidoCreado`. Marta sale `1` vez en el paso 3 → `crearLote` no tiene `@Transactional`.
+
 ### Tema 5: @TransactionalEventListener · Intermedio · 15 min
 
 #### Explicación
@@ -794,6 +821,13 @@ $ ./gradlew bootRun
 ```
 
 Primero `Committing JPA transaction` y después los dos `Notificar`. El listener esperó a que los dos pedidos estuvieran guardados de verdad.
+
+#### Comprueba que funciona
+
+1. Cambia `@EventListener` por `@TransactionalEventListener`, reinicia y manda el mismo lote que falla. Debes ver: `"status":500`, `El cliente es obligatorio` en el log y ninguna línea `Notificar`.
+2. Agrega otra vez el log `DEBUG` de transacciones, reinicia y manda el lote bueno de Marta Díaz y Pedro Ruiz. Debes ver: primero `Committing JPA transaction` y después `Notificar a Marta Díaz` y `Notificar a Pedro Ruiz`.
+
+**Si no ves eso:** sigue saliendo `Notificar a Marta Díaz` en el lote que falla → no guardaste el cambio de anotación o el `import` quedó de `@EventListener`. Con el lote bueno no sale ningún `Notificar` → el evento se publica fuera de una transacción; publícalo dentro de `crear`, que tiene `@Transactional`.
 
 ### Tema 6: Tareas programadas con @Scheduled · Básico · 15 min
 
@@ -970,6 +1004,13 @@ $ ./gradlew bootRun
 ```
 
 Ahora revisa cada 5 segundos, y después del pedido de Luis Rojas el número sube en uno. Cambiar el intervalo ya no exige compilar.
+
+#### Comprueba que funciona
+
+1. Pon `@EnableScheduling` en la clase principal, agrega `countByEstado` y guarda `RevisionPedidos`. Arranca y espera medio minuto. Debes ver: varias líneas `RevisionPedidos    : Pedidos sin asignar:` con tu número, separadas por 10 segundos.
+2. Cambia a `fixedRateString` con `revision-cada: 5s`, reinicia y crea el pedido de Luis Rojas. Debes ver: las líneas cada 5 segundos y el número subir en uno (en el ejemplo, de `7` a `8`).
+
+**Si no ves eso:** no sale ninguna línea → falta `@EnableScheduling` en `RepartoApiApplication` o `@Component` en `RevisionPedidos`. La aplicación no arranca por `${...}` → la clave de `application.yml` no coincide con la que escribiste en `fixedRateString`.
 
 ### Tema 7: El error más común: la autoinvocación salta el proxy · Intermedio · 15 min
 
@@ -1162,3 +1203,10 @@ $ ./gradlew bootRun
 ```
 
 Ahora cada `crear` del lote pasa por el proxy: dos líneas `tardó`, una por pedido. El `@Transactional` de `crearLote` sigue envolviendo los dos pedidos en una sola transacción: `crear` se une a ella.
+
+#### Comprueba que funciona
+
+1. Con el código del tema 6, crea un pedido suelto y luego el lote de Marta Díaz y Pedro Ruiz. Debes ver: una sola línea `PedidoService.crear(..) tardó` y tres líneas `Notificar`.
+2. Mueve `crearLote` a `PedidoLoteService`, cambia el controlador, reinicia y manda el mismo lote. Debes ver: dos líneas `PedidoService.crear(..) tardó`, una por pedido, y luego `Notificar a Marta Díaz` y `Notificar a Pedro Ruiz`.
+
+**Si no ves eso:** sigue saliendo una sola medición → el controlador todavía llama a `crearLote` de `PedidoService`; cámbialo para que use `PedidoLoteService`. La aplicación no arranca con un error de dependencia circular → `PedidoService` recibe `PedidoLoteService` en su constructor; quítalo: solo `PedidoLoteService` recibe a `PedidoService`.

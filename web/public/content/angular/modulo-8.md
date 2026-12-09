@@ -2,8 +2,6 @@
 
 **Objetivo:** pasarle datos a un componente con `input()` e `input.required()`, recibir sus avisos con `output()`, compartir un dato en las dos direcciones con `model()`, meterle contenido con `<ng-content />` y tomar un componente hijo desde el padre con `viewChild()`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador y se tocaron sus botones; lo que muestra cada resultado es lo que se vio, y los errores NG8008, NG5002 y TS2322 son los que dio el compilador.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -117,6 +115,14 @@ export class Producto {
 
 Un input es un signal, así que `computed` lo puede leer: si el padre cambia el precio, la docena se recalcula sola.
 
+#### Comprueba que funciona
+
+1. Ejecuta `ng g c producto`, copia los cuatro archivos del ejemplo 1 y guarda. Debes ver: «Pan de bono: 2500» y debajo «Producto: 0», el de los valores por defecto.
+2. Copia el ejemplo 2. Debes ver: «Pan de bono: 2500» y «La docena: 30000».
+3. En `app.html` cambia `[precio]="2500"` por `[precio]="3000"` y guarda. Debes ver: la docena se recalcula sola con el precio nuevo.
+
+**Si no ves eso:** la terminal muestra `NG8001: 'app-producto' is not a known element` → falta `Producto` en el `imports` de `app.ts`. Sale `TS2322: Type 'string' is not assignable to type 'number'` → escribiste `precio="2500"` sin corchetes; el número va con `[precio]` (lo ves en el tema 2).
+
 ### Tema 2: input.required() · Básico · 10 min
 
 #### Explicación
@@ -204,6 +210,14 @@ Los demás archivos quedan igual que en el ejemplo 1.
 ```
 
 Con corchetes, Angular evalúa lo de adentro y llega el número 2200. El texto fijo (`nombre="Almojábana"`) no necesita corchetes.
+
+#### Comprueba que funciona
+
+1. Cambia `nombre` a `input.required<string>()` y usa el `app.html` del ejemplo 1. Debes ver: «Almojábana: 0».
+2. Escribe `precio="2200"` sin corchetes, como en el ejemplo 2, y ejecuta `ng build`. Debes ver: `✘ [ERROR] TS2322: Type 'string' is not assignable to type 'number'.`
+3. Ponle corchetes, como en el ejemplo 3, y guarda. Debes ver: «Almojábana: 2200».
+
+**Si no ves eso:** en el paso 1 la terminal dice que falta el tipo o marca `required` → escribiste `input.required()` sin `<string>`, o `input().required`; es `input.required<string>()`. En el paso 3 sigue el error → los corchetes quedaron en `nombre` y no en `precio`.
 
 ### Tema 3: output() · Básico · 15 min
 
@@ -346,6 +360,13 @@ Después de tocar «Agregar» en el pan de bono, en la mantecada y otra vez en e
 
 `emit(nombre())` manda el nombre. En App, `$event` es ese nombre y `guardar($event)` lo agrega a la lista.
 
+#### Comprueba que funciona
+
+1. Copia los cuatro archivos del ejemplo 1 y toca «Agregar» dos veces. Debes ver: «En el carrito: 2».
+2. Copia el ejemplo 2. Toca «Agregar» en el pan de bono, en la mantecada y otra vez en el pan de bono. Debes ver: «En el carrito: Pan de bono, Mantecada, Pan de bono».
+
+**Si no ves eso:** el número no sube → el nombre entre paréntesis en `app.html` no es igual al del output; si en la clase se llama `agregar`, el padre escucha `(agregar)`. En el paso 2 la terminal marca un error de tipos en `guardar($event)` → falta `<string>` en `output<string>()`.
+
 ### Tema 4: model() y two-way binding · Intermedio · 20 min
 
 #### Explicación
@@ -463,6 +484,14 @@ $ ng build
 ```
 
 Dentro de `[( )]` va el signal sin paréntesis, para que el hijo pueda cambiarlo. Con `panes()` solo llegaría el número. Se arregla volviendo a `[(valor)]="panes"`.
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng g c cantidad`, copia los archivos del ejemplo 1 y toca + dos veces. Debes ver: el selector en 4 y «Pides 4 panes de bono: 10000 pesos».
+2. Copia el `app.html` del ejemplo 2 y toca «Media docena». Debes ver: el selector en 6 y «Pides 6 panes de bono: 15000 pesos».
+3. Escribe `[(valor)]="panes()"` como en el ejemplo 3 y ejecuta `ng build`. Debes ver: `NG5002: Unsupported expression in a two-way binding`. Quita los paréntesis y vuelve a funcionar.
+
+**Si no ves eso:** el selector cambia pero el párrafo de App no → escribiste `[valor]="panes()"`, solo con corchetes; para que el dato vuelva al padre son corchetes y paréntesis: `[(valor)]="panes"`. La terminal dice que `update` no existe en `valor` → usaste `input(1)` en vez de `model(1)`.
 
 ### Tema 5: Proyección de contenido con ng-content · Básico · 15 min
 
@@ -603,6 +632,13 @@ Los archivos de `tarjeta` quedan igual que en el ejemplo 1.
 
 Lo proyectado puede ser cualquier cosa: texto, botones u otros componentes.
 
+#### Comprueba que funciona
+
+1. Ejecuta `ng g c tarjeta`, copia los archivos del ejemplo 1 y guarda. Debes ver: «Pan de bono recién horneado» dentro de un borde dorado con esquinas redondeadas.
+2. Copia el ejemplo 2. Debes ver: dentro del borde, «Mantecada: 3000» y el botón «Agregar».
+
+**Si no ves eso:** el borde sale vacío y el texto no aparece → falta `<ng-content />` en `tarjeta.html`. El texto sale sin borde → `tarjeta.ts` no tiene `styleUrl: './tarjeta.css'` o la clase del `div` no es `tarjeta`.
+
 ### Tema 6: ng-content con select · Intermedio · 15 min
 
 #### Explicación
@@ -685,6 +721,13 @@ Se agrega un pie con un hueco para lo que tenga el atributo `boton`.
 ```
 
 `boton` es un atributo inventado, sin valor. El botón queda abajo, en el pie, aunque en `app.html` está escrito primero.
+
+#### Comprueba que funciona
+
+1. Copia el `tarjeta.html` y el `app.html` del ejemplo 1 y guarda. Debes ver: «Pan de bono» arriba y «Horneado hoy» debajo, aunque en `app.html` el título está escrito al final.
+2. Copia el ejemplo 2. Debes ver: el título, luego «Horneado hoy» y abajo del todo el botón «Agregar».
+
+**Si no ves eso:** desaparece lo que no cumple ningún `select` → borraste el `<ng-content />` sin `select`; ese recibe todo lo que sobra. El botón no baja al pie en el paso 2 → el atributo del botón no coincide con el selector: debe decir `boton` en el botón y `[boton]`, con corchetes, en el `select`.
 
 ### Tema 7: viewChild() · Intermedio · 20 min
 
@@ -841,6 +884,14 @@ Después de tocar «Ocultar» y luego «Empezar de nuevo»:
 
 No sale ningún error. Con el selector oculto, `selector()` vale `undefined`, y `?.` hace que `reiniciar()` simplemente no se llame.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y toca «Escribir nota». Debes ver: el cursor parpadeando dentro del campo «Nota para el pedido», listo para escribir.
+2. Copia el ejemplo 2. Toca + tres veces (llega a 4) y luego «Empezar de nuevo». Debes ver: el selector vuelve a 1.
+3. Copia el ejemplo 3. Toca «Ocultar» y luego «Empezar de nuevo». Debes ver: solo los tres botones, y en la consola (F12) ningún error.
+
+**Si no ves eso:** en el paso 1 la consola muestra un error al tocar el botón → el nombre de `#campo` no es igual al texto de `viewChild.required('campo')`. En el paso 3 la consola marca un error al tocar «Empezar de nuevo» → falta el `?` en `this.selector()?.reiniciar()`.
+
 ### Tema 8: El error más común: olvidar un input obligatorio · Básico · 10 min
 
 #### Explicación
@@ -891,3 +942,10 @@ Se agrega `nombre` en esa línea.
 ```
 
 Con el dato obligatorio puesto, `ng build` termina sin errores y la página vuelve.
+
+#### Comprueba que funciona
+
+1. Usa `<app-producto [precio]="2500" />`, sin `nombre`, como en el ejemplo 1, y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8008: Required input 'nombre' from component Producto must be specified.`
+2. Agrega `nombre="Pan de bono"` como en el ejemplo 2 y guarda. Debes ver: el error desaparece y la página muestra «Pan de bono: 2500».
+
+**Si no ves eso:** en el paso 1 no sale el error → tu `Producto` todavía tiene `nombre = input('Producto')`; cámbialo a `input.required<string>()` como en el tema 2. En el paso 2 sigue el error → el atributo está mal escrito (por ejemplo `Nombre` con mayúscula); debe ser igual al del input.

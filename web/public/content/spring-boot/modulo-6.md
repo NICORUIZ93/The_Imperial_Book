@@ -2,8 +2,6 @@
 
 **Objetivo:** proteger `reparto-api` con Spring Security: reglas con `SecurityFilterChain`, usuarios con claves en BCrypt, HTTP Basic, tokens JWT firmados por la misma aplicación con el resource server de OAuth2, CSRF y CORS bien configurados, y saber leer la diferencia entre un `401` y un `403`.
 
-**Fuente:** documentación oficial de Spring Security 7 («Servlet Applications»: Architecture, Authorize HTTP Requests, Password Storage, Basic Authentication, OAuth 2.0 Resource Server JWT, CSRF, CORS, Testing) y de Spring Boot 4.2 («Spring Security»). Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0 y Spring Security 7: cada respuesta se pidió con `curl` a `./gradlew bootRun --args='--spring.profiles.active=dev'`, el token se generó y se usó de verdad, y las pruebas se ejecutaron con `./gradlew test`.
-
 **Para practicar:** sigue en `~/reparto-api` (capítulo 5), con Docker abierto. En el tema 6 se usa `jq` para sacar el token del JSON (instálalo con `winget install jqlang.jq`, `brew install jq` o `sudo apt install jq`).
 
 ## Aprende construyendo
@@ -54,6 +52,14 @@ WWW-Authenticate: Bearer error="insufficient_scope", error_description="The requ
 ```
 
 Sin credenciales, `401`. El operador se identificó, pero no tiene permiso: `403`. El administrador sí: `201`. Con un token JWT de operador, borrar un pedido también da `403`.
+
+#### Comprueba que funciona
+
+1. Con Docker abierto, ejecuta `./gradlew test` en el proyecto del capítulo 5. Debes ver: las doce pruebas con `PASSED` y `BUILD SUCCESSFUL`.
+2. Arranca con `./gradlew bootRun --args='--spring.profiles.active=dev'` y ejecuta `curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/pedidos`. Debes ver: `200`: hoy cualquiera entra sin identificarse.
+3. Al final del capítulo, manda el `POST /conductores` del Ejemplo 1. Debes ver: sin credenciales, `HTTP/1.1 401`; con `-u operador:operador123`, `HTTP/1.1 403`; y con `-u admin:admin123`, `{"id":4,"nombre":"Rosa Vargas","placa":"DEF321","pedidos":[]}`.
+
+**Si no ves eso:** fallan las pruebas con base de datos → Docker está cerrado; ábrelo y repite. Si `jq` no existe como comando → instálalo como dice el «Para practicar»; lo necesitas en el tema 6.
 
 ### Tema 2: SecurityFilterChain · Intermedio · 20 min
 
@@ -205,6 +211,14 @@ $ curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/pedidos
 
 `/hola` volvió a responder sin credenciales, con las cabeceras de seguridad. `/pedidos` sigue pidiendo usuario: `401`.
 
+#### Comprueba que funciona
+
+1. Agrega `spring-boot-starter-security` y arranca con `dev`. Debes ver: en el log, `Using generated security password:` seguido de una clave al azar.
+2. Ejecuta `curl -s -i localhost:8080/pedidos`. Debes ver: `HTTP/1.1 401` y `WWW-Authenticate: Basic realm="Realm", charset="UTF-8"`.
+3. Guarda `SeguridadConfig.java` en el paquete `seguridad`, reinicia y ejecuta `curl -s -i localhost:8080/hola`. Debes ver: `HTTP/1.1 200`, `X-Frame-Options: DENY` y `Hola desde reparto-api`. Con `/pedidos`, el código sigue siendo `401`.
+
+**Si no ves eso:** `/hola` sigue en `401` → la clase no tiene `@Configuration`, o el método `@Bean` no devuelve `http.build()`; cópialo del ejemplo y reinicia. `/pedidos` responde `200` → pusiste `anyRequest().authenticated()` antes de `/hola` o escribiste `permitAll()` en `anyRequest`.
+
 ### Tema 3: Usuarios y PasswordEncoder (BCrypt) · Intermedio · 20 min
 
 #### Explicación
@@ -330,6 +344,14 @@ BUILD SUCCESSFUL in 14s
 
 Un hash de BCrypt empieza con `$2a$10$` (versión y costo 10), mide 60 caracteres y no contiene la clave. Dos hashes de la misma clave son distintos por la sal, y aun así `matches` reconoce la clave correcta.
 
+#### Comprueba que funciona
+
+1. Agrega el `BCryptPasswordEncoder` y los dos usuarios en memoria, reinicia y mira el log. Debes ver: que ya no aparece `Using generated security password`.
+2. Ejecuta `curl -s -o /dev/null -w '%{http_code}\n' -u operador:operador123 localhost:8080/pedidos`. Debes ver: `200`.
+3. Guarda `PasswordEncoderTest.java` y ejecuta `./gradlew test --tests '*PasswordEncoderTest'`. Debes ver: `bcryptNoGuardaLaClaveYCadaHashEsDistinto() PASSED`.
+
+**Si no ves eso:** el operador recibe `401` con la clave correcta → creaste el usuario con la clave sin pasarla por el `PasswordEncoder`; usa `encoder.encode("operador123")` como en el ejemplo. Sigue saliendo la clave generada → el bean de usuarios no es un `UserDetailsService` o no tiene `@Bean`.
+
 ### Tema 4: HTTP Basic · Básico · 15 min
 
 #### Explicación
@@ -372,6 +394,14 @@ $ curl -s -H 'Authorization: Basic b3BlcmFkb3I6b3BlcmFkb3IxMjM=' localhost:8080/
 ```
 
 `curl -u operador:operador123` manda exactamente la cabecera del último comando: `b3BlcmFk...` es `operador:operador123` en Base64. La clave mala da `401`, igual que no mandar nada: Spring no dice si falló el usuario o la clave, para no darle pistas a un atacante.
+
+#### Comprueba que funciona
+
+1. Ejecuta `echo -n operador:operador123 | base64`. Debes ver: `b3BlcmFkb3I6b3BlcmFkb3IxMjM=`.
+2. Ejecuta `curl -s -o /dev/null -w '%{http_code}\n' -u operador:clavemala localhost:8080/pedidos/1`. Debes ver: `401`.
+3. Ejecuta `curl -s -H 'Authorization: Basic b3BlcmFkb3I6b3BlcmFkb3IxMjM=' localhost:8080/pedidos/1`. Debes ver: el mismo JSON que con `-u operador:operador123`, que empieza con `{"id":1,"cliente":"Ana Gómez"`.
+
+**Si no ves eso:** el Base64 termina distinto → olvidaste el `-n` de `echo` y se codificó también el salto de línea. Con la cabecera escrita a mano da `401` → copiaste el texto con un espacio o sin el `=` final.
 
 ### Tema 5: CSRF · Intermedio · 15 min
 
@@ -477,6 +507,13 @@ Date: Wed, 09 Dec 2026 04:45:15 GMT
 ```
 
 `201` y ya no llega `Set-Cookie: JSESSIONID`. Nunca desactives CSRF en una aplicación que use cookies de sesión con formularios en el navegador.
+
+#### Comprueba que funciona
+
+1. Con la `SeguridadConfig` del tema 3, manda el `POST` de Camilo Ortiz con `-u operador:operador123`. Debes ver: `HTTP/1.1 401`, aunque la clave es buena.
+2. Agrega `csrf(csrf -> csrf.disable())` y `SessionCreationPolicy.STATELESS`, reinicia y repite el `POST` con `-i`. Debes ver: `HTTP/1.1 201`, `Location: /pedidos/9` (o tu número) y ninguna línea `Set-Cookie: JSESSIONID`.
+
+**Si no ves eso:** sigue el `401` → no reiniciaste, o el `.csrf(...)` quedó en otro bean que no es la `SecurityFilterChain` que usas. Sale `400` → el JSON tiene un error de comillas; cópialo del ejemplo.
 
 ### Tema 6: JWT con spring-boot-starter-oauth2-resource-server · Avanzado · 30 min
 
@@ -746,6 +783,14 @@ WWW-Authenticate: Bearer error="invalid_token", error_description="An error occu
 
 Los claims dicen quién es (`sub`), quién lo firmó (`iss`), cuándo vence (`exp`, en segundos desde 1970) y sus `roles`. Con `Authorization: Bearer` la API responde sin pedir clave. Un token inventado da `401` con `error="invalid_token"`.
 
+#### Comprueba que funciona
+
+1. Agrega el starter, el secreto en `application.yml`, `JwtEncoder`, `JwtDecoder` y `TokenController`; reinicia y ejecuta `curl -s -X POST -u admin:admin123 localhost:8080/token`. Debes ver: `{"token":"eyJ` y al final `"expiraEnSegundos":3600}`.
+2. Guarda el token con `TOKEN=$(…| jq -r .token)` y lee su segunda parte con `base64 -d`. Debes ver: `"iss":"reparto-api","sub":"admin"` y `"roles":["ADMIN","OPERADOR"]`.
+3. Ejecuta `curl -s -H "Authorization: Bearer $TOKEN" localhost:8080/pedidos/1`. Debes ver: el pedido de `"Ana Gómez"`. Con `Bearer token.falso.123`, debes ver `HTTP/1.1 401` y `error="invalid_token"`.
+
+**Si no ves eso:** `/token` falla → revisa que el secreto de `application.yml` tenga 32 caracteres o más (HS256 lo exige). El `curl` con `$TOKEN` da `401` → la variable quedó vacía porque `jq` no está instalado o el `/token` falló; ejecuta `echo $TOKEN` y revisa.
+
 ### Tema 7: CORS · Intermedio · 20 min
 
 #### Explicación
@@ -898,6 +943,14 @@ Invalid CORS request
 ```
 
 El origen permitido recibe `Access-Control-Allow-Origin` y los métodos aceptados. Un origen que no está en la lista recibe `403` con «Invalid CORS request».
+
+#### Comprueba que funciona
+
+1. Con la `SeguridadConfig` del tema 6, manda el preflight `OPTIONS` con `Origin: http://localhost:4200`. Debes ver: `HTTP/1.1 401` y ninguna línea `Access-Control`.
+2. Agrega `.cors(withDefaults())` y el bean `corsConfigurationSource`, reinicia y repite. Debes ver: `HTTP/1.1 200`, `Access-Control-Allow-Origin: http://localhost:4200` y `Access-Control-Allow-Methods: GET,POST,PUT,DELETE`.
+3. Repite con `Origin: http://sitio-malo.com`. Debes ver: `HTTP/1.1 403` e `Invalid CORS request`.
+
+**Si no ves eso:** responde `200` pero sin cabeceras `Access-Control` → el método del bean no se llama exactamente `corsConfigurationSource`. El origen permitido recibe `403` → escribiste el origen con `/` al final o con otro puerto; debe ser `http://localhost:4200`.
 
 ### Tema 8: El error más común: 401 frente a 403 · Básico · 20 min
 
@@ -1241,3 +1294,12 @@ BUILD SUCCESSFUL in 18s
 ```
 
 Quince pruebas en verde, incluidas las que demuestran el `401` y el `403`. Este es el proyecto con el que empieza el capítulo 7.
+
+#### Comprueba que funciona
+
+1. Agrega las reglas con `hasRole("ADMIN")`, reinicia y manda el `POST /conductores` de Rosa Vargas sin credenciales, como operador y como admin. Debes ver: `HTTP/1.1 401`, luego `HTTP/1.1 403`, y al final `{"id":4,"nombre":"Rosa Vargas","placa":"DEF321","pedidos":[]}`.
+2. Con un token de operador, ejecuta el `DELETE` de `/pedidos/9`. Debes ver: `HTTP/1.1 403` y `error="insufficient_scope"`.
+3. Ejecuta `./gradlew test` sin cambiar las pruebas. Debes ver: `expected: 200` / `but was: 401` y `13 tests completed, 5 failed`.
+4. Agrega `@Import(SeguridadConfig.class)` y `@WithMockUser` como en el Ejemplo 3 y ejecuta `./gradlew test`. Debes ver: `sinCredencialesResponde401() PASSED`, `unOperadorNoPuedeBorrarPedidos() PASSED` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** el admin también recibe `403` → escribiste `hasRole("ROLE_ADMIN")`; `hasRole` agrega `ROLE_` solo. Las pruebas `POST` siguen en `403` → falta `@Import(SeguridadConfig.class)` y la prueba usa la seguridad por defecto, con CSRF activo.

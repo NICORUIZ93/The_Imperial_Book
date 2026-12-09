@@ -2,8 +2,6 @@
 
 **Objetivo:** partir el proyecto `reparto` en tres módulos de Gradle (`domain`, `application`, `adapters`) para que el compilador impida que el dominio use Spring o que los casos de uso usen adaptadores, y escribir pruebas de ArchUnit que vigilan las reglas que el compilador no ve.
 
-**Fuente:** ideas de Robert C. Martin («Clean Architecture»: la regla de dependencias y los componentes) y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: hacer cumplir las fronteras con módulos y con ArchUnit), y documentación oficial de Gradle (proyectos de varios módulos) y de ArchUnit. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0, Gradle 9.2.1 y ArchUnit 1.5.1: cada `./gradlew build`, los errores reales de compilación, el arranque desde el módulo `adapters` y la falla real de ArchUnit.
-
 **Para practicar:** el proyecto `reparto` como quedó en el capítulo 15. En este capítulo los archivos de Java no cambian de contenido: cambian de carpeta. Cada ejemplo dice qué se mueve y muestra los `build.gradle` completos.
 
 ## Aprende construyendo
@@ -146,6 +144,15 @@ BUILD SUCCESSFUL in 1m
 ```
 
 Compila sin una advertencia: en un solo módulo, Spring está al alcance del dominio. Ahora `Pedido` depende de Spring y ya no es Java puro. Deshaz el cambio (`cliente == null || cliente.isBlank()`) antes de seguir.
+
+#### Comprueba que funciona
+
+1. Con el proyecto del capítulo 15, ejecuta `./gradlew bootRun`, crea, asigna y entrega un pedido. Debes ver: `"estado":"ENTREGADO"` y en el log `Aviso para Ana Gómez: Tu pedido fue entregado en Calle 80 # 15-20, Bogotá`. Apaga con Ctrl+C.
+2. Cambia `Pedido.crear` para usar `StringUtils.hasText` de Spring, como en el ejemplo, y ejecuta `./gradlew compileJava`. Debes ver: `BUILD SUCCESSFUL`, sin ninguna advertencia. Ese silencio es el problema que resuelve este capítulo.
+3. Deshaz el cambio (vuelve a `cliente == null || cliente.isBlank()` y quita el `import`) y ejecuta `./gradlew compileJava`. Debes ver: otra vez `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si el aviso del paso 1 llega a `mensajes.py` en vez del log, arrancaste con `--args` → arranca sin argumentos. Si el paso 3 falla con `cannot find symbol: variable StringUtils`, borraste el `import` pero dejaste una llamada a `StringUtils`.
+
 
 ### Tema 2: Gradle multimódulo · Intermedio · 25 min
 
@@ -368,6 +375,15 @@ $ curl -s localhost:8080/pedidos/6c8c2b66-1c41-46a2-997b-881733c5ab03
 
 La aplicación funciona igual que en el capítulo 15: no cambió ni una línea de Java, solo dónde vive cada archivo.
 
+#### Comprueba que funciona
+
+1. Mueve el dominio a `domain/` y el resto a `adapters/`, escribe los cuatro archivos de Gradle del ejemplo 1 y ejecuta `./gradlew build`. Debes ver: `> Task :domain:compileJava`, luego `> Task :adapters:compileJava` y `BUILD SUCCESSFUL`.
+2. Mueve `application` a su módulo, cambia los archivos del ejemplo 2 y ejecuta `./gradlew build`. Debes ver: `:domain:compileJava UP-TO-DATE`, `:application:compileJava`, `:adapters:compileJava` y `BUILD SUCCESSFUL`.
+3. Ejecuta `./gradlew :adapters:bootRun` y, en otra terminal, crea y consulta un pedido. Debes ver: `Started RepartoApplication` y luego `"estado":"CREADO","conductor":null` en la consulta.
+
+**Si no ves eso:** si Gradle dice `Project 'domain' not found`, `settings.gradle` no incluye ese módulo o la carpeta tiene otro nombre → deben coincidir letra por letra. Si `./gradlew bootRun` sin prefijo no arranca, es normal: la tarea es `:adapters:bootRun`. Si queda una carpeta `src/` en la raíz, faltó mover algo.
+
+
 ### Tema 3: El compilador vigila las fronteras · Intermedio · 15 min
 
 #### Explicación
@@ -492,6 +508,15 @@ BUILD FAILED in 7s
 ```
 
 `application` no depende de `adapters` (la flecha va al revés), así que no puede ver sus clases. Deshaz el cambio y `./gradlew build` vuelve a terminar en `BUILD SUCCESSFUL`.
+
+#### Comprueba que funciona
+
+1. Repite el cambio del tema 1 en `domain/src/main/java/co/reparto/pedidos/domain/Pedido.java` y ejecuta `./gradlew build`. Debes ver: `> Task :domain:compileJava FAILED` y `error: package org.springframework.util does not exist`. Deshaz el cambio.
+2. Cambia `PedidoService.java` por el del ejemplo 2 (crea `NotificadorEnConsola` con `new`) y ejecuta `./gradlew build`. Debes ver: `> Task :application:compileJava FAILED` y `error: package co.reparto.pedidos.adapter.out.notificacion does not exist`.
+3. Deshaz ese cambio y ejecuta `./gradlew build`. Debes ver: `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si en el paso 1 compila, `domain/build.gradle` tiene Spring entre sus dependencias o hereda una del `build.gradle` de la raíz → en el ejemplo, `domain` solo trae JUnit y AssertJ. Si en el paso 2 compila, `application/build.gradle` tiene `implementation project(':adapters')`, una flecha hacia afuera que no debe estar.
+
 
 ### Tema 4: ArchUnit: pruebas que vigilan la arquitectura · Avanzado · 25 min
 
@@ -684,6 +709,15 @@ BUILD FAILED in 25s
 
 La regla `laWebSoloUsaPuertosDeEntrada` falla y lista cada lugar donde el controlador toca `PedidoService`. Vuelve a `ConsultarPedidoUseCase` y las cuatro reglas pasan otra vez.
 
+#### Comprueba que funciona
+
+1. Agrega la línea de ArchUnit a `adapters/build.gradle`, guarda `ArquitecturaTest.java` y ejecuta `./gradlew :adapters:test --tests '*ArquitecturaTest'`. Debes ver: las cuatro reglas en `PASSED`, de `elDominioNoConoceANadie` a `laWebSoloUsaPuertosDeEntrada`.
+2. Cambia `PedidoController.java` por el del ejemplo 2 (pide `PedidoService`) y ejecuta lo mismo. Debes ver: `laWebSoloUsaPuertosDeEntrada FAILED` y `Architecture Violation [Priority: MEDIUM]` con la lista de lugares que tocan `PedidoService`.
+3. Vuelve a pedir `ConsultarPedidoUseCase` en el controlador y ejecuta otra vez. Debes ver: las cuatro reglas en `PASSED`.
+
+**Si no ves eso:** si Gradle dice que ninguna prueba coincide con `*ArquitecturaTest`, la prueba no está en `adapters/src/test/java/...` o en Windows las comillas simples no funcionan → usa comillas dobles: `--tests "*ArquitecturaTest"`. Si sale `package com.tngtech.archunit... does not exist`, falta la línea de `testImplementation` de ArchUnit.
+
+
 ### Tema 5: El error más común: olvidar implementation project(...) · Básico · 10 min
 
 #### Explicación
@@ -744,3 +778,10 @@ BUILD SUCCESSFUL in 1m 16s
 ```
 
 Cada `implementation project(...)` es una flecha del diagrama del tema 1. Si una flecha va hacia afuera (de `domain` a `adapters`, por ejemplo), no la agregues: mueve el código.
+
+#### Comprueba que funciona
+
+1. Quita `implementation project(':domain')` de `application/build.gradle`, como en el ejemplo 1, y ejecuta `./gradlew build`. Debes ver: `> Task :application:compileJava FAILED` y `error: package co.reparto.pedidos.domain does not exist`.
+2. Vuelve a poner la línea, como en el tema 2, y ejecuta. Debes ver: `> Task :application:compileJava` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si en el paso 1 compila igual, el `build.gradle` de la raíz agrega `project(':domain')` a todos los módulos → déjalo como el del ejemplo 1 del tema 2. Si en el paso 2 sigue fallando, escribiste `project('domain')` sin los dos puntos: debe ser `project(':domain')`.

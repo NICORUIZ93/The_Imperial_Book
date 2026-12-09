@@ -200,7 +200,7 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
       errors.push(`HTML crudo peligroso (<script>/<iframe>) sin comillas invertidas en ${entry.name}/${file}`);
     }
 
-    if (/\/Users\/nicolasruiz\b|\/Volumes\/|\/home\/estudiante\//i.test(raw)) {
+    if (/\/Users\/nicolasruiz\b|\/Volumes\/|\/home\/estudiante\/|\/tmp\/(?:stage|ngp)\//i.test(raw)) {
       errors.push(`Ruta personal o de entorno fantasma filtrada en ${entry.name}/${file}`);
     }
 

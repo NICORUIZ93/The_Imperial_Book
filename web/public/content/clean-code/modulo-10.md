@@ -2,8 +2,6 @@
 
 **Objetivo:** escribir el dominio de Reparto pieza por pieza: la entidad `Pedido` con su identidad `PedidoId`, los objetos de valor `Dinero` y `Direccion`, las invariantes, el estado del pedido y las excepciones del dominio, ejecutando cada paso.
 
-**Fuente:** ideas de Eric Evans y Vaughn Vernon (entidades y objetos de valor), Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada ejemplo se ejecutó con `java Main.java` (programa de varios archivos) y las salidas son las reales.
-
 **Para practicar:** crea la carpeta `dominio`. `Main.java` va directo en ella y las clases del dominio en `dominio/co/reparto/pedidos/domain/`. Cada ejemplo dice qué archivos cambian; ejecuta `java Main.java` desde la carpeta `dominio`. Al final del capítulo tendrás los siete archivos que el capítulo 11 lleva a Gradle.
 
 ## Aprende construyendo
@@ -55,6 +53,14 @@ Dominio de Reparto: listo
 ```
 
 Desde Java 22, `java Main.java` también compila los otros archivos `.java` que `Main` use, buscándolos por su paquete. Así trabajas con varios archivos sin Gradle.
+
+#### Comprueba que funciona
+
+1. Antes de seguir, en la carpeta `hexagonal` del capítulo 9 (con el arreglo del tema 6, donde el servicio recibe el puerto) ejecuta `java Reparto.java`. Debes ver: `Ana Gómez paga $9000`, `Luis Peña paga $21000` y `Guardados: 2`.
+2. Crea la carpeta `dominio` con sus subcarpetas `co/reparto/pedidos/domain`, guarda `Main.java` directo en `dominio` y, desde ahí, ejecuta `java Main.java`. Debes ver: `Dominio de Reparto: listo`.
+
+**Si no ves eso:** si en el paso 1 sale `cannot find symbol` con `PedidoRepositoryEnMemoria`, quedó la versión rota del tema 6 → vuelve al código del tema 4, ejemplo 1. Si en el paso 2 Java no encuentra `Main.java`, la guardaste dentro de `co/...` → muévela a la carpeta `dominio`.
+
 
 ### Tema 2: Entidades: Pedido y su identidad PedidoId · Básico · 15 min
 
@@ -208,6 +214,14 @@ Id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
 `PedidoId.de(texto)` sirve para leer un id que ya existía (por ejemplo, de una URL en el capítulo 13); `PedidoId.nuevo()` crea uno al azar que nunca se repite.
+
+#### Comprueba que funciona
+
+1. Guarda `PedidoId.java` y `Pedido.java` en `dominio/co/reparto/pedidos/domain/`, cambia `Main.java` por el del ejemplo 1 y ejecuta `java Main.java`. Debes ver: `Mismo cliente y mismo peso: true`, `¿Son el mismo pedido? false` y `¿El primero es él mismo? true`.
+2. Cambia solo `Main.java` por el del ejemplo 2 y ejecuta. Debes ver: `Id: 7c9e6679-7425-40de-944b-e07fc1f90ae7`, `¿Mismo id? true` y `¿Un id nuevo es igual? false`.
+
+**Si no ves eso:** si sale `package co.reparto.pedidos.domain does not exist`, los archivos no están en `co/reparto/pedidos/domain/` o ejecutaste desde otra carpeta → ejecuta desde `dominio`. Si `¿Son el mismo pedido?` sale `true`, el `equals` de `Pedido` compara cliente y peso en vez del id.
+
 
 ### Tema 3: Objetos de valor: Dinero · Básico · 15 min
 
@@ -364,6 +378,14 @@ Luis Peña paga $81.000
 ```
 
 La regla de la tarifa quedó en un solo lugar, con nombres: `TARIFA_BASE` y `POR_KILO`. Un `long` suelto podría ser pesos, gramos o un teléfono; `Dinero` solo puede ser plata.
+
+#### Comprueba que funciona
+
+1. Guarda `Dinero.java`, cambia `Main.java` por el del ejemplo 1 y ejecuta. Debes ver: `Tarifa de 2 kg: $9.000` y `¿Es igual a $9.000? true`.
+2. Cambia `Pedido.java` y `Main.java` por los del ejemplo 2 y ejecuta. Debes ver: `Ana Gómez paga $9.000` y `Luis Peña paga $81.000`.
+
+**Si no ves eso:** si sale `$9,000` con coma o `COP`, el formato no usa `Locale.of("es", "CO")` → copia esa línea de `Dinero.java`. Si `Pedido.java` no compila con `cannot find symbol: class Dinero`, `Dinero.java` no tiene la línea `package co.reparto.pedidos.domain;`.
+
 
 ### Tema 4: Objeto de valor: Direccion · Básico · 10 min
 
@@ -524,6 +546,14 @@ Ana Gómez recibe en Calle 80 # 15-20, Bogotá y paga $9.000
 ```
 
 `pedido.destino()` se imprime con el `toString` de `Direccion`: `calle, ciudad`. El pedido no sabe cómo se arma ese texto; se lo pide a la dirección.
+
+#### Comprueba que funciona
+
+1. Guarda `Direccion.java`, cambia `Main.java` por el del ejemplo 1 y ejecuta. Debes ver: `Destino: Calle 80 # 15-20, Bogotá`, `¿Igual a otra con los mismos datos? true` y `Rechazada: La calle es obligatoria`.
+2. Cambia `Pedido.java` y `Main.java` por los del ejemplo 2 y ejecuta. Debes ver: `Ana Gómez recibe en Calle 80 # 15-20, Bogotá y paga $9.000`.
+
+**Si no ves eso:** si la segunda línea sale `false`, falta `calle = calle.strip();` en el constructor compacto → sin ella, los espacios de sobra hacen distintas las dos direcciones. Si en el paso 2 sale `Direccion[calle=..., ciudad=...]`, a `Direccion` le falta su `toString`.
+
 
 ### Tema 5: Invariantes en el constructor · Intermedio · 15 min
 
@@ -710,6 +740,14 @@ Rechazado: El dinero no puede ser negativo: -2000
 ```
 
 Las líneas 8 a 12 de `Dinero.java` son la invariante. Todos los `Dinero` del programa, incluidos los que calculan `sumar` y `por`, pasan por ahí.
+
+#### Comprueba que funciona
+
+1. Cambia `Pedido.java` y `Main.java` por los del ejemplo 1 y ejecuta. Debes ver: `Creado: Ana Gómez, $9.000` y tres rechazos: los dos del peso (`51` y `0`) y `Rechazado: El cliente es obligatorio`.
+2. Cambia `Dinero.java` y `Main.java` por los del ejemplo 2 y ejecuta. Debes ver: `Descuento válido: $2.000` y `Rechazado: El dinero no puede ser negativo: -2000`.
+
+**Si no ves eso:** si el pedido de 51 kg sale como `Creado`, el `Main` usa `new Pedido(...)` en vez de `Pedido.crear(...)`, o el constructor no es `private` → deja el constructor `private` y crea siempre con `crear`. Si el paso 2 no rechaza nada, falta el constructor compacto de `Dinero`.
+
 
 ### Tema 6: EstadoPedido: el pedido cambia por sus métodos · Intermedio · 15 min
 
@@ -899,6 +937,14 @@ Sigue: CREADO
 ```
 
 El pedido se negó y su estado no cambió. La regla «primero conductor, después entrega» vive en `Pedido`, así que se cumple llegue la orden de la consola, de la web o de una prueba.
+
+#### Comprueba que funciona
+
+1. Guarda `EstadoPedido.java`, cambia `Pedido.java` y `Main.java` por los del ejemplo 1 y ejecuta. Debes ver: `Nace: CREADO`, `Con conductor: ASIGNADO (Carlos Ruiz)` y `Al final: ENTREGADO`.
+2. Cambia solo `Main.java` por el del ejemplo 2 y ejecuta. Debes ver: `No se pudo: Solo se entrega un pedido ASIGNADO; este está CREADO` y `Sigue: CREADO`. El pedido se negó y su estado no cambió.
+
+**Si no ves eso:** si en el paso 2 sale `Sigue: ENTREGADO`, `marcarEntregado` cambia el estado antes de revisar → la revisión va primero. Si sale `cannot find symbol: class EstadoPedido`, el enum no está en la carpeta del paquete o le falta su línea `package`.
+
 
 ### Tema 7: Excepciones del dominio · Intermedio · 15 min
 
@@ -1213,3 +1259,11 @@ co/reparto/pedidos/domain/ReglaDeNegocioException.java
 ```
 
 La usará el servicio del capítulo 11 cuando busque un pedido que no está guardado. El `find` muestra el dominio completo: siete archivos de Java puro, sin una sola línea de Spring.
+
+#### Comprueba que funciona
+
+1. Guarda `ReglaDeNegocioException.java`, cambia los cuatro archivos del dominio y `Main.java` por los del ejemplo 1, y ejecuta. Debes ver: `Regla de Reparto: Solo se entrega un pedido ASIGNADO; este está CREADO` y `Regla de Reparto: El peso debe estar entre 1 y 50 kg: 51`.
+2. Guarda `PedidoNoEncontradoException.java`, cambia `Main.java` por el del ejemplo 2 y ejecuta. Debes ver: `No existe el pedido 00000000-0000-0000-0000-000000000001` y `Regla de Reparto: El id del pedido es obligatorio`.
+3. Ejecuta `find co -name "*.java" | sort` (en Windows, `dir /s /b co\*.java`). Debes ver: los siete archivos, de `Dinero.java` a `ReglaDeNegocioException.java`.
+
+**Si no ves eso:** si el programa termina con una traza de `IllegalArgumentException`, uno de los cuatro archivos todavía lanza la excepción vieja y el `catch (ReglaDeNegocioException ...)` no la atrapa → busca `IllegalArgumentException` en la carpeta `co` y cámbiala. Si el `find` muestra menos de siete, falta guardar alguno.

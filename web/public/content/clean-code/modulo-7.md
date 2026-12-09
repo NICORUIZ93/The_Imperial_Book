@@ -2,8 +2,6 @@
 
 **Objetivo:** reconocer los olores de código más comunes (método largo, clase dios, duplicación, obsesión por los primitivos y condicionales repetidos), proteger el código con pruebas de caracterización y aplicar refactorizaciones seguras hasta limpiar por completo una clase heredada de Reparto sin cambiar lo que hace.
 
-**Fuente:** ideas de Martin Fowler («Refactoring», catálogo de olores y refactorizaciones), Robert C. Martin («Clean Code», capítulos 14 y 17) y Michael Feathers (pruebas de caracterización). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1, JUnit 5.14.5 y AssertJ 3.27.7: los ejemplos sueltos se ejecutaron con `java Reparto.java` y los de la clase heredada con `./gradlew test`; las salidas son las reales (en Gradle, recortadas a las pruebas y al resultado).
-
 **Para practicar:** los temas 1 a 4, 6 y 7 usan `Reparto.java` en tu carpeta `reparto`: copia el código completo de cada ejemplo y ejecuta `java Reparto.java`. Los temas 5 y 8 usan el proyecto `reparto-pruebas` del capítulo 6: cada archivo va en la ruta que dice arriba de su bloque, y se ejecuta `./gradlew test`. Debe salir lo mismo que en el bloque de salida.
 
 ## Aprende construyendo
@@ -203,6 +201,15 @@ Reporte: reporte-diciembre.xlsx
 
 Misma salida otra vez. Ahora un cambio en la nómina solo toca `Nomina`, y los métodos de ayuda de `Pedidos` son `private`: nadie de afuera los necesita.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (la clase `GestorDeReparto`) como `Reparto.java` y ejecuta `java Reparto.java`. Debes ver: cinco líneas, de `Factura P-104: 8600` a `Reporte: reporte-diciembre.xlsx`. Anótalas.
+2. Cambia por el ejemplo 2 (métodos extraídos) y ejecuta. Debes ver: las mismas cinco líneas, en el mismo orden.
+3. Cambia por el ejemplo 3 (clases `Pedidos`, `Nomina` y `Reportes`) y ejecuta. Debes ver: otra vez las mismas cinco líneas. Si alguna cambia, ese paso alteró el comportamiento.
+
+**Si no ves eso:** si en el paso 3 sale `cannot find symbol: class GestorDeReparto`, el `main` todavía crea el gestor viejo → usa las tres clases nuevas como en el ejemplo. Si sale `has private access`, desde `main` llamas a un método de ayuda `private` → llama solo a `procesar`.
+
+
 ### Tema 2: Olor: código duplicado · Básico · 10 min
 
 #### Explicación
@@ -326,6 +333,15 @@ Factura P-104: 9200
 ```
 
 Un cambio, un lugar, y los dos resultados se mueven juntos.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (la fórmula copiada en dos métodos) y ejecuta `java Reparto.java`. Debes ver: `Cotización P-104: 8900` y `Factura P-104: 8600`. Los dos números distintos son el olor.
+2. Cambia por el ejemplo 2, con `calcularTarifa`, y ejecuta. Debes ver: `Cotización P-104: 8900` y `Factura P-104: 8900`.
+3. Cambia por el ejemplo 3, con el kilo en 1400, y ejecuta. Debes ver: `Cotización P-104: 9200` y `Factura P-104: 9200`. Cambiaste una línea y se movieron los dos.
+
+**Si no ves eso:** si en el paso 2 siguen distintos, uno de los dos métodos todavía tiene su propia cuenta → los dos deben llamar a `calcularTarifa(kilos)`. Si en el paso 3 sigue en 8900, cambiaste un número suelto y no la constante `PRECIO_POR_KILO`.
+
 
 ### Tema 3: Olor: obsesión por los primitivos · Intermedio · 15 min
 
@@ -457,6 +473,15 @@ Exception in thread "main" java.lang.IllegalArgumentException: El peso debe ser 
 
 El envío se registra bien, y `new Kilos(0)` se rechaza: la regla vive en el tipo y se cumple en todo el programa.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `P-104: 250000 kg, valor declarado $3`, sin ningún error de Java.
+2. Cambia por el ejemplo 2, con los records `Kilos` y `Dinero` y el llamado aún cruzado, y ejecuta. Debes ver: `error: method registrarEnvio in class Reparto cannot be applied to given types;` y `reason: argument mismatch; Dinero cannot be converted to Kilos`.
+3. Cambia por el ejemplo 3, con el orden corregido, y ejecuta. Debes ver: `P-104: 3 kg, valor declarado $250000` y luego `java.lang.IllegalArgumentException: El peso debe ser mayor que cero: 0`.
+
+**Si no ves eso:** si el paso 2 compila, los parámetros de `registrarEnvio` siguen siendo `long` → deben ser `Kilos kilos, Dinero valorDeclarado`. Si en el paso 3 no sale la excepción, al record `Kilos` le falta el constructor compacto que revisa el valor.
+
+
 ### Tema 4: Olor: condicionales repetidos · Intermedio · 10 min
 
 #### Explicación
@@ -553,6 +578,14 @@ Exception in thread "main" java.lang.IllegalArgumentException: Modalidad descono
 ```
 
 Compiló sin problema y falló en ejecución, en `textoDeGuia`. Con diez métodos así, serían diez lugares para acordarse.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `EXPRESS: recargo 4000, Entrega mañana`.
+2. Cambia por el ejemplo 2, donde `NOCTURNO` solo se agregó a `recargo`, y ejecuta. Debes ver: la línea de `EXPRESS` y luego `java.lang.IllegalArgumentException: Modalidad desconocida: NOCTURNO` con `at Reparto.textoDeGuia`. Compiló bien y falló al ejecutar: ese es el daño del olor.
+
+**Si no ves eso:** si en el paso 2 no aparece la excepción, agregaste `NOCTURNO` también en `textoDeGuia` → el ejemplo lo deja fuera a propósito. Si la excepción nombra `recargo` en vez de `textoDeGuia`, falta el caso `NOCTURNO` en el `switch` de `recargo`.
+
 
 ### Tema 5: Red de seguridad: pruebas de caracterización · Intermedio · 20 min
 
@@ -720,6 +753,15 @@ BUILD SUCCESSFUL in 23s
 
 Siete casos en verde. El código `X` devuelve 0, aunque parezca un error: la red lo anota tal cual, y arreglarlo será un cambio aparte (tema 8).
 
+#### Comprueba que funciona
+
+1. En `reparto-pruebas`, guarda `Liquidador.java` y la prueba del ejemplo 1 (que espera `0.0`) y ejecuta `./gradlew test`. Debes ver: `normalUrbanoDe3Kilos() FAILED`, `expected: 0.0` y `but was: 8600.0`. Ese `8600.0` es lo que hace hoy el código.
+2. Cambia `0.0` por `8600.0` en la prueba y ejecuta. Debes ver: `LiquidadorTest > normalUrbanoDe3Kilos() PASSED`.
+3. Cambia la prueba por la tabla del ejemplo 3 y ejecuta. Debes ver: siete líneas en `PASSED`, la última `X, 3 kg, zona 1, frágil false -> 0 PASSED`.
+
+**Si no ves eso:** si sale `expected: 8600` pero `but was: 8600.0` y falla, escribiste `8600` y no `8600.0` → `calc` devuelve `double`. Si Gradle no encuentra `LiquidadorTest`, la prueba no está en `src/test/java/co/reparto/` o le falta `package co.reparto;`.
+
+
 ### Tema 6: Refactorizaciones seguras: renombrar, extraer método e introducir objeto parámetro · Intermedio · 20 min
 
 #### Explicación
@@ -851,6 +893,15 @@ $ java Reparto.java
 ```
 
 Tres refactorizaciones, la misma salida en cada una. Si una hubiera cambiado un número, sabrías exactamente cuál fue.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (nombres ya renombrados) y ejecuta `java Reparto.java`. Debes ver: `18100.0` y `8600.0`.
+2. Cambia por el ejemplo 2, con `recargosAdicionales`, y ejecuta. Debes ver: `18100.0` y `8600.0` otra vez.
+3. Cambia por el ejemplo 3, con el record `Envio`, y ejecuta. Debes ver: de nuevo `18100.0` y `8600.0`. Tres refactorizaciones, la misma salida en cada una.
+
+**Si no ves eso:** si la primera línea cambia en el paso 2, los recargos se están sumando dos veces o en una sola rama → copia el método `calcularTarifa` completo del ejemplo. Si en el paso 3 sale `cannot find symbol` con `kilos`, dentro del método se lee `envio.kilos()`, no `kilos`.
+
 
 ### Tema 7: Reemplazar condicional por polimorfismo · Avanzado · 20 min
 
@@ -999,6 +1050,15 @@ Nocturno[]: recargo 2500, días de entrega: 1
 ```
 
 Agregar una modalidad fue escribir una clase y sumarla a `permits`, sin buscar `switch` por todo el código.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Normal[]: recargo 0, días de entrega: 3` y `Express[]: recargo 4000, días de entrega: 1`.
+2. Cambia por el ejemplo 2 (`Nocturno` sin `diasDeEntrega`) y ejecuta. Debes ver: `error: Nocturno is not abstract and does not override abstract method diasDeEntrega() in Modalidad`. El olvido ahora se detecta al compilar.
+3. Cambia por el ejemplo 3, con `diasDeEntrega` en `Nocturno`, y ejecuta. Debes ver: las dos líneas del paso 1 y `Nocturno[]: recargo 2500, días de entrega: 1`.
+
+**Si no ves eso:** si el compilador dice que `Nocturno` no puede implementar una interfaz sellada, falta `Nocturno` en la lista `permits` → agrégalo. Si sale `class, interface, enum, or record expected` con `sealed`, tu Java es anterior al 17 → revisa con `java -version` que sea el 25.
+
 
 ### Tema 8: Refactor completo de una clase heredada de Reparto · Avanzado · 30 min
 
@@ -1228,3 +1288,11 @@ $ git commit -m "Rechazar modalidades desconocidas en Liquidador"
 ```
 
 Un commit por paso en verde. Si el paso siguiente sale mal, `git restore .` vuelve los archivos a este punto.
+
+#### Comprueba que funciona
+
+1. Guarda los tres archivos del ejemplo 1 en `reparto-pruebas` y ejecuta `./gradlew test`. Debes ver: seis casos en `PASSED`, `modalidadDesconocidaSeRechaza() FAILED` y `Expecting code to raise a throwable.`. Eso es el rojo.
+2. Cambia `Modalidad.java` y `Liquidador.java` por los del ejemplo 2 y ejecuta. Debes ver: las siete líneas en `PASSED`, incluida `modalidadDesconocidaSeRechaza() PASSED`, y `BUILD SUCCESSFUL`.
+3. Ejecuta `git add .` y `git commit -m "Rechazar modalidades desconocidas en Liquidador"`. Debes ver: una línea entre corchetes que termina con `Rechazar modalidades desconocidas en Liquidador`, seguida del resumen de archivos cambiados.
+
+**Si no ves eso:** si `git commit` dice `not a git repository`, falta ejecutar `git init` una vez en `reparto-pruebas`. Si git pide tu nombre y correo, configúralos con `git config --global user.name` y `git config --global user.email` y repite el commit. Si en el paso 2 sigue el rojo, `desdeCodigo` todavía devuelve vacío en vez de lanzar la excepción.

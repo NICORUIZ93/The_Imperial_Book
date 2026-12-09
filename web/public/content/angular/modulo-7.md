@@ -2,8 +2,6 @@
 
 **Objetivo:** decidir qué partes del HTML existen con `@if`, `@else if` y `@else`, repetir un elemento por cada dato de una lista con `@for` y `track`, usar `$index` y sus compañeros, mostrar un aviso con `@empty` cuando la lista está vacía y elegir entre varios casos con `@switch`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se construyó con `ng build` y la página se recorrió en el navegador; lo que dice «Así se ve» es lo que apareció, y los errores NG5002 (sin `track`, `@case` sin paréntesis y un solo `=` en una condición) son los que dio Angular.
-
 Cada ejemplo trae los archivos completos: cópialos en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse igual que en «Así se ve».
 
 ## Aprende construyendo
@@ -122,6 +120,14 @@ export class App {
 
 `find` devuelve el producto con id 2 o `undefined`. `as encontrado` guarda lo que encontró para usarlo adentro sin buscar dos veces.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Tu carrito está vacío».
+2. Copia el `app.html` del ejemplo 2 y toca «Agregar pan» una vez. Debes ver: el aviso desaparece y queda «Panes en el carrito: 1».
+3. Copia el ejemplo 3. Debes ver: «Encontrado: Almojábana».
+
+**Si no ves eso:** la terminal marca un error en `} @else {` → el `@else` debe ir pegado a la llave que cierra el `@if`, en la misma línea. En el paso 2 la terminal dice que `update` no existe → escribiste `cantidad().update`; va sin paréntesis: `cantidad.update(n => n + 1)`.
+
 ### Tema 2: @else if · Básico · 15 min
 
 #### Explicación
@@ -207,6 +213,13 @@ export class App {
 ```
 
 Dice «Quedan pocas», no «Agotado»: 0 también es menor que 5 y ese caso va primero. La condición más estricta (`=== 0`) debe ir arriba, como en el ejemplo 1.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Quedan pocas».
+2. Copia el ejemplo 2 (los casos al revés y el stock en 0). Debes ver: «Quedan pocas», no «Agotado»: el orden de las condiciones decide.
+
+**Si no ves eso:** en el paso 2 sale «Agotado» → no guardaste el `app.html` nuevo, o los casos siguen en el orden del ejemplo 1. Salen dos mensajes a la vez → escribiste dos `@if` separados en vez de `} @else if (…) {`.
 
 ### Tema 3: @for con track · Básico · 20 min
 
@@ -307,6 +320,13 @@ export class App {
 ```
 
 `interface Producto` describe la forma de cada objeto. `track producto.id` usa el id, que nunca se repite, para reconocer cada `<li>` si la lista cambia.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: una lista con «Pan de bono», «Almojábana» y «Mantecada».
+2. Copia el ejemplo 2. Debes ver: «Pan de bono: 2500», «Almojábana: 2200» y «Mantecada: 3000».
+
+**Si no ves eso:** la terminal dice que no encuentra `Producto` → falta la `interface Producto` arriba de `@Component`; cópiala completa. La terminal muestra `NG5002` → falta el `; track …` dentro del paréntesis del `@for` (tema 7).
 
 ### Tema 4: $index, $first, $last, $even, $odd y $count · Básico · 15 min
 
@@ -415,6 +435,14 @@ Cada fila dice si su posición es par y cuántos hay en total.
 
 `let i = $index` le pone a `$index` el nombre `i`. `$even` es `true` en las posiciones 0 y 2; `$odd` sería lo contrario.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «1. Pan de bono», «2. Almojábana» y «3. Mantecada».
+2. Copia el ejemplo 2. Debes ver: «(el más vendido)» solo al lado de «1. Pan de bono».
+3. Copia el ejemplo 3. Debes ver: «0 de 3: Pan de bono (par)», «1 de 3: Almojábana (impar)» y «2 de 3: Mantecada (par)».
+
+**Si no ves eso:** la numeración empieza en 0 en el paso 1 → falta el `+ 1` en `{{ $index + 1 }}`. En el paso 3 la terminal dice que `i` no existe → `let i = $index` debe ir dentro del paréntesis del `@for`, después de `track pan` y separado por punto y coma.
+
 ### Tema 5: @empty · Básico · 10 min
 
 #### Explicación
@@ -495,6 +523,13 @@ Un botón agrega un pan al carrito.
 ```
 
 Así se ve después de tocar «Agregar» dos veces. Con el primer pan, la lista dejó de estar vacía y el aviso desapareció.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Tu carrito está vacío».
+2. Copia el `app.html` del ejemplo 2 y toca «Agregar» dos veces. Debes ver: «Pan de bono» dos veces y el aviso ya no aparece.
+
+**Si no ves eso:** el aviso sigue al lado de los panes → quedó fuera del `@empty`; va dentro de `} @empty { … }`, pegado al cierre del `@for`. La terminal marca un error en el botón → escribiste `carrito().update`; va sin paréntesis: `carrito.update(…)`.
 
 ### Tema 6: @switch, @case y @default · Básico · 15 min
 
@@ -611,6 +646,14 @@ $ ng build
 
 El valor de cada `@case` va entre paréntesis y, si es texto, entre comillas: `@case ('horneando')`, como en el ejemplo 1.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Lo estamos horneando».
+2. Copia el `app.html` del ejemplo 2. Toca «Recibido». Debes ver: «Recibimos tu pedido». Toca «Perdido». Debes ver: «Estado desconocido».
+3. Quita los paréntesis del `@case` como en el ejemplo 3 y ejecuta `ng build`. Debes ver: `NG5002: @switch block can only contain @case and @default blocks`.
+
+**Si no ves eso:** siempre sale «Estado desconocido» → el texto del `@case` no coincide letra por letra con el del signal (por ejemplo, `'Horneando'` con mayúscula). En el paso 2 la terminal muestra el mismo `NG5002` del ejemplo 3 → pusiste los botones dentro del `@switch`; van después de su llave de cierre.
+
 ### Tema 7: El error más común · Básico · 10 min
 
 #### Explicación
@@ -724,3 +767,11 @@ $ ng build
 ```
 
 Angular no esperaba un `=` en la condición: un `=` es asignar (guardar un valor), no comparar. Se arregla con `===`: `@if (stock() === 0)`.
+
+#### Comprueba que funciona
+
+1. Quita `track` como en el ejemplo 1 y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG5002: @for loop must have a "track" expression`.
+2. Agrega `; track pan` como en el ejemplo 2 y guarda. Debes ver: el error desaparece y la lista vuelve a mostrar los tres panes.
+3. Escribe `@if (stock() = 0)` como en el ejemplo 3 y ejecuta `ng build`. Debes ver: `NG5002: Parser Error: Unexpected token '='`. Cámbialo por `===` y la página muestra «Agotado».
+
+**Si no ves eso:** el error sigue en el paso 2 → el `track` quedó fuera del paréntesis o sin punto y coma; debe ser `@for (pan of panes(); track pan)`. `ng build` falla por otra cosa → la terminal está fuera de `mi-primera-app`, o hay otro archivo sin guardar con un error del tema anterior.

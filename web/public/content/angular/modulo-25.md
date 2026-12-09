@@ -2,8 +2,6 @@
 
 **Objetivo:** construir la aplicación para producción y leer lo que dice `ng build`, poner límites de peso, usar entornos, publicarla en Nginx sin el 404 al recargar, automatizar pruebas y construcción con GitHub Actions y actualizar Angular con `ng update`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: `ng build` en producción y development, una ruta perezosa, budgets, entornos con `ng serve` y `ng build`, Nginx 1.27 en Docker, el workflow ejecutado con `act` (en verde, sin `package-lock.json` y con una prueba fallida) y `ng update` de Angular 21.2 a 22.3. Se quitaron las líneas con la ruta del laboratorio; los segundos cambian en cada corrida.
-
 En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y corre el comando; debes ver lo mismo.
 
 ## Aprende construyendo
@@ -92,6 +90,14 @@ styles.css.map
 ```
 
 1,36 MB contra 192,30 kB, sin hash y con archivos `.map` para depurar. Al servidor siempre va lo de `ng build` sin opciones.
+
+#### Comprueba que funciona
+
+1. Guarda `app.ts` y `app.html` del ejemplo 1 y, en la carpeta del proyecto, ejecuta `ng build`. Debes ver: una tabla que empieza con `Initial chunk files` y, al final, `Application bundle generation complete.`
+2. Ejecuta `ls dist/mi-primera-app/browser` (en Windows, `dir`). Debes ver: `favicon.ico`, `index.html`, un `main-…js` y un `styles-…css`; las letras después del guion son el hash y pueden ser otras en tu computador.
+3. Ejecuta `ng build --configuration development` y vuelve a listar la carpeta. Debes ver: `main.js` y `main.js.map`, sin hash, y `Initial total` cerca de `1.36 MB`.
+
+**Si no ves eso:** `ls` dice que la carpeta no existe → tu proyecto tiene otro nombre; mira el nombre dentro de `dist/` y úsalo. `ng` no se reconoce → estás fuera de la carpeta del proyecto o no instalaste el CLI; entra con `cd` o usa `npx ng build`.
 
 ### Tema 2: Initial chunk files y Lazy chunk files · Básico · 15 min
 
@@ -227,6 +233,14 @@ Así se ve la página después de tocar «Pedido»:
 
 En la pestaña «Red» (F12), al abrir la página se piden `chunk-XOGDBNMN.js` y `main-J5AYSNE7.js`; `chunk-UPAFTBE2.js` llega solo al tocar «Pedido». Pedido es tan pequeña (314 bytes) que el inicial no bajó: separar vale la pena con páginas grandes.
 
+#### Comprueba que funciona
+
+1. Guarda los archivos del ejemplo 1 y ejecuta `ng build`. Debes ver: solo la tabla `Initial chunk files`, sin ninguna línea `Lazy chunk files`.
+2. Cambia `app.routes.ts` como en el ejemplo 2 y vuelve a ejecutar `ng build`. Debes ver: una sección `Lazy chunk files` con una fila cuyo nombre es `pedido` y pesa `314 bytes`.
+3. Corre `ng serve`, abre F12, pestaña «Red», y toca «Pedido». Debes ver: un `chunk-…js` nuevo que llega en ese momento, y la página con «Tu pedido está vacío.»
+
+**Si no ves eso:** no aparece `Lazy chunk files` → `app.ts` u otro archivo sigue importando `Pedido` directamente; con un `import { Pedido }` en cualquier parte, viaja en el inicial. `ng build` falla con un error de `then` → revisa que diga `m => m.Pedido`, con la P mayúscula como el nombre de la clase.
+
 ### Tema 3: Budgets · Básico · 15 min
 
 #### Explicación
@@ -337,6 +351,14 @@ Application bundle generation complete. [20.883 seconds]
 
 Dice: el límite era 200 kB, la tienda pesa 207,38 kB y se pasó por 7,38 kB. Es solo un aviso: la construcción terminó (`complete`) y la carpeta `browser` quedó llena.
 
+#### Comprueba que funciona
+
+1. En `angular.json`, cambia el `maximumWarning` del budget `initial` a `"200kB"`, guarda y ejecuta `ng build`. Debes ver: `▲ [WARNING] bundle initial exceeded maximum budget. Budget 200.00 kB was not met by 7.38 kB with a total of 207.38 kB.`
+2. En la misma salida, busca la línea anterior. Debes ver: `Application bundle generation complete.`: un aviso no detiene la construcción.
+3. Corre `ng serve`. Debes ver: la página funciona sin ningún aviso de budget, porque solo `ng build` los revisa.
+
+**Si no ves eso:** no sale el aviso → cambiaste el bloque `anyComponentStyle` en lugar del `initial`, o no guardaste `angular.json`. Los números son otros → tu tienda no es exactamente la del ejemplo 2 del tema 2; lo que importa es que el total pase de 200 kB.
+
 ### Tema 4: Entornos: ng g environments y fileReplacements · Básico · 20 min
 
 #### Explicación
@@ -419,6 +441,14 @@ Ningún archivo cambia: solo el comando. Se corre `ng build` y se sirve la carpe
 ```
 
 Producción no tiene `fileReplacements`, así que usa `environment.ts` tal cual. Como este archivo termina dentro del JavaScript que descarga cualquiera, ahí van direcciones, nunca contraseñas ni claves secretas.
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng g environments`. Debes ver: `CREATE src/environments/environment.ts (31 bytes)`, `CREATE src/environments/environment.development.ts (31 bytes)` y `UPDATE angular.json`.
+2. Llena los dos archivos y guarda `inicio.ts` del ejemplo 1; con `ng serve`, abre `http://localhost:4200/`. Debes ver: «Servidor: http://localhost:3000».
+3. Ejecuta `ng build` y sirve la carpeta `dist/mi-primera-app/browser` (por ejemplo, con el Nginx del tema 5). Debes ver: «Servidor: https://api.laespiga.co».
+
+**Si no ves eso:** con `ng serve` sale `https://api.laespiga.co` → `ng serve` corría desde antes de `ng g environments` y no leyó el `angular.json` nuevo; deténlo con Ctrl+C y arráncalo otra vez. Error de que no encuentra el módulo → la ruta del import en `inicio.ts` debe ser `'../../environments/environment'`.
 
 ### Tema 5: Servir con Nginx: try_files y el respaldo a index.html · Básico · 15 min
 
@@ -518,6 +548,14 @@ Al recargar en `/pedido`:
 ```
 
 Nginx entregó `index.html` (200); Angular leyó la dirección `/pedido` y mostró la página. Los archivos que sí existen, como `main-J5AYSNE7.js`, se siguen entregando tal cual.
+
+#### Comprueba que funciona
+
+1. Con Docker abierto, ejecuta el `docker run` del ejemplo 1 y luego `curl -i http://localhost:8080/pedido`. Debes ver: `HTTP/1.1 404 Not Found`.
+2. En el navegador, abre `http://localhost:8080/`, toca «Pedido» y recarga con F5. Debes ver: «404 Not Found» y «nginx/1.27.5».
+3. Cambia la línea de `try_files` como en el ejemplo 2, ejecuta `docker restart espiga` y repite el `curl`. Debes ver: `HTTP/1.1 200 OK`; al recargar en `/pedido`, «Tu pedido está vacío.»
+
+**Si no ves eso:** `docker run` dice que el nombre `espiga` ya está en uso → borra el anterior con `docker rm -f espiga` y vuelve a correrlo. Sigue el 404 después del cambio → no guardaste `nginx.conf` o no corriste `docker restart espiga`. No carga la tienda en ningún caso → no corriste `ng build` antes, o lo corriste en otra carpeta y `dist/mi-primera-app/browser` no existe.
 
 ### Tema 6: GitHub Actions: un pipeline de CI · Básico · 20 min
 
@@ -663,6 +701,14 @@ $ act push -P ubuntu-latest=mirror.gcr.io/library/node:22-bookworm-slim
 
 «Construir» ni siquiera corrió. En GitHub, ese cambio aparecería con una ✗ roja antes de llegar a los clientes.
 
+#### Comprueba que funciona
+
+1. Guarda `.github/workflows/ci.yml` y `app.spec.ts`, abre Docker y ejecuta el `act push -P …` del ejemplo 1. Debes ver: `Tests  1 passed (1)` y, al final, `🏁  Job succeeded`.
+2. Cambia el título de `app.html` a `<h1>Panadería</h1>` como en el ejemplo 3, guarda y vuelve a correr `act`. Debes ver: `AssertionError: expected 'Panadería' to contain 'Panadería La Espiga'` y `🏁  Job failed`, sin que corra «Construir».
+3. Devuelve el título a «Panadería La Espiga» y corre `act` otra vez. Debes ver: de nuevo `🏁  Job succeeded`.
+
+**Si no ves eso:** falla en «Instalar dependencias» con `npm error code EUSAGE` → falta `package-lock.json` (ejemplo 2); corre `npm install` para crearlo. `act` no encuentra el workflow → el archivo debe estar exactamente en `.github/workflows/`, con el punto inicial. Error de conexión con Docker → Docker Desktop está cerrado; ábrelo y espera a que arranque.
+
 ### Tema 7: Actualizar con ng update · Básico · 15 min
 
 #### Explicación
@@ -768,6 +814,14 @@ export class App {
 ```
 
 En Angular 22 los componentes ya no se revisan en cada ciclo por defecto; `Eager` conserva la forma de Angular 21. Después, `ng build` terminó sin errores: guarda otra vez en git y deja que el workflow del tema 6 lo pruebe.
+
+#### Comprueba que funciona
+
+1. En la tienda de Angular 21, ejecuta `ng update`. Debes ver: una tabla con `@angular/core` y `@angular/cli` y su `Command to update`.
+2. Con un archivo cambiado sin guardar en git, ejecuta `ng update @angular/core @angular/cli`. Debes ver: `Error: Repository is not clean. Please commit or stash any changes before updating.`
+3. Ejecuta `git add -A`, `git commit -m "Antes de actualizar"` y repite el comando. Debes ver: `` ❯ Adds `ChangeDetectionStrategy.Eager` to all components. `` y `Migration completed (1 file modified).`; en `app.ts`, la línea `changeDetection: ChangeDetectionStrategy.Eager`, y en la página, «Panes en el carrito: 0».
+
+**Si no ves eso:** `ng update` responde `everything seems to be in order. Good work!` → tu proyecto ya está en la versión nueva; no hay nada que migrar. Sigue el error del paso 2 después del commit → quedan archivos nuevos sin `git add`; mira con `git status`.
 
 ### Tema 8: El error más común: bundle initial exceeded maximum budget · Básico · 10 min
 
@@ -901,3 +955,11 @@ Application bundle generation complete. [4.269 seconds]
 ```
 
 Sin aviso ni error, y la carpeta `browser` vuelve a tener los archivos.
+
+#### Comprueba que funciona
+
+1. Pon en `angular.json` los valores del ejemplo 1 (`"200kB"` y `"205kB"`), guarda y ejecuta `ng build`. Debes ver: `Application bundle generation failed.` y `✘ [ERROR] bundle initial exceeded maximum budget. Budget 205.00 kB was not met by 2.38 kB with a total of 207.38 kB.`
+2. Ejecuta `ls dist/mi-primera-app/browser`. Debes ver: nada; la carpeta quedó vacía.
+3. Vuelve a `"500kB"` y `"1MB"`, guarda y ejecuta `ng build`. Debes ver: `Application bundle generation complete.` sin ningún `WARNING` ni `ERROR`, y la carpeta `browser` otra vez con sus archivos.
+
+**Si no ves eso:** en el paso 1 solo sale el `WARNING` → cambiaste el `maximumError` del bloque `anyComponentStyle` y no el del `initial`. En el paso 3 sigue el error → `angular.json` no se guardó; guárdalo y corre `ng build` otra vez.

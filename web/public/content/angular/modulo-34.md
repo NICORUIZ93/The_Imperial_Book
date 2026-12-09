@@ -2,8 +2,6 @@
 
 **Objetivo:** construir de principio a fin la tienda de la Panadería La Espiga uniendo todo el curso: componentes, maquetación responsive, signals, servicios, `httpResource` contra un JSON, rutas con carga perezosa y un guard, el formulario de pedido con Signal Forms, un interceptor, pruebas y la construcción para publicarla.
 
-**Fuente:** lo que viste en los capítulos 4 a 33, con la documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: la tienda se construyó tema por tema desde `ng new tienda`, cada etapa se compiló con `ng build` y se recorrió con Playwright (también a 375 px de ancho), y la tienda terminada pasa sus 12 pruebas con `ng test`. Cada resultado, número y mensaje es el de esas pruebas.
-
 Cada tema agrega una parte a la misma aplicación. Cada ejemplo trae el código completo de los archivos que cambian; los demás quedan como en el ejemplo anterior. Cópialos en tu proyecto, guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -173,6 +171,15 @@ Los mismos archivos. Toca «Productos» y después escribe `/xyz` en la barra de
 
 En `/productos`, el enlace recibe la clase `activo` (la barra lo subraya). En `/xyz` ninguna ruta coincide, así que gana la última, `'**'`.
 
+#### Comprueba que funciona
+
+1. Crea el proyecto con `ng new tienda`, entra con `cd tienda` y ejecuta `ng g c inicio`. Debes ver: `CREATE src/app/inicio/inicio.ts` y sus otros tres archivos. Repite con `productos`, `detalle`, `carrito-pagina`, `pedido` y `no-encontrada`.
+2. Guarda los archivos del ejemplo 2 y abre `localhost:4200`. Debes ver: «La Espiga», los enlaces «Inicio» y «Productos», «Panadería La Espiga» y «Pan fresco todos los días.»
+3. Toca «Productos» y luego escribe `/xyz` en la barra. Debes ver: «productos works!» en el primero y «Esta página no existe.» en el segundo.
+4. Ejecuta `ng build`. Debes ver: `productos`, `detalle`, `carrito-pagina` y `pedido` en `Lazy chunk files`.
+
+**Si no ves eso:** `/xyz` muestra Inicio o nada → la ruta `'**'` no es la última de la lista; muévela al final. El build dice que no encuentra `CarritoPagina` → el nombre de la clase en `carrito-pagina.ts` debe coincidir con el `m.CarritoPagina` de la ruta.
+
 ### Tema 2: Maquetación responsive con Flexbox y CSS Grid · Avanzado · 25 min
 
 #### Explicación
@@ -255,6 +262,14 @@ Tres tarjetas escritas a mano (en el tema 3 llegarán del JSON) y la cuadrícula
 ```
 
 Playwright midió la cuadrícula: a 1024 px de ancho, `grid-template-columns` quedó en `228px 228px 228px 228px` (cuatro columnas, la cuarta vacía); a 375 px, en `343px` (una sola). Ninguna `@media`.
+
+#### Comprueba que funciona
+
+1. Guarda `src/styles.css` y `app.css` del ejemplo 1. Debes ver: la barra café con letras blancas, «La Espiga» a la izquierda y el menú a la derecha; el texto de la página no cambia.
+2. Guarda `productos.html` y `productos.css` del ejemplo 2 y abre `/productos` con la ventana ancha. Debes ver: «Pan de bono», «Almojábana» y «Mantecada» en tarjetas una al lado de la otra.
+3. Abre F12, activa la vista de teléfono (Ctrl+Shift+M) y elige un ancho de 375 px. Debes ver: las tres tarjetas una debajo de la otra, en una sola columna.
+
+**Si no ves eso:** la barra sigue sin color → `--espiga` está en `app.css` en lugar de `src/styles.css`, que es donde va `:root`. Las tarjetas salen una debajo de otra aun con la ventana ancha → `productos.css` no se guardó, o falta `styleUrl: './productos.css'` en `productos.ts`.
 
 ### Tema 3: httpResource · Avanzado · 25 min
 
@@ -488,6 +503,14 @@ export class Detalle {
 
 Eso se ve al tocar «Pan de bono» (`/productos/1`). Crea también `2.json` y `3.json` con la Almojábana y la Mantecada. En `/productos/9` el archivo no existe y la página dice «Ese producto no existe.».
 
+#### Comprueba que funciona
+
+1. Guarda `producto.ts`, `public/api/productos.json`, `app.config.ts` y los archivos de `productos` del ejemplo 1 y abre `/productos`. Debes ver: tres enlaces, «Pan de bono», «Almojábana» y «Mantecada», con `2500`, `2200` y `3000`.
+2. Guarda los archivos del ejemplo 2. Debes ver: «$ 2.500», «$ 2.200» y «$ 3.000».
+3. Crea `public/api/productos/1.json` (y `2.json`, `3.json`), guarda el detalle del ejemplo 3 y toca «Pan de bono». Debes ver: «Pan de bono» y «Precio: $ 2.500». Abre `/productos/9`: debe decir «Ese producto no existe.»
+
+**Si no ves eso:** sale «No se pudieron cargar los productos.» → el JSON no está en `public/api/` o tiene una coma de más; ábrelo en `localhost:4200/api/productos.json`. Los precios no salen como «$ 2.500» → falta `{ provide: LOCALE_ID, useValue: 'es-CO' }` con su `registerLocaleData(localeEsCo)`, o `'symbol-narrow'` en el pipe. El detalle queda en blanco → falta `withComponentInputBinding()`.
+
 ### Tema 4: Servicios que exponen signals · Avanzado · 25 min
 
 #### Explicación
@@ -680,6 +703,14 @@ export class CarritoPagina {
 
 Eso es con dos panes de bono y una mantecada. Al tocar «Quitar» en la mantecada, el total baja a `$ 5.000`; al recargar la página, sigue en `$ 5.000` gracias al `effect`. Con el carrito vacío dice «El carrito está vacío.».
 
+#### Comprueba que funciona
+
+1. Guarda `carrito.ts`, `app.ts` y `app.html` del ejemplo 1. Debes ver: un tercer enlace en el menú, «Carrito (0)».
+2. Guarda el detalle del ejemplo 2, abre `/productos/1` y toca «Agregar al carrito» dos veces. Debes ver: «Carrito (2)» en el menú.
+3. Guarda la página del carrito del ejemplo 3, agrega también una mantecada y abre `/carrito`. Debes ver: «Total: $ 8.000». Toca «Quitar» en la mantecada: «Total: $ 5.000»; recarga con F5 y sigue en «Total: $ 5.000».
+
+**Si no ves eso:** el build dice que `Service` no existe en `@angular/core` → tu Angular es anterior a la 22; usa `@Injectable({ providedIn: 'root' })`. Al recargar el carrito vuelve a 0 → falta el `effect` que guarda en `localStorage`, o el signal no empieza con `localStorage.getItem('carrito')`.
+
 ### Tema 5: Guards funcionales: CanActivateFn · Avanzado · 20 min
 
 #### Explicación
@@ -759,6 +790,14 @@ export const routes: Routes = [
 ```
 
 Eso se ve al escribir `/pedido` en la barra con el carrito vacío: la dirección termina en `/carrito`. Con un producto, «Hacer el pedido» sí abre `/pedido` (por ahora dice «pedido works!»).
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng g guard pedido --implements CanActivate`. Debes ver: `CREATE src/app/pedido-guard.ts` y `CREATE src/app/pedido-guard.spec.ts`.
+2. Guarda el guard y `app.routes.ts` del ejemplo 2, vacía el carrito y escribe `/pedido` en la barra. Debes ver: la dirección termina en `/carrito`, con «El carrito está vacío.» y «Total: $ 0».
+3. Agrega un producto y toca «Hacer el pedido». Debes ver: la página abre `/pedido` y dice «pedido works!».
+
+**Si no ves eso:** `/pedido` se abre con el carrito vacío → en la ruta falta `canActivate: [pedidoGuard]`. El carrito no está vacío aunque lo vaciaste → quedó guardado en `localStorage`; quita los productos con «Quitar» o borra la clave `carrito` en F12, Application, Local Storage.
 
 ### Tema 6: Signal Forms · Avanzado · 25 min
 
@@ -886,6 +925,14 @@ export class Pedido {
 
 Con `ana@correo.co` el botón se enciende; al tocarlo, `vaciar()` deja el menú en «Carrito (0)». El total va sin formato porque se arma con `+` en TypeScript, no con el pipe.
 
+#### Comprueba que funciona
+
+1. Guarda `pedido.ts` y `pedido.html` del ejemplo 1; con un pan de bono y una mantecada en el carrito, abre `/pedido`. Debes ver: «Total: $ 5.500» y el botón «Enviar pedido» apagado.
+2. Escribe «Ana» en Nombre y «ana@» en Correo, y sal del campo. Debes ver: «Escribe un correo válido», y el botón sigue apagado.
+3. Guarda los archivos del ejemplo 2, escribe `ana@correo.co` y toca «Enviar pedido». Debes ver: «Gracias, Ana. Tu pedido de 5500 va en camino.» y el menú en «Carrito (0)».
+
+**Si no ves eso:** el build dice que `formField` no es una propiedad conocida → falta `FormField` en el `imports` de `pedido.ts`. El mensaje de correo sale antes de escribir → falta `&& datos.correo().touched()` en el `@if`. El botón no hace nada → en el ejemplo 2 lleva `(click)="enviar()"`.
+
 ### Tema 7: Interceptores funcionales: HttpInterceptorFn · Avanzado · 20 min
 
 #### Explicación
@@ -974,6 +1021,14 @@ Error HTTP 404 /api/productos/9.json
 ```
 
 Eso se ve en `/productos/9`. La primera línea la escribe el navegador; la segunda, nuestro interceptor. La página sigue recibiendo el error y muestra su mensaje.
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng g interceptor registro`. Debes ver: `CREATE src/app/registro-interceptor.ts` y `CREATE src/app/registro-interceptor.spec.ts`.
+2. Guarda el interceptor y el `app.config.ts` del ejemplo 2, abre `/productos/9` y mira la consola (F12). Debes ver: «Ese producto no existe.» en la página y, en la consola, `Error HTTP 404 /api/productos/9.json`.
+3. Abre `/productos/1`. Debes ver: «Pan de bono» y ninguna línea `Error HTTP` nueva: solo se registran las peticiones que fallan.
+
+**Si no ves eso:** sale la línea del navegador (`Failed to load resource`) pero no `Error HTTP` → el interceptor no está registrado; falta `withInterceptors([registroInterceptor])` en `provideHttpClient`. Escribiste `/productos/9` y abrió «Esta página no existe.» → revisa que la ruta `productos/:id` siga antes de `'**'`.
 
 ### Tema 8: Pruebas y ng build · Avanzado · 25 min
 
@@ -1137,10 +1192,18 @@ chunk-amCkUB-5.js   | detalle        |   1.06 kB |               608 bytes
 
 Application bundle generation complete. [3.273 seconds]
 
-Output location: /tmp/stage/lab-f32/p34/tienda/dist/tienda
+Output location: ~/tienda/dist/tienda
 ```
 
 `pedido` pesa 54,30 kB porque trae los formularios: quien solo mira productos no lo descarga. Se sube `dist/tienda/browser` con el respaldo a `index.html` (capítulo 25), para que recargar en `/productos/1` abra la tienda.
+
+#### Comprueba que funciona
+
+1. Guarda `carrito.spec.ts` y `pedido-guard.spec.ts` del ejemplo 1 y ejecuta `ng test --watch=false --reporters=verbose`. Debes ver: `✓ … pedidoGuard > con el carrito vacío manda al carrito`, `✓ … Carrito > suma y quita` y, al final, `Test Files  10 passed (10)`.
+2. Guarda `pedido.spec.ts` y `registro-interceptor.spec.ts` del ejemplo 2 y repite. Debes ver: `✓ … Pedido > envía el pedido cuando los datos están bien` y `Tests  12 passed (12)`.
+3. Ejecuta `ng build`. Debes ver: `pedido` como el archivo perezoso más pesado (`54.30 kB`) y `Application bundle generation complete.`
+
+**Si no ves eso:** falla `app.spec.ts` con `` NG0201: No provider found for `ActivatedRoute` `` → es el error del tema 9; arréglalo allá. La prueba del guard falla «con el carrito vacío» → falta `beforeEach(() => localStorage.clear())` y quedó un producto de otra prueba.
 
 ### Tema 9: El error más común · Avanzado · 10 min
 
@@ -1290,3 +1353,11 @@ $ ng test --watch=false
 ```
 
 Una prueba debe revisar lo que la página realmente muestra: «Carrito (0)» está en el menú de toda la tienda.
+
+#### Comprueba que funciona
+
+1. Con la tienda terminada y el `app.spec.ts` que creó `ng new` (ejemplo 1), ejecuta `ng test --watch=false`. Debes ver: `` NG0201: No provider found for `ActivatedRoute`. Source: DynamicTestModule. `` y `Tests  2 failed | 10 passed (12)`.
+2. Agrega `providers: [provideRouter([])]` como en el ejemplo 2 y repite. Debes ver: el `NG0201` desaparece y queda un solo fallo, `× should render title`.
+3. Cambia la segunda prueba por la del ejemplo 3 (`'Carrito (0)'`) y repite. Debes ver: `Test Files  10 passed (10)` y `Tests  12 passed (12)`.
+
+**Si no ves eso:** sigue el `NG0201` → falta `import { provideRouter } from '@angular/router';` o pusiste `provideRouter([])` en `imports` en vez de `providers`. La prueba del ejemplo 3 falla → el texto debe ser igual al del menú en `app.html`, `Carrito (0)`, con el espacio y los paréntesis.

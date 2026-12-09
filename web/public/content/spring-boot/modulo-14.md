@@ -2,8 +2,6 @@
 
 **Objetivo:** entender `Mono` y `Flux`, escribir controladores reactivos, llamar a otro servicio con `WebClient` (con timeout y respuesta de respaldo), guardar pedidos con R2DBC y reconocer el error de bloquear dentro del flujo reactivo.
 
-**Fuente:** documentación oficial de Spring Framework 7.1 («Web on Reactive Stack»: Spring WebFlux y WebClient), Spring Data R2DBC, Project Reactor 3.9 y Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0, Reactor 3.9.0, H2 (R2DBC) y Gradle 9.9.3: las pruebas de `Mono` y `Flux`, cada `curl` con su respuesta real y el error de `block()`. Las aplicaciones se ejecutaron con `java -jar` sobre el jar de `./gradlew bootJar`, que imprime el mismo log que `./gradlew bootRun`.
-
 **Para practicar:** un proyecto nuevo `reparto-api` (mismo nombre y paquete `co.reparto.api`) generado como dice el tema 1; guarda el del capítulo 12 en otra carpeta. Deja la aplicación corriendo en una terminal (`./gradlew bootRun`) y ejecuta los `curl` en otra. Después de cambiar un archivo, detén la aplicación con Ctrl+C y vuelve a arrancarla.
 
 ## Aprende construyendo
@@ -115,6 +113,14 @@ Content-Length: 116
 ```
 
 El servidor ya no es Tomcat sino **Netty**, un servidor que no bloquea hilos. Responde 404 porque aún no hay controladores; fíjate que el error trae un `requestId`, propio de WebFlux.
+
+#### Comprueba que funciona
+
+1. Guarda el proyecto del capítulo 12 en otra carpeta, genera el nuevo con el `curl` del Ejemplo 1 y lista su carpeta. Debes ver: `build.gradle.kts`, `gradlew` y `src`.
+2. Ejecuta `./gradlew bootRun`. Debes ver: `Netty started on port 8080 (http)` (no `Tomcat started`) y `Started RepartoApiApplication`.
+3. En otra terminal, ejecuta `curl -s -i localhost:8080/pedidos`. Debes ver: `HTTP/1.1 404 Not Found` y un JSON con `"requestId"`.
+
+**Si no ves eso:** el log dice `Tomcat started` → estás en el proyecto del capítulo 12 o pediste `web` en vez de `webflux`; genera otra vez. Sale «Port 8080 was already in use» → el proyecto viejo sigue corriendo en otra terminal; detenlo con `Ctrl+C`.
 
 ### Tema 2: Mono y Flux · Intermedio · 20 min
 
@@ -262,6 +268,14 @@ BUILD SUCCESSFUL in 9s
 ```
 
 La segunda prueba muestra que un error también es una señal: después de `5000`, dividir entre 0 termina el `Flux` con `ArithmeticException`, y ya no llegan más valores.
+
+#### Comprueba que funciona
+
+1. Guarda `MonoFluxTest.java` en `src/test/java/co/reparto/api` y ejecuta `./gradlew test --tests co.reparto.api.MonoFluxTest`. Debes ver: `Mono entregó: Ana Gómez`, tres líneas `Flux entregó:` y `unMonoYUnFlux() PASSED`.
+2. Reemplázala por la del Ejemplo 2 y ejecuta otra vez. Debes ver: primero `Todavía no pasa nada: nadie se ha suscrito`, luego `Tarifa: 9000`, `Tarifa: 15000`, `Tarifa: 7000`, y ninguna tarifa para el pedido de `51 kg`.
+3. Reemplázala por la del Ejemplo 3 y ejecuta otra vez. Debes ver: `unErrorTambienEsUnaSenal() PASSED` y `operadores() PASSED`.
+
+**Si no ves eso:** no se imprime ninguna línea → falta `testLogging` en `build.gradle.kts`, como dice el Ejemplo 1 del tema 1. Gradle dice que no encontró pruebas → el archivo no está en `src/test/java/co/reparto/api` o su línea `package` no es `co.reparto.api`.
 
 ### Tema 3: Controladores reactivos · Intermedio · 20 min
 
@@ -460,6 +474,15 @@ data: Pedido 1: ENTREGADO
 ```
 
 Los tres eventos llegaron uno por segundo por la misma conexión (cada uno empieza con `data:`, el formato **Server-Sent Events**). `Flux.interval` emite 0, 1, 2… y `take(3)` termina después del tercero.
+
+#### Comprueba que funciona
+
+1. Borra `MonoFluxTest.java`, guarda `Pedido` y `PedidoController`, reinicia y ejecuta `curl -s localhost:8080/pedidos/1`. Debes ver: `{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","pesoKg":2}`.
+2. Ejecuta `curl -s -i localhost:8080/pedidos/9`. Debes ver: `HTTP/1.1 200 OK` con `Content-Length: 0`: el `Mono` vacío todavía no es un error.
+3. Agrega `switchIfEmpty` y `spring.webflux.problemdetails.enabled=true`, reinicia y repite. Debes ver: `HTTP/1.1 404 Not Found` y `{"detail":"No existe el pedido 9","status":404,"title":"Not Found"}`.
+4. Agrega el seguimiento, reinicia y ejecuta `curl -s -N localhost:8080/pedidos/1/seguimiento`. Debes ver: `data: Pedido 1: CREADO`, `data: Pedido 1: ASIGNADO` y `data: Pedido 1: ENTREGADO`, uno por segundo.
+
+**Si no ves eso:** los tres eventos llegan juntos al final → olvidaste `-N` en `curl` o el método no tiene `produces = MediaType.TEXT_EVENT_STREAM_VALUE`. Sigue el `200` vacío → no reiniciaste o falta el `switchIfEmpty` en `buscar`.
 
 ### Tema 4: WebClient · Intermedio · 25 min
 
@@ -693,6 +716,14 @@ El servicio de tarifas no respondió a tiempo; intenta más tarde
 
 Igual tarda 1 segundo, pero ahora la respuesta es un mensaje claro en vez de un 500.
 
+#### Comprueba que funciona
+
+1. Guarda los cuatro archivos de `tarifa`, reinicia y ejecuta `curl -s "localhost:8080/cotizacion?pesoKg=2"`. Debes ver: `Un envío de 2 kg cuesta $9000`.
+2. Agrega la demora y el `timeout`, reinicia y ejecuta `curl -s "localhost:8080/cotizacion?pesoKg=30"`. Debes ver: `"status":500` en un segundo, y en el log `java.util.concurrent.TimeoutException: Did not observe any item or terminal signal within 1000ms`.
+3. Agrega `onErrorResume`, reinicia y repite. Debes ver: `El servicio de tarifas no respondió a tiempo; intenta más tarde`.
+
+**Si no ves eso:** la aplicación no arranca porque no hay un `WebClient.Builder` → falta la dependencia `spring-webclient` en `build.gradle.kts`. El `pesoKg=30` tarda 3 segundos y responde la tarifa → el `timeout` no quedó encadenado en `TarifaCliente`; revisa el Ejemplo 2.
+
 ### Tema 5: R2DBC · Avanzado · 25 min
 
 #### Explicación
@@ -888,6 +919,14 @@ $ curl -s localhost:8080/pedidos
 
 El JSON no trae `id`, así que `save` hace un `insert` y la base le pone el 3 (`auto_increment`). El `Mono<Pedido>` que devuelve ya trae ese id.
 
+#### Comprueba que funciona
+
+1. Guarda `schema.sql`, `data.sql`, el `Pedido` con `@Id`, `PedidoRepository` y el controlador nuevo, reinicia y ejecuta `curl -s localhost:8080/pedidos/2`. Debes ver: `{"id":2,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","pesoKg":5}`.
+2. Agrega el `@PostMapping`, reinicia y manda el pedido de Marta Ríos. Debes ver: `HTTP/1.1 201 Created` y `{"id":3,"cliente":"Marta Ríos","direccion":"Avenida 68 # 22-31","pesoKg":3}`.
+3. Ejecuta `curl -s localhost:8080/pedidos`. Debes ver: tres pedidos, el último con `"id":3,"cliente":"Marta Ríos"`.
+
+**Si no ves eso:** `pesoKg` sale en `0` → la columna se llama distinto; en `schema.sql` debe ser `peso_kg`. El `POST` falla al guardar → el JSON trae un `id`, y `save` intenta actualizar en vez de insertar; quítalo del JSON.
+
 ### Tema 6: El error más común: bloquear dentro del flujo reactivo · Intermedio · 15 min
 
 #### Explicación
@@ -1076,3 +1115,11 @@ Luis Peña paga $15000
 ```
 
 Regla para recordar: si la función devuelve un valor normal, usa `map`; si devuelve un `Mono` o un `Flux`, usa `flatMap`. Nunca `block()` dentro de un controlador reactivo.
+
+#### Comprueba que funciona
+
+1. Agrega `/pedidos/{id}/tarifa` con `block()`, reinicia y ejecuta `curl -s localhost:8080/pedidos/1/tarifa`. Debes ver: `"status":500` y en el log `block()/blockFirst()/blockLast() are blocking, which is not supported in thread reactor-http-`.
+2. Cámbialo por la versión con `flatMap`, reinicia y repite. Debes ver: `Ana Gómez paga $9000`.
+3. Ejecuta `curl -s localhost:8080/pedidos/2/tarifa`. Debes ver: `Luis Peña paga $15000`.
+
+**Si no ves eso:** no compila con `flatMap` → la función que le pasas devuelve un número y no un `Mono`; usa el `Mono` de `TarifaCliente` como en el ejemplo. Sigue el `500` → no reiniciaste o quedó un `block()` en otro lugar del método.

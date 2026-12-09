@@ -2,8 +2,6 @@
 
 **Objetivo:** entender cómo decide Angular cuándo actualizar la página, reconocer OnPush (el modo por defecto en Angular 22) y Eager, saber por qué ya no se usa zone.js y arreglar una página que no se actualiza.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3, en un proyecto creado con `ng new` (sin zone.js): componentes sin `changeDetection`, con `OnPush`, con `Eager` y con `Default`; un dato normal cambiado en `setTimeout`; los arreglos con `signal` y `markForCheck()`; `provideZonelessChangeDetection()`; y `provideZoneChangeDetection()` sin zone.js (error NG0908). Cada resultado es lo que se vio en el navegador.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -104,6 +102,13 @@ Después de tocar «Sumar» dos veces y «Restar» una:
 
 Cualquier evento de la plantilla hace revisar el componente: el número sube o baja al instante.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y, con `npm start` encendido, abre `http://localhost:4200`. Toca «Sumar» tres veces. Debes ver: «Clics: 3».
+2. Cambia al ejemplo 2, guarda, toca «Sumar» dos veces y «Restar» una. Debes ver: «Clics: 1», y el número cambia en el mismo instante de cada clic.
+
+**Si no ves eso:** el botón no hace nada → el nombre en `(click)="sumar()"` no coincide con el método de la clase (mayúsculas incluidas). Sale «Clics:» sin número → en la plantilla escribiste `{{ clic }}` u otro nombre distinto de `clics`.
+
 ### Tema 2: ChangeDetectionStrategy.OnPush · Intermedio · 20 min
 
 #### Explicación
@@ -202,6 +207,14 @@ Igual que antes: a los 2 segundos, «Cargando…»; después de tocar «Sumar»:
 ```
 
 Escribirlo o no da lo mismo en Angular 22.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 (sin `changeDetection`), guarda y abre la página. Espera 2 segundos sin tocar nada. Debes ver: «Pedido: Cargando…», aunque el `setTimeout` ya cambió el dato.
+2. Toca «Sumar». Debes ver: «Pedido: Listo» y «Clics: 1» al mismo tiempo: el clic hizo revisar el componente.
+3. Cambia al ejemplo 2 (con `ChangeDetectionStrategy.OnPush` escrito), guarda y repite. Debes ver: exactamente lo mismo, «Cargando…» hasta el clic y luego «Pedido: Listo».
+
+**Si no ves eso:** aparece «Listo» solo, sin tocar nada → tu proyecto no es Angular 22 o tiene `ChangeDetectionStrategy.Eager` de un `ng update`: revisa la versión con `ng version`. Tocaste antes del segundo → recarga con F5 y espera los 2 segundos completos antes del clic.
 
 ### Tema 3: ChangeDetectionStrategy.Eager · Intermedio · 15 min
 
@@ -310,6 +323,13 @@ Un componente Eager se revisa cada vez que Angular revisa la página, aunque nad
 
 Si ves `changeDetection: ChangeDetectionStrategy.Eager` en todos los componentes de un proyecto, viene de `ng update`: al pasar de Angular 21 a 22 la agrega para que nada deje de actualizarse. En código más viejo verás `ChangeDetectionStrategy.Default`: en Angular 22 vale lo mismo que `Eager` y está marcado como obsoleto (deprecated). En código nuevo, ninguno de los dos: deja el modo por defecto y usa signals.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 (`aviso.ts`, `app.ts` y `app.html`), guarda, espera 2 segundos y toca «Otro botón». Debes ver: «Pedido: Cargando…» y «Otro: 1»: Angular se saltó el aviso.
+2. Cambia `aviso.ts` por el del ejemplo 2 (con `Eager`), guarda, espera 2 segundos y toca «Otro botón». Debes ver: «Pedido: Listo» y «Otro: 1».
+
+**Si no ves eso:** no aparece la línea «Pedido» → falta `imports: [Aviso]` en `app.ts` o el selector en `app.html` no es `<app-aviso />`. Sigue «Cargando…» con Eager → no guardaste `aviso.ts` o falta `ChangeDetectionStrategy` en su `import`.
+
 ### Tema 4: Zoneless: provideZonelessChangeDetection() · Básico · 10 min
 
 #### Explicación
@@ -377,6 +397,13 @@ Después de tocar «Sumar» tres veces:
 ```
 
 Compila sin errores y se comporta exactamente igual que sin la línea: el proyecto ya era zoneless.
+
+#### Comprueba que funciona
+
+1. Agrega `provideZonelessChangeDetection()` a `app.config.ts` como en el ejemplo, guarda y abre la página. Toca «Sumar» tres veces. Debes ver: «Clics: 3», igual que sin la línea.
+2. Ejecuta `ng build`. Debes ver: compila sin ningún `[ERROR]`.
+
+**Si no ves eso:** la terminal marca que no encuentra `provideZonelessChangeDetection` → falta en el `import { ... } from '@angular/core'` de la primera línea. Si al pegar quedó una coma de más o de menos entre los `providers`, la terminal señala esa línea de `app.config.ts`: deja cada proveedor separado por una coma.
 
 ### Tema 5: Por qué zone.js ya no hace falta · Básico · 10 min
 
@@ -491,6 +518,13 @@ La página vuelve a aparecer. Después de tocar «Sumar»:
 ```
 
 Sin zone.js, Angular sabe qué revisar por los eventos de la plantilla, los signals y `markForCheck()`.
+
+#### Comprueba que funciona
+
+1. Pon `provideZoneChangeDetection()` en `app.config.ts` (ejemplo 1), guarda y abre la página con la consola (F12). Debes ver: la página en blanco y en la consola `RuntimeError: NG0908: In this configuration Angular requires Zone.js`.
+2. Deja `app.config.ts` como en el ejemplo 2 (sin esa línea ni su `import`), guarda y toca «Sumar». Debes ver: «Clics: 1».
+
+**Si no ves eso:** la página no sale en blanco en el paso 1 → tu proyecto sí tiene zone.js (viene de una versión vieja): busca `zone.js` en `package.json`. Sigue en blanco en el paso 2 → quedó la línea en `providers`; también hay que quitarla de ahí, no solo del `import`.
 
 ### Tema 6: El error más común: la página no se actualiza · Intermedio · 15 min
 
@@ -616,3 +650,11 @@ A los 2,5 segundos:
 ```
 
 `markForCheck()` marca el componente para revisarlo. Funciona, pero hay que acordarse cada vez; con un signal no.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda, abre la página y la consola (F12). Espera 2,5 segundos. Debes ver: «Pedido: Cargando…» en la página y `mensaje vale Listo` en la consola, sin nada rojo.
+2. Cambia al ejemplo 2 (signal), guarda y espera. Debes ver: «Pedido: Listo».
+3. Prueba el ejemplo 3 (`markForCheck()`), guarda y espera. Debes ver: también «Pedido: Listo».
+
+**Si no ves eso:** con el signal sigue «Cargando…» → en `app.html` falta el paréntesis: debe decir `{{ mensaje() }}`. En el ejemplo 3, si la terminal marca que no encuentra `ChangeDetectorRef`, agrégalo al `import` de `@angular/core`.

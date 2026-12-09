@@ -2,8 +2,6 @@
 
 **Objetivo:** cambiar el SQL escrito a mano por Spring Data JPA: mapear `Pedido` y `Conductor` como entidades, usar `JpaRepository`, consultas derivadas y `@Query`, paginar con `Pageable`, relacionar pedidos con conductores, detectar el problema N+1 contando las consultas y entender la `LazyInitializationException`.
 
-**Fuente:** documentación oficial de Spring Data JPA 4 («JPA Query Methods», «Entity Graphs», «Paging and Sorting», «Spring Data Web Support»), de Spring Boot 4.2 («Spring Data JPA») y de Hibernate ORM 7.4 (asociaciones y carga perezosa). Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0, Hibernate 7.4.15 y PostgreSQL 17.12: cada ejemplo se arrancó con `./gradlew bootRun --args='--spring.profiles.active=dev'`, se consultó con `curl` y el SQL se contó en el log con `spring.jpa.show-sql`. Los errores de validación del esquema y de carga perezosa se provocaron de verdad.
-
 **Para practicar:** sigue en `~/reparto-api` (capítulo 3), con Docker abierto. La base conserva los pedidos del capítulo 3; si tus números de pedido son distintos, usa los tuyos en los `curl`.
 
 ## Aprende construyendo
@@ -50,6 +48,14 @@ $ curl -s localhost:8080/pedidos/1
 ```
 
 Las líneas `Hibernate:` son el SQL que Hibernate escribió y ejecutó: una consulta para todos los conductores con sus pedidos, y dos para el pedido 1 y su conductor.
+
+#### Comprueba que funciona
+
+1. Con Docker abierto, arranca el proyecto del capítulo 3 con `./gradlew bootRun --args='--spring.profiles.active=dev'`. Debes ver: `Schema "public" is up to date. No migration necessary.` y `Started RepartoApiApplication`.
+2. En otra terminal, ejecuta `curl -s localhost:8080/pedidos/3`. Debes ver: `{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO",…}`, guardado en PostgreSQL desde el capítulo 3.
+3. Al final de este capítulo, ejecuta `curl -s localhost:8080/conductores`. Debes ver: `[{"id":1,"nombre":"Carlos Rojas","placa":"ABC123","pedidos":[1,2]},…]`.
+
+**Si no ves eso:** el arranque falla al llamar a `docker` → abre Docker Desktop y espera a que esté corriendo. `/pedidos/3` da `404` → en tu base el pedido de Marta tiene otro número; búscalo con `curl -s localhost:8080/pedidos` y usa el tuyo.
 
 ### Tema 2: @Entity e @Id · Intermedio · 25 min
 
@@ -379,6 +385,14 @@ BUILD FAILED in 11s
 
 Hibernate no encontró la columna `precio` en la tabla `pedidos` y no dejó arrancar. Es mejor un error al arrancar que un pedido mal guardado. Devuelve el campo a `valor` antes de seguir.
 
+#### Comprueba que funciona
+
+1. Agrega el starter de JPA, cambia `application.yml`, `Pedido`, `PedidoRepository` y `PedidoService`, y arranca con `dev`. Debes ver: `Hibernate ORM core version 7.4` e `Initialized JPA EntityManagerFactory for persistence unit 'default'`.
+2. Ejecuta `curl -s localhost:8080/pedidos/1`. Debes ver: el pedido de `"Ana Gómez"` con `"valor":18000`, leído de la misma tabla del capítulo 3.
+3. Renombra el campo `valor` a `precio` en `Pedido` y arranca. Debes ver: `Schema validation: missing column [precio] in table [pedidos]`. Devuélvelo a `valor` y la aplicación arranca otra vez.
+
+**Si no ves eso:** falla con un error de que la entidad no tiene constructor por defecto → `Pedido` necesita un constructor vacío (`protected Pedido()`); cópialo del ejemplo. No sale el error de `precio` → `ddl-auto` no quedó en `validate` dentro de `spring.jpa.hibernate` en `application.yml`; revisa la sangría.
+
 ### Tema 3: JpaRepository · Básico · 20 min
 
 #### Explicación
@@ -583,6 +597,14 @@ $ curl -s -X DELETE localhost:8080/pedidos/8
 ```
 
 `existsById` fue un `select count(*)`; `deleteById` primero lee el pedido y después hace el `delete`. La segunda vez el pedido ya no existe y responde el `404` del capítulo 2.
+
+#### Comprueba que funciona
+
+1. Agrega `show-sql: true` dentro de `spring.jpa`, reinicia y ejecuta `curl -s localhost:8080/pedidos/1`. Debes ver: en el log, `Hibernate: select p1_0.id,… from pedidos p1_0 where p1_0.id=?`.
+2. Agrega `eliminar` y `@DeleteMapping("/{id}")`, reinicia y ejecuta `curl -s -i -X DELETE localhost:8080/pedidos/8` (usa el número del pedido que creaste en el tema 2). Debes ver: `HTTP/1.1 204` y en el log `Hibernate: delete from pedidos where id=?`.
+3. Repite el mismo `DELETE`. Debes ver: `{"detail":"No existe el pedido 8","status":404,"title":"Pedido no encontrado"}` (con tu número).
+
+**Si no ves eso:** no aparece ninguna línea `Hibernate:` → `show-sql` quedó fuera de `spring.jpa` o con tabulaciones; usa dos espacios. El `DELETE` responde `405` → no reiniciaste después de agregar `@DeleteMapping`.
 
 ### Tema 4: Consultas derivadas y @Query · Intermedio · 25 min
 
@@ -874,6 +896,14 @@ $ curl -s 'localhost:8080/pedidos/total?estado=ENTREGADO'
 
 Hibernate tradujo `sum(p.valor)` de la clase `Pedido` a `sum(p1_0.valor)` de la tabla `pedidos`. `/pedidos/total` no choca con `/pedidos/{id}`: Spring prefiere la ruta escrita completa.
 
+#### Comprueba que funciona
+
+1. Declara `findByEstadoOrderByIdAsc` en el repositorio, úsalo en el servicio, reinicia y ejecuta `curl -s 'localhost:8080/pedidos?estado=CREADO'`. Debes ver: en el log, `where p1_0.estado=? order by p1_0.id`.
+2. Agrega `@Query`, `TotalPorEstado` y `GET /pedidos/total`, reinicia y ejecuta `curl -s 'localhost:8080/pedidos/total?estado=ENTREGADO'`. Debes ver: `{"estado":"ENTREGADO","total":0}`.
+3. Ejecuta `curl -s 'localhost:8080/pedidos/total?estado=CREADO'`. Debes ver: `{"estado":"CREADO","total":` seguido de la suma de tus pedidos (`90000` en el ejemplo), y en el log `select coalesce(sum(p1_0.valor),0)`.
+
+**Si no ves eso:** la aplicación no arranca y el error menciona una propiedad que no existe → escribiste mal el nombre del método (por ejemplo `findByEstad`); debe coincidir con el campo `estado`. El SQL sigue sin `where` → el servicio aún filtra en Java; cambia `listarPorEstado` para que llame al método nuevo.
+
 ### Tema 5: Paginación con Pageable · Intermedio · 20 min
 
 #### Explicación
@@ -1086,6 +1116,14 @@ $ curl -s 'localhost:8080/pedidos/pagina?page=1&size=2&sort=valor,desc'
 ```
 
 Ya no hay advertencia (la primera línea es solo el comando: el log no mostró ningún `WARN`). El JSON quedó en `content` y `page` con `size`, `number`, `totalElements` y `totalPages`: lo que necesita la app para pintar «página 2 de 2».
+
+#### Comprueba que funciona
+
+1. Agrega `listarPagina` y `GET /pedidos/pagina`, reinicia y ejecuta `curl -s 'localhost:8080/pedidos/pagina?page=0&size=2&sort=valor,desc'`. Debes ver: `{"content":[{"cliente":"Marta Ruiz",…"valor":32000,…` y en el log `offset ? rows fetch first ? rows only` y la advertencia `Serializing PageImpl instances as-is is not supported`.
+2. Guarda `PaginacionConfig`, reinicia y repite el `curl`. Debes ver: el mismo `content` y ya ninguna línea `WARN` en el log.
+3. Pide `page=1` con el mismo tamaño y orden. Debes ver: `{"content":[{"cliente":"Ana Gómez",…"valor":18000,…`.
+
+**Si no ves eso:** la terminal ignora `&size=2` y trae todo → faltan las comillas simples alrededor de la URL; sin ellas, `&` corta el comando. La advertencia no se va → `PaginacionConfig` no tiene `@Configuration` o quedó fuera de `co.reparto.api`.
 
 ### Tema 6: Relaciones @ManyToOne y @OneToMany · Intermedio · 30 min
 
@@ -1723,6 +1761,14 @@ $ curl -s localhost:8080/conductores
 
 Carlos lleva los pedidos 1 y 2; Diana, el 3; Jorge, el 4. La respuesta es correcta, pero el log esconde un problema: lo ves en el tema 7.
 
+#### Comprueba que funciona
+
+1. Guarda `V3__crear_conductores.sql` y el paquete `conductor`, arranca y crea los tres conductores con los `POST` del Ejemplo 1. Debes ver: `Migrating schema "public" to version "3 - crear conductores"` y `{"nombre":"Carlos Rojas","placa":"ABC123","id":1}`.
+2. Agrega `@ManyToOne`, `PedidoRespuesta` y el `PUT`, reinicia y ejecuta `curl -s -X PUT localhost:8080/pedidos/1/conductor/1`. Debes ver: `"estado":"ASIGNADO"` y `"conductor":"Carlos Rojas"`, y en el log `Hibernate: update pedidos set …`.
+3. Asigna los pedidos 2, 3 y 4 como en el ejemplo, agrega `@OneToMany` y `ConductorService`, reinicia y ejecuta `curl -s localhost:8080/conductores`. Debes ver: `[{"id":1,"nombre":"Carlos Rojas","placa":"ABC123","pedidos":[1,2]},{"id":2,…,"pedidos":[3]},{"id":3,…,"pedidos":[4]}]`.
+
+**Si no ves eso:** al arrancar sale `Schema validation: missing column` (como en el tema 2) con la columna `conductor_id` → Flyway no aplicó `V3`; revisa el nombre del archivo y los dos guiones bajos. Un pedido sale con `"pedidos":[]` en su conductor → el `PUT` usó otro número; repítelo con los `id` que te devolvieron.
+
 ### Tema 7: El problema N+1 y @EntityGraph / JOIN FETCH · Avanzado · 25 min
 
 #### Explicación
@@ -1815,6 +1861,14 @@ Hibernate: select distinct c1_0.id,c1_0.nombre,p1_0.conductor_id,p1_0.id,p1_0.cl
 ```
 
 Otra vez una sola consulta. Las dos formas sirven; `@EntityGraph` evita escribir JPQL. El proyecto sigue con `@EntityGraph`: en el servicio, vuelve a llamar `findAllByOrderByIdAsc`.
+
+#### Comprueba que funciona
+
+1. Con `show-sql` activo, ejecuta `curl -s localhost:8080/conductores` y cuenta las líneas `Hibernate:` del log. Debes ver: una consulta a `conductores` y tres con `where p1_0.conductor_id=?` (1 + 3).
+2. Agrega `findAllByOrderByIdAsc` con `@EntityGraph`, úsalo en el servicio, reinicia y repite el `curl`. Debes ver: una sola línea, con `left join pedidos p1_0 on c1_0.id=p1_0.conductor_id`, y la misma respuesta.
+3. Prueba la versión `JOIN FETCH` del Ejemplo 3. Debes ver: una sola consulta que empieza con `select distinct`. Vuelve a dejar `findAllByOrderByIdAsc` en el servicio.
+
+**Si no ves eso:** siguen saliendo cuatro consultas → el servicio todavía llama `findAll`; cámbialo por el método nuevo y reinicia. Conductor 1 aparece dos veces con `JOIN FETCH` → falta `distinct` en la consulta.
 
 ### Tema 8: El error más común: LazyInitializationException · Intermedio · 15 min
 
@@ -1937,3 +1991,11 @@ $ curl -s localhost:8080/pedidos/1
 ```
 
 Responde bien con una consulta para los conductores. Regla práctica: recorre las relaciones dentro del servicio, en una transacción, y trae juntas las que vas a usar. Este es el proyecto con el que empieza el capítulo 5.
+
+#### Comprueba que funciona
+
+1. Quita `@Transactional` de `listar` y vuelve a `findAll`, reinicia y ejecuta `curl -s -i localhost:8080/conductores`. Debes ver: `HTTP/1.1 500` y en el log `LazyInitializationException: Cannot lazily initialize collection of role 'co.reparto.api.conductor.Conductor.pedidos' with key '1' (no session)`.
+2. Pon `findAllByOrderByIdAsc` y `@Transactional(readOnly = true)` como en el Ejemplo 2, reinicia y repite el `curl`. Debes ver: `[{"id":1,"nombre":"Carlos Rojas","placa":"ABC123","pedidos":[1,2]},…]`.
+3. Ejecuta `curl -s localhost:8080/pedidos/1`. Debes ver: `"conductor":"Carlos Rojas"`.
+
+**Si no ves eso:** el error no sale en el paso 1 → `open-in-view` no está en `false` en `application.yml`, y la sesión sigue abierta; revísalo (tema 2). Sigue el `500` después del arreglo → el `import` de `@Transactional` es de `jakarta.transaction` y no de `org.springframework.transaction.annotation`; cámbialo.

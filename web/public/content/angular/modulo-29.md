@@ -2,8 +2,6 @@
 
 **Objetivo:** agregar SSR a la panadería, construir y encender su servidor, hidratar la página (completa o por partes), evitar pedir los datos dos veces, elegir cómo se arma cada ruta y no usar en el servidor lo que solo existe en el navegador.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3 y `@angular/ssr` 22.3.0: cada ejemplo se construyó con `ng build`, se encendió el servidor con Node y se pidió la página con `curl` (lo que manda el servidor) y con Chromium (lo que se ve después de hidratar). La salida de `ng add` es la del mismo esquema con `--skip-install` (en el laboratorio no se instalan paquetes); `ng new --ssr` no se corrió. De cada `curl` se dejó solo `<app-root>`.
-
 En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
@@ -43,6 +41,14 @@ UPDATE src/app/app.config.ts (406 bytes)
 ```
 
 `src/server.ts` es el servidor Express; `main.server.ts` arranca Angular dentro de él. En `package.json` aparece el script `serve:ssr:mi-primera-app`, que lo enciende.
+
+#### Comprueba que funciona
+
+1. Antes de agregar nada, corre `ng serve` y abre `localhost:4200`. Debes ver: tu tienda del capítulo anterior, igual que antes; si no arranca, arréglala primero.
+2. Detén `ng serve`, ejecuta `ng add @angular/ssr` y acepta con Enter. Debes ver: `CREATE src/main.server.ts`, `CREATE src/app/app.config.server.ts`, `CREATE src/app/app.routes.server.ts`, `CREATE src/server.ts` y `UPDATE src/app/app.config.ts`.
+3. Abre `package.json` y busca en `scripts`. Debes ver: una línea `serve:ssr:mi-primera-app` (con el nombre de tu proyecto).
+
+**Si no ves eso:** `ng add` falla al instalar → no hay internet o ya tenías una versión distinta de `@angular/ssr`; revisa el mensaje y vuelve a correrlo con conexión. Solo salen líneas `UPDATE` → el proyecto ya tenía SSR; mira si `src/server.ts` ya existe.
 
 ### Tema 2: Construir y servir con SSR · Básico · 15 min
 
@@ -144,6 +150,14 @@ $ curl http://localhost:4629/
 
 El HTML ya trae el título y el párrafo: lo armó el servidor. `ssg` quiere decir que se armó al construir (prerenderizado).
 
+#### Comprueba que funciona
+
+1. Guarda `app.ts` y `app.html` del ejemplo 1 y ejecuta `ng build`. Debes ver: `Browser bundles`, `Server bundles`, `Prerendered 1 static route.` y `Application bundle generation complete.`
+2. Ejecuta `PORT=4629 node dist/mi-primera-app/server/server.mjs` y, en otra terminal, `curl http://localhost:4629/`. Debes ver: `Header "host" with value "localhost:4629" is not allowed.`
+3. Cambia `"allowedHosts": []` por `"allowedHosts": ["localhost"]` en `angular.json`, vuelve a construir, reinicia el servidor y repite el `curl`. Debes ver: dentro de la respuesta, `<h1>Panadería La Espiga</h1><p>Pan de bono recién horneado.</p>` y `ng-server-context="ssg"`.
+
+**Si no ves eso:** sigue el 400 en el paso 3 → no reconstruiste después de cambiar `angular.json`, o no detuviste (Ctrl+C) y volviste a encender el servidor viejo. En Windows PowerShell, el paso 2 es `$env:PORT=4629; node dist/mi-primera-app/server/server.mjs`.
+
 ### Tema 3: provideClientHydration · Intermedio · 15 min
 
 #### Explicación
@@ -226,6 +240,14 @@ Angular hydrated 1 component(s) and 7 node(s), 0 component(s) were skipped. 0 de
 ```
 
 Se aprovechó 1 componente con sus 7 nodos (etiquetas y textos) y ninguno se tuvo que rehacer. Para apagar algo que viene activado existen `withNoIncrementalHydration()` y `withNoHttpTransferCache()`; lo normal es dejar `provideClientHydration()` sin nada.
+
+#### Comprueba que funciona
+
+1. Guarda `app.ts` y `app.html` del ejemplo 1, construye, enciende el servidor y ejecuta `curl http://localhost:4629/`. Debes ver: `<button jsaction="click:;">Agregar</button><p>Unidades: 0</p>`.
+2. Abre `http://localhost:4629/` en el navegador y toca «Agregar» dos veces. Debes ver: «Unidades: 2».
+3. Construye con `ng build --configuration development`, enciende el servidor y abre la consola (F12). Debes ver: `Angular hydrated 1 component(s) and 7 node(s), 0 component(s) were skipped.`
+
+**Si no ves eso:** el botón no suma → falta `provideClientHydration()` en `app.config.ts` o estás abriendo una página vieja; reinicia el servidor después de cada `ng build`. No sale el mensaje del paso 3 → construiste en producción; ese mensaje solo aparece con `--configuration development`.
 
 ### Tema 4: @defer (hydrate on ...) · Intermedio · 15 min
 
@@ -331,6 +353,14 @@ El servidor ya mandó las opiniones. En F12 → Red, `chunk-TY3HESUX.js` (el có
 
 Al bajar no se descargó nada. El código de opiniones se pidió al tocar «Me gusta», y ese primer clic no se perdió: el event replay lo repitió y el botón dice 1.
 
+#### Comprueba que funciona
+
+1. Guarda `opiniones.ts`, `app.ts` y `app.html` del ejemplo 1 y ejecuta `ng build`. Debes ver: en `Lazy chunk files`, una fila con el nombre `opiniones`.
+2. Enciende el servidor y ejecuta `curl http://localhost:4629/`. Debes ver: `<h2>Opiniones</h2><p>«El mejor pan de bono de Bogotá»</p>` dentro del HTML: el servidor ya las armó.
+3. Abre la página con F12 → Red, baja hasta las opiniones y toca «Me gusta». Debes ver: el `chunk-…js` de opiniones llega al bajar, y el botón dice «Me gusta (1)». Con el ejemplo 2 (`hydrate on interaction`), el chunk llega al tocar y el botón también dice «Me gusta (1)».
+
+**Si no ves eso:** las opiniones no salen en el `curl` → falta la palabra `hydrate`: un `@defer (on viewport)` normal no lo arma el servidor (y sin `@placeholder` ni siquiera construye: `NG8019`). El chunk llega al abrir y no al bajar → la ventana es tan alta que el bloque ya se ve; deja el `div` de `1500px`.
+
 ### Tema 5: Caché de transferencia de HttpClient · Intermedio · 15 min
 
 #### Explicación
@@ -434,6 +464,14 @@ $ curl http://localhost:4629/ | grep ng-state
 ```
 
 La página se ve igual, pero el `ng-state` ya no trae los productos, y en F12 → Red aparece `GET /productos.json`: el navegador lo volvió a pedir.
+
+#### Comprueba que funciona
+
+1. Guarda `public/productos.json`, `app.ts` y `app.html` del ejemplo 1, construye, enciende el servidor y ejecuta `curl http://localhost:4629/ | grep ng-state`. Debes ver: `<script id="ng-state" type="application/json">` con `"nombre":"Pan de bono"` y `"u":"/productos.json"`.
+2. Abre la página con F12 → Red y recarga. Debes ver: «Pan de bono: 2500», «Almojábana: 2200», «Mantecada: 3000» y ninguna petición a `productos.json`.
+3. Cambia `app.config.ts` al del ejemplo 2, reconstruye, reinicia y repite. Debes ver: el `ng-state` solo con `"__nghData__"` y, en Red, `GET /productos.json`.
+
+**Si no ves eso:** la lista sale vacía en el `curl` → `productos.json` no está en `public/`, al lado de `src`. En Windows, `grep` no existe → abre `http://localhost:4629/`, haz clic derecho, «Ver código fuente» y busca `ng-state`.
 
 ### Tema 6: TransferState · Avanzado · 15 min
 
@@ -571,6 +609,14 @@ $ curl http://localhost:4629/
 ```
 
 El servidor guardó la hora con `estado.set`; el navegador la leyó con `estado.get`. Las dos dicen lo mismo.
+
+#### Comprueba que funciona
+
+1. Guarda el `app.ts` y el `app.html` del ejemplo 1, construye, enciende el servidor y ejecuta `curl http://localhost:4629/`. Debes ver: `Este texto lo escribió el servidor.` En el navegador, en cambio: «Este texto lo escribió el navegador.»
+2. Guarda los archivos del ejemplo 2 y repite. Debes ver: en el `curl`, «Horneado a las» con una hora; en el navegador, «Horneado a las sin dato».
+3. Guarda el `app.ts` del ejemplo 3 y repite. Debes ver: la misma hora en el `curl` y en el navegador.
+
+**Si no ves eso:** en el paso 3 el navegador sigue con «sin dato» → el nombre de `makeStateKey` no es el mismo al guardar y al leer, o falta `this.estado.set(HORNEADO, this.horneado)`. La hora es la misma en cada visita → es normal: la página se prerenderiza al construir, y la hora es la de ese momento.
 
 ### Tema 7: Modos de render por ruta: RenderMode · Intermedio · 20 min
 
@@ -761,6 +807,14 @@ Application bundle generation complete. [23.477 seconds]
 
 Cuatro rutas: inicio y los productos 1, 2 y 3, cada uno en su `browser/producto/<id>/index.html`. `/producto/7` no está en la lista, así que lo sigue armando el servidor con la regla `'**'`.
 
+#### Comprueba que funciona
+
+1. Guarda los ocho archivos del ejemplo 1, construye y enciende el servidor. Debes ver: `Prerendered 1 static route.`
+2. Ejecuta `curl http://localhost:4629/pedido` y `curl http://localhost:4629/producto/7`. Debes ver: `<app-root></app-root>` vacío para pedido, y `ng-server-context="ssr"` con `<h2>Producto 7</h2>` para el producto.
+3. Cambia `app.routes.server.ts` al del ejemplo 2 y construye. Debes ver: `✘ [ERROR] The 'producto/:id' route uses prerendering and includes parameters, but 'getPrerenderParams' is missing.` Con el ejemplo 3: `Prerendered 4 static routes.`
+
+**Si no ves eso:** `/producto/7` responde sin «Producto 7» → falta `withComponentInputBinding()` en `app.config.ts`. `/pedido` llega armado → no reconstruiste después de cambiar `app.routes.server.ts`; cada cambio pide `ng build` y reiniciar el servidor.
+
 ### Tema 8: El error más común: localStorage y window en el servidor · Intermedio · 15 min
 
 #### Explicación
@@ -850,3 +904,11 @@ $ curl http://localhost:4629/
 ```
 
 En la prueba, el navegador tenía guardado `cantidad = 3` (en la consola: `localStorage.setItem('cantidad', '3')`). El servidor mandó 0; después de dibujar, `afterNextRender` leyó el 3.
+
+#### Comprueba que funciona
+
+1. Guarda `app.ts` y `app.html` del ejemplo 1 y ejecuta `ng build`. Debes ver: `ReferenceError: localStorage is not defined` y `✘ [ERROR] An error occurred while prerendering route '/'.`
+2. Guarda los del ejemplo 2 y construye. Debes ver: `Application bundle generation complete.`; con el servidor encendido, `curl http://localhost:4629/` trae `<p>Llevas 0 productos.</p>`.
+3. Abre la página, escribe en la consola `localStorage.setItem('cantidad', '3')` y recarga. Debes ver: «Llevas 3 productos.»
+
+**Si no ves eso:** sigue el `ReferenceError` en el paso 2 → otra línea fuera de `afterNextRender` aún usa `localStorage`; búscala con Ctrl+F. En el paso 3 sigue en 0 → escribiste el `setItem` en la consola de otra dirección (por ejemplo `localhost:4200`); `localStorage` es de cada sitio: hazlo en `http://localhost:4629/`.

@@ -2,8 +2,6 @@
 
 **Objetivo:** ejecutar código en el momento justo de la vida de un componente (al nacer, al dibujarse y antes de desaparecer) y cargar partes de la página solo cuando hacen falta con `@defer`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador mirando la consola y se tocaron sus botones; lo que muestra cada resultado es lo que se vio. Los tiempos de `@loading` se midieron con la red lenta, `@error` con la red desconectada, y los tamaños y errores son los que dio `ng build`.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -112,6 +110,13 @@ Los demás archivos quedan igual que en el ejemplo 1.
 ```
 
 La consola muestra, en este orden: `Creando un producto`, `Creando un producto`, `Listo: Pan de bono` y `Listo: Almojábana`. Primero Angular crea los dos; después, con los inputs ya puestos, corre `ngOnInit` de cada uno.
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng g c producto`, copia los cuatro archivos del ejemplo 1 y abre la consola con F12. Debes ver: `Listo: Pan de bono` y `Listo: Almojábana`.
+2. Copia el `producto.ts` del ejemplo 2 y recarga con F5. Debes ver, en este orden: `Creando un producto`, `Creando un producto`, `Listo: Pan de bono` y `Listo: Almojábana`.
+
+**Si no ves eso:** la consola no muestra nada → estás en otra pestaña de F12; abre **Console**. Sale la página pero nunca el `Listo` → escribiste mal el método (por ejemplo `ngOninit`); con `implements OnInit` la terminal te marca el nombre equivocado.
 
 ### Tema 2: ngOnDestroy · Básico · 15 min
 
@@ -275,6 +280,14 @@ Después de esperar 2 segundos y tocar «Cerrar oferta»:
 
 La consola muestra `Quedan 59`, `Quedan 58`, `Oferta cerrada` y no cuenta más. `setInterval` devuelve un número que identifica al reloj; `clearInterval` usa ese número para detenerlo.
 
+#### Comprueba que funciona
+
+1. Ejecuta `ng g c oferta`, copia los archivos del ejemplo 1 y toca «Cerrar oferta». Debes ver: la oferta desaparece y la consola dice `Oferta cerrada`.
+2. Copia el `oferta.ts` y el `oferta.html` del ejemplo 2, recarga y espera 2 segundos. Debes ver: «Almojábana a 2000. Quedan 58 segundos». Toca «Cerrar oferta»: la consola sigue con `Quedan 57`, `Quedan 56`… Esa es la fuga.
+3. Copia el `oferta.ts` del ejemplo 3, recarga, espera 2 segundos y cierra. Debes ver: `Quedan 59`, `Quedan 58`, `Oferta cerrada` y nada más.
+
+**Si no ves eso:** la consola sigue contando en el paso 3 → falta `clearInterval(this.reloj)` en `ngOnDestroy`, o no guardas el número: debe ser `this.reloj = setInterval(…)`. Sigue contando aunque cerraste la oferta y el `ngOnDestroy` está bien → es el reloj del paso 2, que nadie detuvo; recarga con F5 y repite.
+
 ### Tema 3: DestroyRef · Intermedio · 15 min
 
 #### Explicación
@@ -399,6 +412,14 @@ export class Oferta implements OnInit {
 ```
 
 `ng build` no se queja, pero el reloj no arranca y la consola dice: `` ERROR RuntimeError: NG0203: takeUntilDestroyed() can only be used within an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. `` El **contexto de inyección** es el momento en que se crea la clase: el constructor o la línea donde se declara una propiedad. Se arregla volviendo al constructor, como en el ejemplo 2.
+
+#### Comprueba que funciona
+
+1. Copia el `oferta.ts` del ejemplo 1, espera 2 segundos y toca «Cerrar oferta». Debes ver: `Quedan 59`, `Quedan 58` y `Oferta cerrada`, y la cuenta se detiene.
+2. Copia el ejemplo 2 y repite. Debes ver: `Quedan 59` y `Quedan 58`, y no cuenta más.
+3. Mueve el código a `ngOnInit` como en el ejemplo 3 y recarga. Debes ver: el reloj no arranca y la consola dice `NG0203: takeUntilDestroyed() can only be used within an injection context`. Vuelve al constructor y el reloj cuenta otra vez.
+
+**Si no ves eso:** la terminal no encuentra `takeUntilDestroyed` → la ruta del `import` es `'@angular/core/rxjs-interop'`, no `'@angular/core'`. En el paso 2 el reloj nunca arranca → falta el `.subscribe(…)` al final; sin él, `interval` no hace nada.
 
 ### Tema 4: afterNextRender y afterEveryRender · Intermedio · 15 min
 
@@ -525,6 +546,14 @@ $ ng build
 
 Cuando corre el constructor, el `<input>` todavía no existe. Se arregla volviendo a envolverlo en `afterNextRender`, como en el ejemplo 1.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y recarga la página. Debes ver: el cursor parpadeando dentro de «Buscar pan»; escribe sin hacer clic y las letras entran ahí.
+2. Copia el ejemplo 2 y toca «Agregar» dos veces. Debes ver: «En el carrito: 2» y en la consola `Dibujada con 0`, `Dibujada con 1` y `Dibujada con 2`.
+3. Quita `afterNextRender` como en el ejemplo 3 y ejecuta `ng build`. Debes ver: `` NG8118: `buscador` is a required `viewChild` and does not have a value in this context. ``
+
+**Si no ves eso:** en el paso 1 el cursor no aparece → el nombre de `#buscador` no coincide con el de `viewChild.required('buscador')`, o hiciste clic en la barra de direcciones después de recargar. En el paso 2 sale una sola línea → usaste `afterNextRender`, que corre una vez; aquí va `afterEveryRender`.
+
 ### Tema 5: @defer · Básico · 15 min
 
 #### Explicación
@@ -634,6 +663,14 @@ styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
 ```
 
 `ng build` termina sin errores ni avisos, pero ya no aparece «Lazy chunk files»: como `Comentarios` también se usa afuera, su código volvió al inicial. Revisa siempre esa lista.
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng g c comentarios`, copia los archivos del ejemplo 1 y guarda. Debes ver: el título y los dos comentarios de Ana y Luis.
+2. Ejecuta `ng build`. Debes ver: una sección `Lazy chunk files` con una línea que dice `comentarios`.
+3. Agrega `<app-comentarios />` fuera del `@defer`, como en el ejemplo 2, y ejecuta `ng build`. Debes ver: ya no aparece `Lazy chunk files`.
+
+**Si no ves eso:** en el paso 2 no sale `Lazy chunk files` → `<app-comentarios />` también está fuera del `@defer` en algún lado, o la usa otro componente; déjala solo dentro. Los números y nombres de los `chunk-…js` son distintos a los del ejemplo → es normal: cambian en cada build; lo que importa es la palabra `comentarios`.
 
 ### Tema 6: Disparadores de @defer · Básico · 15 min
 
@@ -753,6 +790,14 @@ Después de tocar «Mostrar comentarios» y luego «Ocultar»:
 
 Los comentarios siguen ahí: un `@defer` carga una sola vez y no se devuelve. Para mostrar y esconder, se usa `@if` (capítulo 7).
 
+#### Comprueba que funciona
+
+1. Copia el `app.html` del ejemplo 1 y recarga. Debes ver: solo el título y el botón «Ver comentarios». Tócalo: aparecen los comentarios.
+2. Copia el ejemplo 2, recarga y no toques nada. Debes ver: a los 3 segundos aparecen los comentarios solos.
+3. Copia el ejemplo 3. Toca «Mostrar comentarios» y luego «Ocultar». Debes ver: los comentarios siguen en la página.
+
+**Si no ves eso:** la terminal muestra `NG8019` en el paso 1 → falta el `@placeholder` (tema 8). En el paso 2 la terminal marca un error en el disparador → los dos van separados por punto y coma: `(on interaction; on timer(3s))`.
+
 ### Tema 7: @placeholder, @loading y @error · Intermedio · 15 min
 
 #### Explicación
@@ -832,6 +877,13 @@ Después de tocar «Ver comentarios» sin red:
 
 En tu computador: abre F12, pestaña **Network** (Red), cambia «No throttling» por «Offline» y toca el botón. Ojo: con `npm start` la consola avisa `` NG0751: Angular has detected that this application contains `@defer` blocks and the hot module replacement (HMR) mode is enabled. All `@defer` block dependencies will be loaded eagerly. `` y `@loading` y `@error` no alcanzan a verse. Prueba con `npx ng serve --no-hmr`.
 
+#### Comprueba que funciona
+
+1. Apaga el servidor y arráncalo con `npx ng serve --no-hmr`. Copia el `app.html` del ejemplo 1. En F12, pestaña **Network**, pon una red lenta y toca «Ver comentarios». Debes ver: «Cargando comentarios…» y, después de al menos un segundo, los comentarios.
+2. Copia el ejemplo 2, recarga, cambia en Network a «Offline» y toca «Ver comentarios». Debes ver: «No se pudieron cargar los comentarios».
+
+**Si no ves eso:** los comentarios salen sin pasar por «Cargando…» ni por el error → el servidor corre con HMR y la consola muestra `NG0751`; arráncalo con `npx ng serve --no-hmr`. En el paso 2 el error no sale → pusiste «Offline» después de tocar el botón, o ya estaban cargados: recarga, pon «Offline» y solo entonces toca.
+
 ### Tema 8: El error más común: @defer sin @placeholder · Básico · 10 min
 
 #### Explicación
@@ -866,16 +918,16 @@ $ ng build
 ✘ [ERROR] Angular compilation emit failed. [plugin angular-compiler]
 
   Error: defer on trigger with no target name must have a placeholder block
-      at resolveTrigger (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:9682:19)
-      at Object.resolveDeferTargetNames [as fn] (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:9734:11)
-      at transform (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:19305:13)
-      at compileComponentFromMetadata (file:///tmp/ngp/viejo/node_modules/@angular/compiler/fesm2022/compiler.mjs:22642:3)
-      at ComponentDecoratorHandler.compileFull (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:13422:17)
-      at TraitCompiler.compile (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1438:38)
-      at IvyCompilationVisitor.visitClassDeclaration (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1739:37)
-      at file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1683:68
-      at IvyCompilationVisitor._visitListEntryNode (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1661:20)
-      at IvyCompilationVisitor._visit (file:///tmp/ngp/viejo/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1683:26)
+      at resolveTrigger (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler/fesm2022/compiler.mjs:9682:19)
+      at Object.resolveDeferTargetNames [as fn] (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler/fesm2022/compiler.mjs:9734:11)
+      at transform (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler/fesm2022/compiler.mjs:19305:13)
+      at compileComponentFromMetadata (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler/fesm2022/compiler.mjs:22642:3)
+      at ComponentDecoratorHandler.compileFull (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:13422:17)
+      at TraitCompiler.compile (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1438:38)
+      at IvyCompilationVisitor.visitClassDeclaration (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1739:37)
+      at file:///home/tu-usuario/mi-app/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1683:68
+      at IvyCompilationVisitor._visitListEntryNode (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1661:20)
+      at IvyCompilationVisitor._visit (file:///home/tu-usuario/mi-app/node_modules/@angular/compiler-cli/bundles/chunk-CRK4IH33.js:1683:26)
 
 
 ✘ [ERROR] NG8019: Trigger with no target can only be placed on an @defer that has a @placeholder block [plugin angular-compiler]
@@ -910,3 +962,10 @@ Se agrega un `@placeholder`, aunque sea un texto corto.
 ```
 
 Como la página es corta, el placeholder ya está en pantalla al abrir, así que los comentarios cargan enseguida.
+
+#### Comprueba que funciona
+
+1. Copia el `app.html` del ejemplo 1 y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8019: Trigger with no target can only be placed on an @defer that has a @placeholder block`.
+2. Agrega el `@placeholder` del ejemplo 2 y guarda. Debes ver: el error desaparece y, al abrir, los comentarios de Ana y Luis.
+
+**Si no ves eso:** el error sigue → el `@placeholder` no quedó pegado a la llave de cierre del `@defer`: debe ser `} @placeholder {`. Ves arriba un error largo que empieza con `Angular compilation emit failed` → es parte del mismo problema; lee la línea `NG8019`, que dice la causa.

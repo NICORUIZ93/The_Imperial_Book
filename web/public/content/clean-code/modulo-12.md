@@ -2,8 +2,6 @@
 
 **Objetivo:** crear el proyecto de Spring Boot 4.2 con start.spring.io, mover a él el dominio, los puertos y los adaptadores del capítulo 11 sin cambiarlos, conectarlos con `@Configuration` y `@Bean` sin poner Spring en el dominio, y ver el servicio funcionando con `./gradlew bootRun`.
 
-**Fuente:** ideas de Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: ensamblar la aplicación), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: el proyecto generado con la API de start.spring.io, `./gradlew build`, `./gradlew test`, `./gradlew bootRun` y el error real de arranque cuando falta un bean. start.spring.io entrega hoy el wrapper de Gradle 9.9.3; los ejemplos se ejecutaron con el 9.2.1 y se usan igual.
-
 **Para practicar:** genera el proyecto `reparto` como dice el tema 2, junto a la carpeta `reparto-nucleo` del capítulo 11. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa y ejecuta los comandos desde la carpeta `reparto` (en Windows, `gradlew` en vez de `./gradlew`).
 
 ## Aprende construyendo
@@ -52,6 +50,14 @@ BUILD SUCCESSFUL in 10s
 ```
 
 Esta es la foto de antes. Al final del capítulo, el mismo dominio, los mismos puertos y el mismo servicio estarán dentro de Spring Boot, sin una sola anotación de Spring en ellos.
+
+#### Comprueba que funciona
+
+1. En la carpeta `reparto-nucleo` del capítulo 11 ejecuta `./gradlew -q run`. Debes ver: `Pedido <un id>, tarifa $9.000`, `¿Quedó guardado? true` y `Rechazado: El peso debe estar entre 1 y 50 kg: 51`.
+2. En la misma carpeta ejecuta `./gradlew test`. Debes ver: `noSeCreaUnPedidoDeMasDe50Kilos() PASSED`, `crearGuardaElPedidoYDevuelveSuTarifa() PASSED` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si sale `NullPointerException ... "this.repositorio" is null`, quedó el error del tema 7 del capítulo 11 → vuelve a poner `new PedidoRepositoryEnMemoria()` en la consola. Si una prueba sale `FAILED` con `expected: $8.000`, quedó el cambio del ejemplo 3 de su tema 6 → vuelve a `9_000`.
+
 
 ### Tema 2: Crear el proyecto con Spring Initializr (start.spring.io) · Básico · 15 min
 
@@ -164,6 +170,14 @@ BUILD SUCCESSFUL in 44s
 ```
 
 Aparece el logo de Spring, la versión 4.2.0 y `Started RepartoApplication`. Después el programa termina solo: sin Spring Web no hay un servidor que se quede escuchando. Ese servidor llega en el capítulo 13.
+
+#### Comprueba que funciona
+
+1. Genera el proyecto en start.spring.io con las opciones del ejemplo 1 (o con el `curl` del ejemplo), descomprímelo junto a `reparto-nucleo` y lista sus archivos. Debes ver: `build.gradle`, `gradlew`, `gradlew.bat`, `settings.gradle`, `src/main/java/co/reparto/pedidos/RepartoApplication.java` y `src/test/java/co/reparto/pedidos/RepartoApplicationTests.java`.
+2. Sin cambiar nada, entra a la carpeta `reparto` y ejecuta `./gradlew bootRun`. Debes ver: el logo con ` :: Spring Boot ::                (v4.2.0)`, la línea `Started RepartoApplication in ...` y `BUILD SUCCESSFUL`. El programa termina solo porque aún no hay servidor web.
+
+**Si no ves eso:** si el `RepartoApplication.java` aparece en otra ruta, escribiste mal el Package name → debe ser exactamente `co.reparto.pedidos`. Si Gradle dice que la versión de Java no es compatible, tu terminal usa un Java distinto del 25 → revisa con `java -version`.
+
 
 ### Tema 3: Mover el código sin cambiarlo · Básico · 15 min
 
@@ -303,6 +317,15 @@ BUILD SUCCESSFUL in 21s
 
 `{}` en `log.info` se reemplaza por cada valor, en orden. Cambiar el adaptador no obligó a abrir ningún archivo de `domain` ni de `application`.
 
+#### Comprueba que funciona
+
+1. Copia `domain`, `application` y `adapter/out` desde `reparto-nucleo`, reemplaza `build.gradle` y `RepartoApplication.java` por los del ejemplo 1, y ejecuta `find src -name "*.java" | sort`. Debes ver: los diecisiete archivos de la lista del ejemplo, sin `adapter/in/consola`.
+2. Ejecuta `./gradlew build`. Debes ver: `RepartoApplicationTests > contextLoads() PASSED` y `BUILD SUCCESSFUL`. Las clases compilaron sin tocarlas.
+3. Cambia `NotificadorEnConsola.java` por la versión con log del ejemplo 2 y ejecuta `./gradlew build`. Debes ver: otra vez `contextLoads() PASSED` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si el build falla con `cannot find symbol` en `RepartoConsola`, copiaste también `adapter/in/consola` → bórrala de `reparto`. Si falla con `package co.reparto.pedidos.domain does not exist`, copiaste las carpetas un nivel arriba o abajo → deben quedar en `src/main/java/co/reparto/pedidos/`.
+
+
 ### Tema 4: Configuración con @Configuration y @Bean · Intermedio · 20 min
 
 #### Explicación
@@ -399,6 +422,15 @@ $ grep -rl "org.springframework" src/main/java/co/reparto/pedidos/domain src/mai
 
 Solo dos archivos nombran Spring: el que arranca la aplicación y el que conecta las piezas. El dominio y la aplicación tienen cero: se pueden probar y reusar sin Spring, como en el capítulo 11.
 
+#### Comprueba que funciona
+
+1. Guarda `PedidoConfig.java` en `src/main/java/co/reparto/pedidos/config/`, cambia la prueba por la del ejemplo 1 y ejecuta `./gradlew test`. Debes ver: `RepartoApplicationTests > laAplicacionArranca() PASSED`.
+2. Ejecuta `grep -rl "org.springframework" src/main/java | sort`. Debes ver: solo `RepartoApplication.java` y `config/PedidoConfig.java`.
+3. Ejecuta el segundo `grep` del ejemplo 2 (el que termina en `| wc -l`). Debes ver: `0`. El dominio y la aplicación no saben que Spring existe.
+
+**Si no ves eso:** si el segundo `grep` da más de `0`, pusiste una anotación de Spring (`@Service`, `@Component`) en `PedidoService` o en el dominio → quítala; el que conecta es `PedidoConfig`. Si la prueba no encuentra beans, `PedidoConfig` quedó fuera del paquete `co.reparto.pedidos` y Spring no lo ve.
+
+
 ### Tema 5: Ejecutar con ./gradlew bootRun · Básico · 15 min
 
 #### Explicación
@@ -487,6 +519,15 @@ BUILD SUCCESSFUL in 24s
 ```
 
 Spring arranca igual y la prueba sigue en verde. Quitar un adaptador de entrada no tocó el dominio, el servicio ni los otros adaptadores: así funciona un hexágono.
+
+#### Comprueba que funciona
+
+1. Guarda `PedidosDeEjemplo.java` en `src/main/java/co/reparto/pedidos/adapter/in/consola/` y ejecuta `./gradlew bootRun`. Debes ver: `Started RepartoApplication`, luego `Pedido <un id>, tarifa $9.000` y `Rechazado: El peso debe estar entre 1 y 50 kg: 51`.
+2. Borra `PedidosDeEjemplo.java` y su carpeta `adapter/in/consola`, y ejecuta `./gradlew bootRun`. Debes ver: `Started RepartoApplication` y `BUILD SUCCESSFUL`, sin las líneas del pedido.
+3. Ejecuta `./gradlew test`. Debes ver: `RepartoApplicationTests > laAplicacionArranca() PASSED`.
+
+**Si no ves eso:** si en el paso 1 Spring arranca pero no salen las líneas del pedido, a `PedidosDeEjemplo` le falta `@Component` → sin la anotación Spring no lo crea. Si en el paso 2 siguen saliendo, el archivo no se borró de verdad o quedó en otra carpeta del proyecto.
+
 
 ### Tema 6: El error más común: falta un bean · Básico · 10 min
 
@@ -583,3 +624,11 @@ src/test/java/co/reparto/pedidos/RepartoApplicationTests.java
 ```
 
 Un solo módulo de Gradle, con los paquetes `domain`, `application`, `adapter` y `config`. En el capítulo 13 se agrega el primer adaptador web: un `@RestController` que llama a `CrearPedidoUseCase`.
+
+#### Comprueba que funciona
+
+1. En `PedidoConfig.java`, borra el método `pedidoRepository()` y su `import`, como en el ejemplo 1, y ejecuta `./gradlew bootRun`. Debes ver: `APPLICATION FAILED TO START` y `Parameter 0 of method pedidoService in co.reparto.pedidos.config.PedidoConfig required a bean of type 'co.reparto.pedidos.application.port.out.PedidoRepository' that could not be found.`
+2. Devuelve `PedidoConfig.java` a la versión del tema 4, con sus tres `@Bean`, y ejecuta `./gradlew test`. Debes ver: `RepartoApplicationTests > laAplicacionArranca() PASSED` y `BUILD SUCCESSFUL`.
+3. Ejecuta `find src -name "*.java" | sort`. Debes ver: la lista del ejemplo 2, con `config/PedidoConfig.java` y sin `adapter/in/consola`.
+
+**Si no ves eso:** si en el paso 1 el error habla de `Notificador` en vez de `PedidoRepository`, borraste el otro `@Bean` → el ejemplo borra `pedidoRepository()`. Si en el paso 2 sigue `APPLICATION FAILED TO START`, al método que devolviste le falta la anotación `@Bean`.

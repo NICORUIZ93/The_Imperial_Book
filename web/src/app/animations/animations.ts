@@ -75,6 +75,7 @@ import { SB14_CONTROLADOR, SB14_DONDE_ESTAMOS, SB14_ERROR_BLOCK, SB14_MONO_FLUX,
 import { SB15_BATCH_MAPPING, SB15_DONDE_ESTAMOS, SB15_ERROR_CAMPO, SB15_ESQUEMA, SB15_MUTATION_MAPPING, SB15_QUERY_MAPPING, SB15_SCHEMA_MAPPING } from './codigo-vivo/spring-boot-15';
 import { SB16_AUTHORIZATION_SERVER, SB16_DONDE_ESTAMOS, SB16_ERROR_ISSUER, SB16_OAUTH2_OIDC, SB16_PRE_AUTHORIZE, SB16_RESOURCE_SERVER, SB16_SECRETOS } from './codigo-vivo/spring-boot-16';
 import { SB17_CDS, SB17_DOCKER_CAPAS, SB17_DONDE_ESTAMOS, SB17_ERROR_INTERNA, SB17_EVENTOS, SB17_MODULOS, SB17_VERIFY } from './codigo-vivo/spring-boot-17';
+import { SB18_DOCKER, SB18_DONDE_ESTAMOS, SB18_ENTREGAR, SB18_ERROR_DOCKER, SB18_EVENTO, SB18_FLUJO_CURL, SB18_PUNTA_A_PUNTA } from './codigo-vivo/spring-boot-18';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -595,4 +596,11 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'sb17-docker-capas': { title: ANIMATION_TITLES['sb17-docker-capas'], component: CodigoVivoComponent, inputs: { config: SB17_DOCKER_CAPAS } },
   'sb17-cds': { title: ANIMATION_TITLES['sb17-cds'], component: CodigoVivoComponent, inputs: { config: SB17_CDS } },
   'sb17-error-interna': { title: ANIMATION_TITLES['sb17-error-interna'], component: CodigoVivoComponent, inputs: { config: SB17_ERROR_INTERNA } },
+  'sb18-donde-estamos': { title: ANIMATION_TITLES['sb18-donde-estamos'], component: CodigoVivoComponent, inputs: { config: SB18_DONDE_ESTAMOS } },
+  'sb18-entregar': { title: ANIMATION_TITLES['sb18-entregar'], component: CodigoVivoComponent, inputs: { config: SB18_ENTREGAR } },
+  'sb18-evento': { title: ANIMATION_TITLES['sb18-evento'], component: CodigoVivoComponent, inputs: { config: SB18_EVENTO } },
+  'sb18-punta-a-punta': { title: ANIMATION_TITLES['sb18-punta-a-punta'], component: CodigoVivoComponent, inputs: { config: SB18_PUNTA_A_PUNTA } },
+  'sb18-flujo-curl': { title: ANIMATION_TITLES['sb18-flujo-curl'], component: CodigoVivoComponent, inputs: { config: SB18_FLUJO_CURL } },
+  'sb18-docker': { title: ANIMATION_TITLES['sb18-docker'], component: CodigoVivoComponent, inputs: { config: SB18_DOCKER } },
+  'sb18-error-docker': { title: ANIMATION_TITLES['sb18-error-docker'], component: CodigoVivoComponent, inputs: { config: SB18_ERROR_DOCKER } },
 };

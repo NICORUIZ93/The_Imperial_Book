@@ -2,8 +2,6 @@
 
 **Objetivo:** reconocer un Observable, transformarlo con los operadores más usados de RxJS y pasar de Observable a signal (y al revés) sin fugas de memoria, sabiendo cuándo conviene cada uno.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y de RxJS 7.8. Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se abrió en el navegador escribiendo en los campos, tocando los botones y esperando los segundos que dice; lo que muestra cada resultado es lo que se vio. Los errores TS2532 y NG0203 son los reales.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -95,6 +93,13 @@ A los tres segundos y medio de abrir la página:
 
 El primer valor (0) llega al cumplirse el primer segundo; por eso a los 3,5 segundos va en 2. El número sigue subiendo mientras la página esté abierta.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 en `src/app/app.ts` y `src/app/app.html`, guarda y, con `npm start` encendido, abre `http://localhost:4200`. Debes ver: «Llegaron: 2500, 2200, 3000».
+2. Cambia al ejemplo 2, guarda y espera sin tocar nada. Debes ver: «Segundos: 2» hacia los tres segundos y medio, y el número sigue subiendo solo.
+
+**Si no ves eso:** la terminal de `npm start` marca que no encuentra `of` o `interval` → falta ese nombre en `import { ... } from 'rxjs'`. La página no cambia al guardar → el servidor quedó apagado: vuelve a ejecutar `npm start` en la carpeta del proyecto.
+
 ### Tema 2: Operadores: pipe(), map() y filter() · Básico · 15 min
 
 #### Explicación
@@ -178,6 +183,13 @@ export class App {
 ```
 
 La almojábana (2200) no pasó el `filter()`. Los otros dos salieron multiplicados: 5000 y 6000.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 (solo `map()`), guarda y abre `http://localhost:4200`. Debes ver: «Llegaron: 3000, 2700, 3500», cada precio con 500 más.
+2. Cambia `app.ts` por el del ejemplo 2, guarda. Debes ver: «Llegaron: 5000, 6000». La almojábana desaparece porque no pasó el `filter()`.
+
+**Si no ves eso:** la página sigue mostrando los precios de antes → no guardaste `app.ts` (el nombre de la pestaña del editor tiene un punto). La terminal marca que no encuentra `filter` → agrégalo al `import { filter, map, of } from 'rxjs'`.
 
 ### Tema 3: debounceTime() y distinctUntilChanged() · Básico · 15 min
 
@@ -285,6 +297,14 @@ Con lo mismo escrito:
 ```
 
 La segunda «pan» era igual a la anterior y `distinctUntilChanged()` no la dejó pasar.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y abre la página. Debes ver: «Búsquedas: 1» y en la lista ««»», la búsqueda del campo vacío al abrir.
+2. Escribe «pan» seguido, espera un segundo, borra la n y vuelve a ponerla rápido. Debes ver: «Búsquedas: 3», con ««pan»» dos veces.
+3. Cambia `app.ts` por el del ejemplo 2, guarda (la página se recarga) y repite lo mismo. Debes ver: «Búsquedas: 2», con ««pan»» una sola vez.
+
+**Si no ves eso:** cada letra suma una búsqueda → escribiste demasiado despacio (más de 300 milisegundos entre letras): escribe «pan» de corrido. El contador no se mueve → el `<input>` no tiene `(input)="texto.set(campo.value)"` o le falta `#campo`.
 
 ### Tema 4: switchMap() · Intermedio · 20 min
 
@@ -403,6 +423,14 @@ Se escribió «pan», a los 0,7 segundos se cambió por «man» y se esperaron 3
 
 La búsqueda de «pan» ya había empezado, pero `switchMap()` la abandonó al llegar «man»: «Pan de bono» nunca apareció.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y abre la página. Debes ver: un momento después, los tres productos en la lista.
+2. Escribe «pan» en el campo. Debes ver: medio segundo después, solo «Pan de bono».
+3. Cambia a `delay(3000)` (ejemplo 2), guarda, escribe «pan» y, antes de un segundo, cámbialo por «man». Espera unos cuatro segundos. Debes ver: solo «Mantecada»; «Pan de bono» nunca aparece.
+
+**Si no ves eso:** aparece «Pan de bono» y luego «Mantecada» → tardaste más de 3 segundos en cambiar el texto y la primera búsqueda alcanzó a responder: cámbialo más rápido. La lista queda vacía con «pan» → revisa que `buscar()` use `toLowerCase()` en los dos lados, porque el producto empieza con mayúscula.
+
 ### Tema 5: toSignal() · Básico · 15 min
 
 #### Explicación
@@ -487,6 +515,13 @@ A los tres segundos y medio:
 ```
 
 `n + 1` corrige que `interval` empiece a contar en 0. El `initialValue` también es un texto, del mismo tipo.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y abre la página. Debes ver: «Segundos: 0» al abrir y «Segundos: 2» hacia los tres segundos y medio.
+2. Cambia al ejemplo 2, guarda y espera. Debes ver: «Van 0 segundos» al abrir y «Van 3 segundos» hacia los tres segundos y medio.
+
+**Si no ves eso:** `ng build` o `npm start` marcan un error de tipos en el `initialValue` → en el ejemplo 2 debe ser un texto (`'Van 0 segundos'`), igual que lo que entrega el `map()`. La terminal marca que no encuentra `toSignal` → se importa de `@angular/core/rxjs-interop`, no de `@angular/core`.
 
 ### Tema 6: toObservable() · Básico · 15 min
 
@@ -581,6 +616,14 @@ Después de tocar el botón una vez:
 ```
 
 Funciona, pero para una cuenta así basta un `computed()`. `toObservable()` vale la pena cuando necesitas operadores de tiempo, como `debounceTime()`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y abre la página. Debes ver: «Historial: 1», el valor que el signal tenía al empezar.
+2. Toca «Otro pan de bono» dos veces. Debes ver: «Historial: 1, 2, 3».
+3. Cambia al ejemplo 2, guarda y toca el botón una vez. Debes ver: «Pagas: 5000».
+
+**Si no ves eso:** el historial empieza vacío o no crece → `toObservable()` quedó dentro de un método en vez del constructor o de un campo de la clase: debe correr al crear el componente. El botón no hace nada → revisa que diga `(click)="cantidad.set(cantidad() + 1)"`, con los paréntesis de `cantidad()`.
 
 ### Tema 7: takeUntilDestroyed() · Intermedio · 15 min
 
@@ -717,6 +760,15 @@ El reloj nunca arranca y la consola muestra: `` ERROR RuntimeError: NG0203: take
 
 Cuándo no hace falta: `toSignal()` se cancela solo al destruir el componente. `takeUntilDestroyed()` se necesita cuando escribes tú el `subscribe()` en un componente que puede desaparecer (con `@if` o al cambiar de página).
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 (`reloj.ts`, `app.ts` y `app.html`), guarda, abre la página y la consola del navegador (F12, pestaña Console). Debes ver: «Reloj activo» y en la consola `Reloj: 0`, `Reloj: 1`…
+2. Toca «Mostrar u ocultar». Debes ver: «Reloj activo» desaparece, pero la consola sigue con `Reloj: 2`, `Reloj: 3`…: esa es la fuga.
+3. Cambia `reloj.ts` por el del ejemplo 2, guarda y repite el clic. Debes ver: la consola se queda quieta en el último número.
+4. Cambia `reloj.ts` por el del ejemplo 3 y toca «Iniciar». Debes ver en la consola: `ERROR RuntimeError: NG0203: takeUntilDestroyed() can only be used within an injection context…`. Vuelve al ejemplo 2.
+
+**Si no ves eso:** la consola no muestra nada → el filtro de la consola está en «Errors»: elige «All levels» o «Default levels». La consola mezcla números de antes → toca el ícono de borrar consola y recarga con F5 antes de probar.
+
 ### Tema 8: RxJS para flujos, signals para estado · Básico · 10 min
 
 #### Explicación
@@ -779,6 +831,13 @@ Para decidir, hazte estas preguntas en orden:
 1. ¿Es un valor que cambia cuando alguien lo cambia (el carrito, un filtro elegido)? Va en `signal`.
 2. ¿Se calcula de otros valores (el total, cuántos productos hay)? Va en `computed`.
 3. ¿Importa cuándo llega, o hay que esperar, cancelar o combinar (un buscador, un reloj)? Va con RxJS y, al final, `toSignal()`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo, guarda y abre la página. Debes ver: «Total: 0» y «Llevas 0 segundos en la tienda», que sube solo.
+2. Toca «Agregar pan de bono» una vez. Debes ver: «Total: 2500», y el contador de segundos sigue subiendo sin que lo toques.
+
+**Si no ves eso:** el total no cambia → el botón cambia `cantidad`, pero el HTML lee otra cosa: debe decir `{{ total() }}`. Los segundos se quedan en 0 → falta el `initialValue` o escribiste `segundos` sin paréntesis en la plantilla.
 
 ### Tema 9: El error más común: toSignal() sin initialValue · Básico · 10 min
 
@@ -882,3 +941,11 @@ Al abrir la página:
 ```
 
 `??` usa lo de la derecha cuando lo de la izquierda es `undefined` o `null`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y ejecuta `ng build` en la terminal, dentro de la carpeta del proyecto. Debes ver: `✘ [ERROR] TS2532: Object is possibly 'undefined'.`, que señala `segundos() + 1` en `src/app/app.html:1:23`.
+2. Agrega `{ initialValue: 0 }` como en el ejemplo 2 y ejecuta `ng build` otra vez. Debes ver: el error desaparece y el build termina sin `[ERROR]`.
+3. Abre la página con `npm start`. Debes ver: «Próximo segundo: 1».
+
+**Si no ves eso:** `ng build` dice que no encuentra un `angular.json` → estás en otra carpeta: entra con `cd` a la del proyecto. Con `npm start` el error sale en la terminal y en el navegador; si solo miras el navegador y ves la página vieja, recárgala.

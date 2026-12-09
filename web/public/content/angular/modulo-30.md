@@ -2,8 +2,6 @@
 
 **Objetivo:** hacer que la tienda se pueda usar con teclado y con lector de pantalla: HTML con el elemento correcto, el foco en su sitio al cambiar de página y en los modales, avisos que se oyen, componentes accesibles de Angular Aria y pruebas que lo revisan.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev), de Angular CDK y de Angular Aria. Probado el 8 de diciembre de 2026 con Angular 22.3, `@angular/cdk` 22.3, `@angular/aria` 22.3.2, `axe-core` y `@axe-core/playwright` 4.14.1 y Playwright 1.58: cada página se construyó y se recorrió con el teclado en Chromium; las pruebas se corrieron con `ng test` y `npx playwright test`. Lo que «lee» el lector se tomó del árbol de accesibilidad del navegador.
-
 En cada ejemplo está el código completo: escríbelo en tu aplicación (carpeta `src/app`, capítulo 0) y guarda; tu página debe verse igual.
 
 ## Aprende construyendo
@@ -99,6 +97,14 @@ El primer Tab llevó el foco al botón; Enter sumó 1 y Espacio sumó otro. El l
 ```
 
 Como `pan-de-bono.jpg` no existe, el navegador muestra el `alt` en su lugar. Tocar «Correo para avisarte» puso el cursor en el campo, y el lector lo nombra igual. Una imagen que es solo adorno lleva `alt=""`, para que el lector la salte.
+
+#### Comprueba que funciona
+
+1. Guarda `app.ts` y `app.html` del ejemplo 1, haz clic en «Agregar» y luego presiona Tab tres veces. Debes ver: el clic da «Unidades: 1», pero el foco nunca llega a «Agregar» y Enter no suma.
+2. Guarda el `app.html` del ejemplo 2, recarga y presiona Tab una vez y luego Enter y Espacio. Debes ver: el borde de foco en «Agregar» y «Unidades: 2».
+3. Guarda el `app.html` del ejemplo 3 y haz clic en el texto «Correo para avisarte». Debes ver: el texto «Pan de bono recién horneado» donde iría la foto, y el cursor dentro del campo de correo.
+
+**Si no ves eso:** en el paso 1 Tab sí llega a «Agregar» → guardaste el `<button>` del ejemplo 2 desde el principio; vuelve al `<div>`. En el paso 3 el clic no pone el cursor en el campo → el `<input>` quedó fuera del `<label>`; debe ir dentro de la misma etiqueta.
 
 ### Tema 2: Gestión del foco al cambiar de ruta · Intermedio · 20 min
 
@@ -233,6 +239,13 @@ export class App {
 
 Se ve igual, pero ahora, al tocar «Productos», el foco quedó en `<h1 tabindex="-1">Productos</h1>`: el lector dice «Productos, encabezado». `filter` deja pasar solo `NavigationEnd`, y el `?.` evita un error si la página no tiene `<h1>`.
 
+#### Comprueba que funciona
+
+1. Guarda los cinco archivos del ejemplo 1, abre la página, llega con Tab al enlace «Productos» y presiona Enter. Debes ver: el título «Productos» y el botón «Agregar pan de bono», pero el borde de foco sigue en el enlace del menú.
+2. Guarda el `app.ts` del ejemplo 2 y repite. Debes ver: la misma página, y en la consola `document.activeElement.outerHTML` da `<h1 tabindex="-1">Productos</h1>`.
+
+**Si no ves eso:** el foco no se mueve con el ejemplo 2 → al `<h1>` le falta `tabindex="-1"`, o el `<router-outlet />` no está dentro de `<main>` y `main h1` no encuentra nada. El build dice que `filter` no existe → falta `import { filter } from 'rxjs';`.
+
 ### Tema 3: cdkTrapFocus en modales · Intermedio · 20 min
 
 #### Explicación
@@ -330,6 +343,14 @@ export class App {
 
 Al abrir, el foco entró solo a «Confirmar». Tab fue a «Cancelar» y de ahí volvió a «Confirmar», sin llegar nunca a «Ayuda». Escape cerró el modal y el foco regresó a «Hacer pedido».
 
+#### Comprueba que funciona
+
+1. Guarda los archivos del ejemplo 1, toca «Hacer pedido» y presiona Tab tres veces. Debes ver: «Confirmar pedido» con sus dos botones, y el tercer Tab ya está en «Ayuda», fuera del modal.
+2. Instala `@angular/cdk` si no lo tienes, guarda los del ejemplo 2 y toca «Hacer pedido». Debes ver: el foco entra solo a «Confirmar»; Tab va a «Cancelar» y vuelve a «Confirmar», sin llegar a «Ayuda».
+3. Presiona Escape. Debes ver: el modal se cierra y el foco vuelve a «Hacer pedido».
+
+**Si no ves eso:** Tab sigue saliendo del modal → falta `CdkTrapFocus` en el `imports` de `app.ts`; sin él, `cdkTrapFocus` es un atributo más. El foco no entra solo al abrir → falta `[cdkTrapFocusAutoCapture]="true"`.
+
 ### Tema 4: aria-live y LiveAnnouncer · Intermedio · 15 min
 
 #### Explicación
@@ -412,6 +433,13 @@ export class App {
 
 Lo anunciado no se ve. En F12 (Elementos), al final del `<body>` apareció `<div class="cdk-live-announcer-element cdk-visually-hidden" aria-atomic="true" aria-live="polite" id="cdk-live-announcer-0">Pan de bono agregado al carrito</div>`.
 
+#### Comprueba que funciona
+
+1. Guarda los archivos del ejemplo 1 y toca «Agregar pan de bono» dos veces. Debes ver: «Carrito: 2 productos», y en F12 (Elementos), el párrafo con `aria-live="polite"`.
+2. Guarda el `app.ts` del ejemplo 2, recarga y toca el botón una vez. Debes ver: «Carrito: 1 productos» y, al final del `<body>` en Elementos, un `<div class="cdk-live-announcer-element cdk-visually-hidden" …>` con el texto «Pan de bono agregado al carrito».
+
+**Si no ves eso:** no encuentras el texto del anuncio → no tocaste el botón después de recargar; el texto entra con cada `announce`, y no se ve en la página porque `cdk-visually-hidden` lo esconde. El build dice que no encuentra `@angular/cdk/a11y` → instala el CDK con `npm install @angular/cdk`.
+
 ### Tema 5: Angular Aria · Avanzado · 20 min
 
 #### Explicación
@@ -480,6 +508,14 @@ El mismo código del ejemplo 1. Se presionó Tab y después la flecha derecha.
 ```
 
 Tab llegó a la pestaña elegida y la flecha derecha pasó a «Almojábana», que se abrió sola. Otra flecha derecha volvió a «Pan de bono» (da la vuelta), e Inicio y Fin van a la primera y a la última.
+
+#### Comprueba que funciona
+
+1. Instala con `npm install @angular/aria`, guarda `app.ts` y `app.html` del ejemplo 1 y abre la página. Debes ver: las pestañas «Pan de bono» y «Almojábana», y el texto «Queso costeño y almidón de yuca.»
+2. En F12 (Elementos), revisa el botón «Pan de bono». Debes ver: `role="tab"` y `aria-selected="true"`, sin que los hayas escrito.
+3. Presiona Tab y luego la flecha derecha. Debes ver: «Cuajada y harina de maíz.» Otra flecha derecha vuelve a «Queso costeño y almidón de yuca.»
+
+**Si no ves eso:** no se ve ningún texto de panel → falta `selectedTab="bono"` en el `ngTabList`, o el `value` de la pestaña no coincide con el del panel. Las flechas no cambian de pestaña → falta alguna directiva en el `imports` (`Tabs, TabList, Tab, TabPanel, TabContent`).
 
 ### Tema 6: Pruebas con axe-core · Avanzado · 15 min
 
@@ -607,6 +643,13 @@ Running 1 test using 1 worker
 
 El `alt` describe la imagen y `aria-label` le da nombre al botón: axe ya no encuentra nada.
 
+#### Comprueba que funciona
+
+1. Instala con `npm install -D @axe-core/playwright`, deja `ng serve` encendido, guarda los archivos del ejemplo 1 y ejecuta `npx playwright test e2e/a11y.spec.ts`. Debes ver: `1 failed` y, en la lista recibida, `"button-name"` e `"image-alt"`.
+2. Guarda el `app.html` del ejemplo 2 y repite el comando. Debes ver: `✓  1 e2e/a11y.spec.ts:4:5 › la página no tiene problemas de accesibilidad` y `1 passed`.
+
+**Si no ves eso:** la prueba falla con un error de conexión → `ng serve` no está encendido en `http://localhost:4200`. Sale una regla de más (por ejemplo, de contraste) → tienes estilos o contenido distinto al del ejemplo; quita lo que no está en el `app.html` del tema.
+
 ### Tema 7: Navegación solo con teclado · Básico · 15 min
 
 #### Explicación
@@ -685,6 +728,14 @@ En la prueba, Tab recorrió en este orden: «Inicio», «Pedido», «Agregar», 
 ```
 
 Al llegar con Tab, el botón «Agregar» mostró un borde café de 3 px, separado 2 px. Con un clic del mouse no apareció: `:focus-visible` solo se aplica cuando el foco llega con el teclado. Nunca escribas `outline: none` sin poner otro borde.
+
+#### Comprueba que funciona
+
+1. Guarda los archivos del ejemplo 1, haz clic en la barra de direcciones y presiona Tab varias veces. Debes ver: el foco pasa por «Inicio», «Pedido», «Agregar» y el campo Cantidad, y se salta el título y «Agregar (span)».
+2. Presiona Shift+Tab desde el campo. Debes ver: el foco regresa a «Agregar».
+3. Guarda el `:focus-visible` del ejemplo 2 en `src/styles.css` y llega con Tab a «Agregar». Debes ver: un borde café de 3 px; con un clic del mouse, el borde no aparece.
+
+**Si no ves eso:** el borde no cambia → pusiste la regla en `app.css`, que solo aplica a ese componente; va en `src/styles.css`. En Safari, Tab salta los enlaces → es una opción del navegador (Opción+Tab los incluye).
 
 ### Tema 8: El error más común · Básico · 10 min
 
@@ -805,3 +856,11 @@ $ ng test --watch=false
 ```
 
 `[aria-label]` enlaza el atributo a una expresión: con el input `almojábana`, el botón se llama «Agregar almojábana».
+
+#### Comprueba que funciona
+
+1. Guarda `boton.ts` y `boton.spec.ts` del ejemplo 1 y ejecuta `ng test --watch=false`. Debes ver: `TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Agregar pan de bono"` y, debajo, `Name "+":`.
+2. Guarda el `boton.ts` del ejemplo 2 (con `aria-label`) y repite. Debes ver: `Tests  1 passed (1)`; la página sigue mostrando «+».
+3. Guarda los dos archivos del ejemplo 3 y repite. Debes ver: `Tests  1 passed (1)`.
+
+**Si no ves eso:** el build dice que no encuentra `@testing-library/angular` → instálalo con `npm install -D @testing-library/angular`. Corren más pruebas de las esperadas → hay otros `.spec.ts` en el proyecto; fíjate solo en la línea de `boton.spec.ts`.

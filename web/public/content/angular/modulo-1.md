@@ -2,8 +2,6 @@
 
 **Objetivo:** escribir el JavaScript que usa Angular todos los días: `let` y `const`, template literals, funciones flecha, métodos de arreglos, destructuring, spread y rest, `?.` y `??`, módulos ESM y `async`/`await`.
 
-**Fuente:** especificación ECMAScript y documentación de MDN. Probado el 8 de diciembre de 2026 con Node.js 22.23.5: cada ejemplo se ejecutó y la terminal muestra la salida real.
-
 **Para practicar:** crea una carpeta `js` en tu escritorio y ábrela en VS Code (File → Open Folder). Cada ejemplo trae el archivo completo: créalo con ese nombre (casi siempre `ejemplo.js`), pega el código, guarda y, en la terminal de VS Code, escribe el comando que empieza con `$` (sin el `$`). Debes ver lo mismo.
 
 ## Aprende construyendo
@@ -86,6 +84,13 @@ Node.js v22.23.5
 
 `Assignment to constant variable` significa «asignación a una constante». Node señala la línea 2 y se detiene. Si el valor tiene que cambiar, se declara con `let`.
 
+#### Comprueba que funciona
+
+1. Guarda el `ejemplo.js` del ejemplo 2 y ejecuta `node ejemplo.js`. Debes ver: `Pan de bono 3`: el `let` empezó en 2 y subió a 3.
+2. Pega el código del ejemplo 3, guarda y ejecuta otra vez. Debes ver: `TypeError: Assignment to constant variable.` y la línea 2 señalada.
+
+**Si no ves eso:** Node dice que no encuentra `ejemplo.js` → la terminal está en otra carpeta; entra con `cd` a la carpeta `js` del escritorio. Sale el resultado del ejemplo anterior → no guardaste; presiona Ctrl + S (Cmd + S en Mac) y ejecuta de nuevo.
+
 ### Tema 2: Template literals · Básico · 10 min
 
 #### Explicación
@@ -137,6 +142,13 @@ $ node ejemplo.js
 ```
 
 Dentro de `${ }` cabe una cuenta: `cantidad * precio` se calcula antes de armar el texto.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `node ejemplo.js`. Debes ver: `Hola, Ana`.
+2. Guarda el ejemplo 2 y ejecuta. Debes ver: `3 x Pan de bono = 7500`: la cuenta se hizo dentro del texto.
+
+**Si no ves eso:** sale literalmente `Hola, ${cliente}` → usaste comillas simples (`'`) en vez de comillas invertidas (`` ` ``); cámbialas. Sale `SyntaxError` → abriste el texto con una comilla y lo cerraste con otra; usa la invertida al principio y al final.
 
 ### Tema 3: Funciones flecha (arrow functions) · Básico · 15 min
 
@@ -211,6 +223,13 @@ Hola, Ana
 ```
 
 Sin dato, `nombre` toma `'invitado'`. Con dos o más parámetros, o con valor por defecto, los paréntesis son obligatorios.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `node ejemplo.js`. Debes ver: `2975` y debajo `3570`.
+2. Guarda el ejemplo 3 y ejecuta. Debes ver: `Hola, invitado` y debajo `Hola, Ana`: sin dato se usó el valor por defecto.
+
+**Si no ves eso:** sale `SyntaxError` en la línea de la flecha → escribiste `= >` con espacio o `->`; la flecha es `=>`, junta. En el ejemplo 3 falla por los paréntesis → con valor por defecto van obligatorios: `(nombre = 'invitado') =>`.
 
 ### Tema 4: Métodos de arreglos: map, filter, find y reduce · Básico · 20 min
 
@@ -298,6 +317,14 @@ $ node ejemplo.js
 
 `reduce` empieza con `suma` en 0 (el último dato) y, con cada producto, le suma su precio: 0 + 2500 + 2200 + 3000.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `node ejemplo.js`. Debes ver: `[ 'Pan de bono', 'Almojábana', 'Mantecada' ]`.
+2. Guarda el ejemplo 2 y ejecuta. Debes ver: una lista con Pan de bono y Almojábana y, aparte, `{ nombre: 'Mantecada', precio: 3000 }`.
+3. Guarda el ejemplo 3 y ejecuta. Debes ver: `7700`.
+
+**Si no ves eso:** sale `[ undefined, undefined, undefined ]` → escribiste mal el nombre del dato (por ejemplo `p.nombres`); debe coincidir con el del objeto. En el paso 3 sale un texto con `[object Object]` en vez de un número → te faltó el `0` final de `reduce` o el `.precio`; copia la línea completa.
+
 ### Tema 5: Destructuring · Básico · 15 min
 
 #### Explicación
@@ -368,6 +395,14 @@ Pan de bono Mantecada
 ```
 
 En un arreglo cuenta la posición: la coma sin nombre salta el segundo.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `node ejemplo.js`. Debes ver: `Pan de bono 2500`.
+2. Guarda el ejemplo 2 y ejecuta. Debes ver: `Almojábana 0`: el nombre quedó en `titulo` y el precio tomó el 0 por defecto.
+3. Guarda el ejemplo 3 y ejecuta. Debes ver: `Pan de bono Mantecada`.
+
+**Si no ves eso:** en el paso 1 sale `undefined` → el nombre entre llaves no coincide con el del objeto (con objetos cuenta el nombre, no el orden). En el paso 3 sale `Pan de bono Almojábana` → te faltó la coma vacía `[primero, , tercero]` que salta el segundo.
 
 ### Tema 6: Spread y rest (...) · Básico · 15 min
 
@@ -445,6 +480,14 @@ Pan de bono
 
 `...resto` recoge todo lo que sobra, como lista. Siempre va al final.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `node ejemplo.js`. Debes ver: primero `[ 'Pan de bono', 'Almojábana' ]` y después la lista con `'Mantecada'` al final: el original no cambió.
+2. Guarda el ejemplo 2 y ejecuta. Debes ver: `{ nombre: 'Pan de bono', precio: 2500 }` y debajo `{ nombre: 'Pan de bono', precio: 2700 }`.
+3. Guarda el ejemplo 3 y ejecuta. Debes ver: `Pan de bono` y debajo `[ 'Almojábana', 'Mantecada' ]`.
+
+**Si no ves eso:** en el paso 2 los dos salen con 2500 → pusiste `precio: 2700` antes de `...producto`; lo que va después gana, así que el spread va primero. En el paso 1 sale una lista dentro de otra → te faltaron los tres puntos en `...pedido`.
+
 ### Tema 7: Optional chaining (?.) y nullish coalescing (??) · Básico · 15 min
 
 #### Explicación
@@ -519,6 +562,14 @@ Recoge en la tienda
 ```
 
 Lo de la izquierda dio `undefined`, así que `??` entrega lo de la derecha. Así mostrarás datos que todavía no llegan del servidor.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `node ejemplo.js`. Debes ver: `TypeError: Cannot read properties of null (reading 'ciudad')`.
+2. Agrega el `?` del ejemplo 2 (`direccion?.ciudad`), guarda y ejecuta. Debes ver: `undefined`, sin error.
+3. Agrega `?? 'Recoge en la tienda'` como en el ejemplo 3 y ejecuta. Debes ver: `Recoge en la tienda`.
+
+**Si no ves eso:** sigue el `TypeError` en el paso 2 → el `?` quedó en otro lugar; va justo antes del punto que lee dentro del valor que puede ser `null`: `direccion?.ciudad`. Sale un error de sintaxis → hay un espacio entre `?` y `.`; se escriben juntos.
 
 ### Tema 8: Módulos ESM: import y export · Básico · 15 min
 
@@ -617,6 +668,14 @@ Node.js v22.23.5
 
 Node no encuentra `./precios` porque el archivo se llama `precios.js`. En Node se escribe la extensión; en Angular no hace falta, porque la herramienta que construye la aplicación la completa.
 
+#### Comprueba que funciona
+
+1. En la carpeta crea `package.json`, `precios.js` y `main.js` del ejemplo 1, guarda los tres y ejecuta `node main.js`. Debes ver: `2975`.
+2. Quita el `.js` del `import` como en el ejemplo 3 y ejecuta. Debes ver: `Error [ERR_MODULE_NOT_FOUND]` y la pista `Did you mean to import "./precios.js"?`.
+3. Vuelve a poner `.js`, guarda y ejecuta. Debes ver: otra vez `2975`.
+
+**Si no ves eso:** en el paso 1 sale `ERR_MODULE_NOT_FOUND` → el archivo no se llama exactamente `precios.js` o está en otra carpeta; los tres van juntos. Sale un `SyntaxError` que dice que `precios.js` no ofrece `conIva` → falta el `export` delante de `const conIva`.
+
 ### Tema 9: Promesas y async/await · Intermedio · 20 min
 
 #### Explicación
@@ -713,3 +772,11 @@ Falló: Se acabó el pan
 ```
 
 Si la promesa se rechaza, el programa salta al `catch`. `error.message` es el texto del error.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `node ejemplo.js`. Debes ver: `Pidiendo…`, `Mientras tanto, atiendo a otro cliente` y, un segundo después, `Pan de bono listo`.
+2. Guarda el ejemplo 2 y ejecuta. Debes ver: `Pidiendo…` y, un segundo después, `Pan de bono listo`.
+3. Guarda el ejemplo 3 y ejecuta. Debes ver: `Falló: Se acabó el pan`.
+
+**Si no ves eso:** en el paso 2 sale `Promise { <pending> }` → olvidaste el `await` antes de `pedirPan()`. Sale `SyntaxError` por `await` → la función no tiene `async`; escribe `const atender = async () => { … }`.

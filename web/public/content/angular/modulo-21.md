@@ -2,8 +2,6 @@
 
 **Objetivo:** hacer formularios con Signal Forms: un modelo en un signal, campos unidos con `[formField]`, reglas propias, reutilizables y asíncronas, y un formulario que se envía y se limpia leyendo su estado como signals.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió en el navegador con Playwright (escribir, elegir, salir de un campo, esperar la revisión del cupón, enviar); lo que muestra cada resultado es lo que se vio, y el error NG8002 es el que dio el compilador.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -79,6 +77,13 @@ Después de tocar «Cambiar el modelo»:
 ```
 
 Nadie tocó el formulario, y aun así el campo dice Luis: el formulario siempre muestra lo que tiene el modelo.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y, con `npm start` encendido, abre `http://localhost:4200`. Debes ver: «Ana pide 1» y «El campo nombre vale: Ana».
+2. Cambia `app.html` por el del ejemplo 2 y toca «Cambiar el modelo». Debes ver: «Luis pide 6» y «El campo nombre vale: Luis».
+
+**Si no ves eso:** la terminal dice que no encuentra `@angular/forms/signals` → tu proyecto es anterior a Angular 22: revisa la versión con `ng version`. El segundo párrafo sale vacío → escribe `pedido.nombre().value()`, con los dos pares de paréntesis.
 
 ### Tema 2: [formField] y FormField · Básico · 15 min
 
@@ -200,6 +205,14 @@ Después de escribir «Ana», poner 3 y elegir Almojábana:
 ```
 
 `[formField]` funciona igual en un input de texto, de número o en un `<select>`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y escribe «Ana». Debes ver: «Ana pide 1» mientras escribes.
+2. Cambia `app.html` por el del ejemplo 2, escribe «Ana» y pon la cantidad en 3. Debes ver: «Ana pide 3» y «Con uno más serían 4» (no «31»).
+3. Cambia al ejemplo 3 y elige Almojábana en la lista. Debes ver: «Ana pide 3 de Almojábana».
+
+**Si no ves eso:** `ng build` o `npm start` muestran `NG8002: Can't bind to 'formField'` → falta `FormField` en `imports` (es el error del tema 9). Sale «Con uno más serían 31» → al input de la cantidad le falta `type="number"`.
 
 ### Tema 3: Reglas: required, email, min, minLength y pattern · Básico · 20 min
 
@@ -336,6 +349,14 @@ Después de escribir «Ana» y el correo «ana@»:
 ```
 
 `kind` es el nombre de la regla. `min(campo.cantidad, 1)` y `pattern(campo.celular, /^3\d{9}$/)` se escriben igual, como en la animación.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver al abrir: «Escribe tu nombre». Escribe «Ana»: el mensaje debe desaparecer.
+2. Cambia `app.ts` por el del ejemplo 2, borra el campo y escribe «An». Debes ver: «Mínimo 3 letras».
+3. Cambia al ejemplo 3, escribe «Ana» y el correo «ana@». Debes ver: «email: Correo no válido».
+
+**Si no ves eso:** la terminal marca que no encuentra `minLength` o `email` → agrégalos al `import { ... } from '@angular/forms/signals'`. El mensaje no aparece → el `@for` debe leer `cliente.nombre().errors()`, con paréntesis después de `nombre`.
 
 ### Tema 4: schema() · Intermedio · 15 min
 
@@ -497,6 +518,14 @@ Después de escribir «Ana» y «ana@correo.com»:
 
 `apply(p.cliente, reglasCliente)` pone las reglas del cliente en la parte `cliente` del pedido.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver al abrir: «¿Falta algo? true». Escribe «Ana» y «ana@correo.com»: debe cambiar a «¿Falta algo? false».
+2. Crea `reglas-cliente.ts` y cambia `app.ts` (ejemplo 2). Escribe «Ana» y «ana@». Debes ver: «¿Falta algo? true».
+3. Cambia `app.ts` y `app.html` por los del ejemplo 3 y escribe «Ana» y «ana@correo.com». Debes ver: «¿Falta algo? false».
+
+**Si no ves eso:** la terminal dice que no encuentra `./reglas-cliente` → el archivo no quedó en `src/app` o tiene otro nombre. En el paso 3 la terminal marca un error en `pedido.cliente.nombre` → el modelo debe tener `cliente: { nombre: '', correo: '' }` adentro, como en el ejemplo.
+
 ### Tema 5: validate() · Intermedio · 15 min
 
 #### Explicación
@@ -607,6 +636,13 @@ Después de cambiar la cantidad a 7:
 
 `some` pregunta si al menos un error de la lista cumple la condición. El `kind` que diste es el que preguntas aquí.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y cambia la cantidad a 7. Debes ver: «Se vende por media docena: 6, 12, 18…». Cámbiala a 12: el mensaje debe desaparecer.
+2. Cambia `app.ts` y `app.html` por los del ejemplo 2 y cambia la cantidad a 7. Debes ver: «Pide 6, 12 o 18».
+
+**Si no ves eso:** el mensaje no sale con 7 → al input le falta `type="number"` y el valor llega como texto. En el paso 2 no sale nada → el `kind` del error (`'docena'`) y el de `porDocena()` deben ser iguales, letra por letra.
+
 ### Tema 6: validateAsync() · Avanzado · 20 min
 
 #### Explicación
@@ -706,6 +742,13 @@ Un segundo después de escribir «ESPIGA10»:
 ```
 
 Mientras revisaba decía `false`: un campo que está esperando todavía no es válido.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y escribe «GRATIS». Debes ver: «Revisando cupón…» y, un segundo después, «Ese cupón no existe».
+2. Cambia `app.html` por el del ejemplo 2 y escribe «ESPIGA10». Debes ver: «Válido: false» mientras revisa y, un segundo después, «Válido: true».
+
+**Si no ves eso:** la terminal marca que no encuentra `resource` → se importa de `@angular/core`, no de `@angular/forms/signals`. «ESPIGA10» sale como cupón que no existe → el código debe estar en mayúsculas, igual que en la lista `CUPONES`.
 
 ### Tema 7: El estado del formulario como signal · Intermedio · 15 min
 
@@ -810,6 +853,14 @@ Después de escribir «ana@correo.com»:
 ```
 
 `cliente().valid()` es `true` solo si todos los campos cumplen sus reglas; con el correo vacío, el botón Guardar está apagado.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver al abrir: «valid: false · touched: false · dirty: false».
+2. Cambia `app.html` por el del ejemplo 2, escribe «ana@» y haz clic afuera del campo. Debes ver: «valid: false · touched: true · dirty: true» y «Revisa el correo».
+3. Cambia `app.html` por el del ejemplo 3 y escribe «ana@correo.com». Debes ver: «Formulario válido: true» y el botón Guardar se enciende.
+
+**Si no ves eso:** `touched` sigue en `false` → todavía no saliste del campo: haz clic afuera. El botón Guardar no se apaga con el campo vacío → escribe `[disabled]="cliente().invalid()"`, con corchetes y con los paréntesis de `cliente()`.
 
 ### Tema 8: Enviar y limpiar · Intermedio · 20 min
 
@@ -984,6 +1035,15 @@ Justo después de escribir «Ana» y tocar «Hacer pedido»:
 
 Medio segundo después, «Enviando…» desaparece, el campo queda vacío y sale «Pedido recibido para Ana».
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, escribe «Ana» y toca «Hacer pedido». Debes ver: «Pedido recibido para Ana», sin que la página se recargue.
+2. Borra el nombre y toca «Hacer pedido». Debes ver: «Completa el formulario».
+3. Cambia al ejemplo 2, escribe «Ana» y envía. Debes ver: el campo vacío, «Pedido recibido para Ana» y «touched: false · dirty: false».
+4. Cambia al ejemplo 3, escribe «Ana» y envía. Debes ver: «Enviando…» durante medio segundo y luego «Pedido recibido para Ana».
+
+**Si no ves eso:** la página se recarga al enviar → falta `FormRoot` en `imports` o el `<form>` no tiene `[formRoot]="pedido"`. El campo no se vacía en el paso 3 → la línea `this.pedido().reset({ nombre: '' })` debe estar dentro de `action`, antes del `return`.
+
 ### Tema 9: El error más común: olvidar FormField · Básico · 10 min
 
 #### Explicación
@@ -1070,3 +1130,11 @@ Después de escribir «Ana»:
 ```
 
 `FormField` va en `imports`; `form` no, porque es una función que se usa en la clase, no en el HTML.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 (con `imports: []`) y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8002: Can't bind to 'formField' since it isn't a known property of 'input'.`, que señala `src/app/app.html:1:7`.
+2. Agrega `FormField` al `import` y a `imports` (ejemplo 2) y ejecuta `ng build` otra vez. Debes ver: el error desaparece.
+3. Con `npm start`, escribe «Ana». Debes ver: «Ana pide 1».
+
+**Si no ves eso:** sigue NG8002 → `FormField` quedó en el `import` de arriba pero no en la lista `imports: [...]` del `@Component`. La terminal dice que `FormField` no existe → se importa de `@angular/forms/signals`, no de `@angular/forms`.

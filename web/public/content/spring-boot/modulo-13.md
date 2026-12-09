@@ -2,8 +2,6 @@
 
 **Objetivo:** escribir un job de Spring Batch que lea un archivo CSV de pedidos, calcule la tarifa de cada uno, los guarde en la base de datos por chunks, se reinicie desde donde falló y entender por qué un job terminado no se vuelve a ejecutar con los mismos parámetros.
 
-**Fuente:** documentación oficial de Spring Batch 6.1 (docs.spring.io/spring-batch) y de Spring Boot 4.2 («Spring Batch»). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0, Spring Batch 6.1.0, H2 y Gradle 9.9.3: cada `./gradlew bootRun` de este capítulo, el job que falla en la línea 5 del archivo, su reinicio y el error `JobInstanceAlreadyCompleteException`, con sus salidas reales.
-
 **Para practicar:** un proyecto nuevo `reparto-api` (mismo nombre y paquete `co.reparto.api`) generado como dice el tema 1, para que el lote no se mezcle con la API web; guarda el del capítulo 12 en otra carpeta. En el capítulo 18 todo se junta. Las líneas del log son largas: aquí se muestran solo las que importan, copiadas tal cual.
 
 ## Aprende construyendo
@@ -102,6 +100,13 @@ BUILD SUCCESSFUL in 2s
 ```
 
 Spring Boot arranca, crea la base H2 en memoria y el lanzador de jobs (`JobLauncherApplicationRunner`) busca jobs para ejecutar. Todavía no hay ninguno, así que la aplicación termina. En el tema 2 escribes el primero.
+
+#### Comprueba que funciona
+
+1. Guarda el proyecto del capítulo 12 en otra carpeta, genera el nuevo con el `curl` del Ejemplo 1 y lista sus archivos. Debes ver: `./build.gradle.kts` y `./src/main/java/co/reparto/api/RepartoApiApplication.java`.
+2. Ejecuta `./gradlew bootRun` sin cambiar nada. Debes ver: `Started RepartoApiApplication`, `Running default command line with: []` y `BUILD SUCCESSFUL`: la aplicación arranca y termina sola porque aún no hay jobs.
+
+**Si no ves eso:** la aplicación se queda corriendo con `Tomcat started on port 8080` → estás en la carpeta del proyecto web del capítulo 12; entra a la carpeta nueva. `build.gradle.kts` no menciona `batch` → faltó `batch-jdbc` en las dependencias del `curl`; genera otra vez.
 
 ### Tema 2: Job y Step · Básico · 15 min
 
@@ -239,6 +244,13 @@ BUILD SUCCESSFUL in 4s
 
 `despedir` empieza solo cuando `saludar` terminó bien. Si el primero fallara, el job se detendría ahí con estado `FAILED`.
 
+#### Comprueba que funciona
+
+1. Guarda `ImportarPedidosConfig.java` en la carpeta `lote` y ejecuta `./gradlew bootRun`. Debes ver: `Executing step: [saludar]`, `Hola desde el step saludar` y `status: [COMPLETED]`.
+2. Agrega el step `despedir` con `next` y ejecuta otra vez. Debes ver: `Hola desde el step saludar` antes de `Chao desde el step despedir`, y al final `status: [COMPLETED]`.
+
+**Si no ves eso:** sigue saliendo `Running default command line with: []` y nada más → la clase no tiene `@Configuration` o el `Job` no tiene `@Bean`. No sale `despedir` → el job todavía usa solo `.start(saludar)`; encadena con `.next(despedir)`.
+
 ### Tema 3: Procesamiento por chunks (chunk-oriented processing) · Intermedio · 15 min
 
 #### Explicación
@@ -325,6 +337,13 @@ BUILD SUCCESSFUL in 4s
 ```
 
 Ahora son dos chunks: uno de 3 y otro de 2. El tamaño decide cuántos elementos se escriben (y se confirman en la base) en cada viaje.
+
+#### Comprueba que funciona
+
+1. Reemplaza la clase por la del Ejemplo 1 y ejecuta `./gradlew bootRun`. Debes ver: `Escribiendo chunk: [Ana, Luis]`, `Escribiendo chunk: [Marta, Pedro]` y `Escribiendo chunk: [Sofía]`.
+2. Cambia `chunk(2)` por `chunk(3)` y ejecuta otra vez. Debes ver: `Escribiendo chunk: [Ana, Luis, Marta]` y `Escribiendo chunk: [Pedro, Sofía]`.
+
+**Si no ves eso:** cada nombre sale en su propia línea → el escritor imprime elemento por elemento; imprime el `Chunk` completo como en el ejemplo. Sale el mismo resultado con `chunk(3)` → no guardaste el archivo antes de ejecutar.
 
 ### Tema 4: ItemReader: leer un CSV con FlatFileItemReader · Intermedio · 20 min
 
@@ -507,6 +526,13 @@ BUILD SUCCESSFUL in 5s
 
 La línea `launched with the following parameters` muestra el parámetro `archivo` y dice `identifying=true`: ese valor identifica esta ejecución. El tema 8 explica por qué importa.
 
+#### Comprueba que funciona
+
+1. Guarda `data/pedidos.csv` en la raíz del proyecto, el record `PedidoCsv` y el lector, y ejecuta `./gradlew bootRun`. Debes ver: cinco líneas `Leído: PedidoCsv[…]`, desde `id=1, cliente=Ana Gómez` hasta `id=5, cliente=Sofía Lara`.
+2. Cambia al lector con `@StepScope` y ejecuta `./gradlew bootRun --args='archivo=data/pedidos.csv'`. Debes ver: `JobParameter{name='archivo', value=data/pedidos.csv` e `identifying=true`, y las mismas cinco líneas `Leído`.
+
+**Si no ves eso:** falla al convertir la línea 1 (`id,cliente,direccion,pesoKg`) → falta `linesToSkip(1)` y se está leyendo el encabezado como si fuera un pedido. Falla porque no encuentra el archivo → `data` quedó dentro de `src`; muévela junto a `build.gradle.kts`.
+
 ### Tema 5: ItemProcessor: calcular la tarifa y filtrar · Intermedio · 15 min
 
 #### Explicación
@@ -660,6 +686,13 @@ BUILD SUCCESSFUL in 3s
 ```
 
 El pedido 3 no llega al escritor. Fíjate en el orden: Spring Batch primero lee y procesa todo el chunk, y después lo escribe completo; por eso «Descartado» sale antes que los «Procesado» del primer bloque.
+
+#### Comprueba que funciona
+
+1. Guarda `Pedido`, `CalcularTarifa` y conecta `.processor(...)`. Ejecuta con `archivo=data/pedidos.csv`. Debes ver: `Procesado: Pedido[id=1, cliente=Ana Gómez, direccion=Calle 80 # 15-20, pesoKg=2, tarifa=9000]` y `tarifa=107000` para Marta Ríos.
+2. Cambia el procesador para descartar más de 50 kg y ejecuta otra vez. Debes ver: `Descartado: Marta Ríos (51 kg)` y cuatro líneas `Procesado`, sin el `id=3`.
+
+**Si no ves eso:** la tarifa de Ana no es `9000` → revisa la fórmula: 5000 + 2000 × kilos. No compila `.processor(...)` → el chunk sigue declarado como `<PedidoCsv, PedidoCsv>`; cámbialo a `<PedidoCsv, Pedido>`.
 
 ### Tema 6: ItemWriter: guardar en la base de datos con JdbcBatchItemWriter · Intermedio · 20 min
 
@@ -904,6 +937,13 @@ BUILD SUCCESSFUL in 3s
 
 5 leídos, 1 filtrado, 4 escritos y 2 commits: uno por cada chunk de 3 (el segundo chunk tenía 2). Esos datos son los que usa Spring Batch para reiniciar.
 
+#### Comprueba que funciona
+
+1. Guarda `src/main/resources/schema.sql`, cambia el escritor a `JdbcBatchItemWriter` y agrega `listarPedidos`. Ejecuta con `archivo=data/pedidos.csv`. Debes ver: `1 Ana Gómez $9000`, `2 Luis Peña $15000`, `4 Pedro Gil $7000` y `5 Sofía Lara $11000`.
+2. Agrega la consulta a `batch_step_execution` y ejecuta otra vez. Debes ver: `cargarPedidos: leídos=5 filtrados=1 escritos=4 commits=2`.
+
+**Si no ves eso:** falla diciendo que no existe la tabla `PEDIDO` → `schema.sql` no está en `src/main/resources` o tiene otro nombre. Falla con un parámetro que no encuentra → los `:nombres` del SQL deben ser los del record (`:pesoKg`, no `:peso_kg`).
+
 ### Tema 7: Reiniciar un job fallido · Avanzado · 20 min
 
 #### Explicación
@@ -976,6 +1016,14 @@ BUILD SUCCESSFUL in 8s
 ```
 
 La primera ejecución leyó 3 y escribió 2; la segunda (el reinicio) leyó solo las 2 líneas que faltaban. Por eso no hay error de llave duplicada: los pedidos 1 y 2 no se volvieron a insertar.
+
+#### Comprueba que funciona
+
+1. Cambia `application.properties` como en el Ejemplo 1, guarda `data/pedidos-dic.csv` con `uno` en el pedido 4 y ejecuta con `archivo=data/pedidos-dic.csv`. Debes ver: `Parsing error at line: 5`, `Rolling back chunk transaction` y `status: [FAILED]`.
+2. Cambia `uno` por `1` y ejecuta el mismo comando. Debes ver: `cargarPedidos: leídos=3 filtrados=1 escritos=2 commits=1` y debajo `cargarPedidos: leídos=2 filtrados=0 escritos=2 commits=1`: el reinicio solo leyó las 2 líneas que faltaban.
+3. Revisa la lista. Debes ver: `1 Ana Gómez $9000`, `2 Luis Peña $15000`, `4 Pedro Gil $7000`, `5 Sofía Lara $11000`, sin error de llave duplicada.
+
+**Si no ves eso:** el reinicio vuelve a leer las 5 líneas y falla con llave duplicada → la base sigue en memoria; revisa `spring.datasource.url=jdbc:h2:file:./data/reparto`. El reinicio se trata como un job nuevo → escribiste distinto el parámetro (`archivo=data/pedidos-dic.csv` debe ser idéntico).
 
 ### Tema 8: El error más común: el job ya se completó con esos parámetros · Básico · 10 min
 
@@ -1153,3 +1201,11 @@ BUILD SUCCESSFUL in 3s
 ```
 
 La nueva instancia leyó las 5 líneas otra vez y la tabla sigue con 6 pedidos, sin duplicados. Un job que se puede repetir sin dañar los datos se llama **idempotente**: es la mejor defensa contra este error.
+
+#### Comprueba que funciona
+
+1. Ejecuta por tercera vez `./gradlew bootRun --args='archivo=data/pedidos-dic.csv'`. Debes ver: `JobInstanceAlreadyCompleteException: A job instance already exists and is complete` y `BUILD FAILED`.
+2. Guarda `data/pedidos-dic-2.csv` y ejecuta con `archivo=data/pedidos-dic-2.csv`. Debes ver: `6 Jorge Díaz $13000` y `7 Lucía Mora $9000` en la lista.
+3. Cambia el escritor para que no duplique y ejecuta con `archivo=data/pedidos-dic.csv fecha=2026-12-09`. Debes ver: `cargarPedidos: leídos=5 filtrados=1 escritos=4 commits=2` y la lista con los mismos 6 pedidos, sin duplicados.
+
+**Si no ves eso:** con `fecha` sale `DuplicateKeyException` → el escritor todavía usa `insert`; cámbialo por la versión del Ejemplo 3. El error del paso 1 no sale y el job corre → la base volvió a estar en memoria; revisa `application.properties` del tema 7.

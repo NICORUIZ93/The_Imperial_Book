@@ -2,8 +2,6 @@
 
 **Objetivo:** iniciar sesión contra un servidor que entrega un JWT, guardar la sesión en un servicio con signals, enviar el token en cada petición con un interceptor, proteger rutas con un guard y cerrar la sesión cuando el token vence.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3 y Node v22.23.5: el servidor de práctica de este capítulo entregó tokens de verdad, los programas de Node se corrieron en la terminal, y cada aplicación se compiló con `ng build` y se recorrió con Playwright (clave mala, ingreso, recargar, entrar sin sesión, cerrar sesión, token vencido a los 3 segundos y el interceptor sin registrar). Lo que muestra cada resultado es lo que se vio.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado. Los archivos `.mjs` se corren con Node en la terminal.
 
 ## Aprende construyendo
@@ -93,6 +91,14 @@ $ node cambiar.mjs
 ```
 
 El servidor vuelve a calcular la firma con su secreto: con el payload nuevo da otra, no coincide, y responde 401.
+
+#### Comprueba que funciona
+
+1. Guarda `leer-token.mjs` y, en la terminal, desde esa carpeta, ejecuta `node leer-token.mjs`. Debes ver: `{ alg: 'HS256', typ: 'JWT' }` y, en el segundo objeto, `sub: 'ana@espiga.co'`.
+2. Guarda `vence.mjs` y ejecuta `node vence.mjs`. Debes ver: `2026-12-08T22:09:52.000Z` y debajo `vencido`.
+3. Con el servidor del tema 2 encendido, guarda `cambiar.mjs` y ejecuta `node cambiar.mjs`. Debes ver: `401 { mensaje: 'Token inválido o vencido' }`: el payload falso no pasó.
+
+**Si no ves eso:** Node dice que no encuentra el archivo → estás en otra carpeta; entra con `cd` a donde guardaste el `.mjs`. En el paso 3 sale un error de conexión en vez del 401 → el servidor no está encendido; abre otra terminal y corre `node api/servidor.mjs`.
 
 ### Tema 2: Login contra un servidor local · Intermedio · 25 min
 
@@ -275,6 +281,14 @@ Después de tocar «Entrar»:
 
 `firstValueFrom` convierte la respuesta en una Promise para usar `await`. Con «Clave mala», el 401 hace saltar al `catch` y la página dice «Correo o clave incorrectos».
 
+#### Comprueba que funciona
+
+1. En una terminal aparte, desde la carpeta del proyecto, ejecuta `node api/servidor.mjs`. Debes ver: `API en http://127.0.0.1:4420 (el token dura 3600 s)`.
+2. En otra terminal, ejecuta `node probar-login.mjs`. Debes ver: `401 { mensaje: 'Correo o clave incorrectos' }` y luego una línea que empieza con `200 {` seguida de `token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`.
+3. Con `ng serve` corriendo, abre `localhost:4200` y toca «Entrar». Debes ver: «Token recibido: eyJhbGciOiJIUzI1NiIs…». Toca «Clave mala». Debes ver: «Correo o clave incorrectos».
+
+**Si no ves eso:** los dos botones dicen «Correo o clave incorrectos» → el servidor se apagó o lo cerraste; mira que su terminal siga abierta con la línea `API en …`. La página sale en blanco → falta `provideHttpClient()` en `app.config.ts` o no guardaste ese archivo.
+
 ### Tema 3: Guardar la sesión en un servicio con signals · Intermedio · 20 min
 
 #### Explicación
@@ -442,6 +456,14 @@ Después de tocar «Entrar como Ana» y recargar la página:
 
 Al abrir, el signal empieza con lo que haya en `localStorage`. Lo ves en las herramientas del navegador (F12), pestaña Application, Local Storage: ahí está `token`. Para bajar el riesgo de XSS, no uses `[innerHTML]` con texto de usuarios.
 
+#### Comprueba que funciona
+
+1. Con el ejemplo 1 guardado, toca «Entrar como Ana». Debes ver: «Hola, Ana (ana@espiga.co)» y el botón «Salir».
+2. Recarga con F5. Debes ver: «No has ingresado»: el signal en memoria se borró.
+3. Guarda el `sesion.ts` del ejemplo 2, toca «Entrar como Ana» y recarga. Debes ver: otra vez «Hola, Ana (ana@espiga.co)», y en F12, Application, Local Storage, la clave `token`.
+
+**Si no ves eso:** después de recargar vuelve «No has ingresado» con el ejemplo 2 → `sesion.ts` no se guardó o falta `localStorage.setItem('token', respuesta.token)`. Al tocar «Entrar como Ana» no pasa nada → el servidor del tema 2 está apagado; enciéndelo con `node api/servidor.mjs`.
+
 ### Tema 4: Interceptor que agrega Authorization: Bearer · Intermedio · 20 min
 
 #### Explicación
@@ -584,6 +606,14 @@ Después de tocar «Ver pedidos»:
 ```
 
 `app.ts` no cambió: el interceptor agregó el token. Sin token (antes de ingresar) entra por `if (!token)` y deja pasar la petición tal cual, por eso el login sale sin `Authorization`. En F12, pestaña Network, la petición `pedidos` muestra `Authorization: Bearer eyJhbGciOi…`.
+
+#### Comprueba que funciona
+
+1. Con el ejemplo 1, ingresa y toca «Ver pedidos». Debes ver: «El servidor no te dejó ver los pedidos»: la petición salió sin token.
+2. Guarda `auth.interceptor.ts` y el `app.config.ts` del ejemplo 2 y toca otra vez «Ver pedidos». Debes ver: «Pan de bono x 6» y «Mantecada x 2».
+3. Abre F12, pestaña Network, y toca la petición `pedidos`. Debes ver: en sus encabezados, `Authorization: Bearer eyJhbGciOi…`.
+
+**Si no ves eso:** sigue el mensaje del paso 1 → `app.config.ts` no se guardó o le falta `withInterceptors([authInterceptor])` (es el error del tema 7). El mensaje sale incluso con el interceptor → el servidor está apagado; revisa su terminal.
 
 ### Tema 5: Guard que protege rutas · Intermedio · 15 min
 
@@ -824,6 +854,14 @@ Todos los archivos quedan igual que en el ejemplo 1. En `/login`, escribe `ana@e
 
 Ahora `vigente()` da `true` y `/pedidos` se abre. Los pedidos llegan porque el interceptor puso el token.
 
+#### Comprueba que funciona
+
+1. En F12, Application, Local Storage, borra `token` y abre `localhost:4200/pedidos`. Debes ver: la barra termina en `/login` y la página dice «Ingresar».
+2. Escribe `ana@espiga.co` y `pandebono` y toca «Entrar». Debes ver: «Mis pedidos», «Hola, Ana», «Pan de bono x 6» y «Mantecada x 2».
+3. Abre `localhost:4200/`. Debes ver: «Mis pedidos», porque la ruta vacía redirige a `pedidos` y ya tienes sesión.
+
+**Si no ves eso:** el botón «Entrar» no se deja tocar → falta llenar uno de los dos campos (`required`). En el paso 1 se abre «Mis pedidos» → el `token` sigue en Local Storage; bórralo y recarga. Sale «Correo o clave incorrectos» → revisa la clave o que el servidor siga encendido.
+
 ### Tema 6: Cerrar sesión y manejar 401 / token vencido · Intermedio · 20 min
 
 #### Explicación
@@ -945,6 +983,14 @@ API en http://127.0.0.1:4420 (el token dura 3 s)
 
 La consola (F12) muestra `Failed to load resource: the server responded with a status of 401 (Unauthorized)`, y el interceptor te llevó a `/login`. Si en vez de tocar «Actualizar» recargas la página, actúa el guard: `vigente()` da `false`.
 
+#### Comprueba que funciona
+
+1. Guarda el `pedidos.ts` del ejemplo 1, ingresa y toca «Cerrar sesión». Debes ver: la página «Ingresar». Abre `localhost:4200/pedidos`: debes ver otra vez «Ingresar».
+2. Guarda el interceptor del ejemplo 2, detén el servidor (Ctrl+C) y enciéndelo con `DURACION=3 node api/servidor.mjs`. Debes ver: `API en http://127.0.0.1:4420 (el token dura 3 s)`.
+3. Ingresa, espera 4 segundos y toca «Actualizar». Debes ver: la página «Ingresar» y, en la consola (F12), `Failed to load resource: the server responded with a status of 401 (Unauthorized)`.
+
+**Si no ves eso:** el paso 2 dice `(el token dura 3600 s)` → en Windows usa `$env:DURACION=3; node api/servidor.mjs`. En el paso 3 sigues viendo los pedidos → no ingresaste de nuevo después de reiniciar el servidor; cierra sesión, ingresa y espera los 4 segundos.
+
 ### Tema 7: El error más común: no registrar el interceptor · Básico · 10 min
 
 #### Explicación
@@ -1027,3 +1073,11 @@ Después de ingresar:
 ```
 
 Si una petición protegida sale sin `Authorization`, revisa primero `withInterceptors` en `app.config.ts`.
+
+#### Comprueba que funciona
+
+1. Guarda el `app.config.ts` del ejemplo 1 (sin `withInterceptors`), ingresa con `ana@espiga.co` y `pandebono`. Debes ver: «Hola, Ana» y los botones, pero ninguna lista; en la consola, `Failed to load resource: the server responded with a status of 401 (Unauthorized)`.
+2. En F12, pestaña Network, toca la petición `pedidos`. Debes ver: no hay ningún encabezado `Authorization`.
+3. Guarda el `app.config.ts` del ejemplo 2 y vuelve a ingresar. Debes ver: «Pan de bono x 6» y «Mantecada x 2».
+
+**Si no ves eso:** en el paso 3 sigue sin lista → el servidor quedó con `DURACION=3` del tema 6 y el token ya venció; reinícialo con `node api/servidor.mjs` e ingresa otra vez. En el paso 1 sí aparece la lista → no guardaste el `app.config.ts` sin interceptor.

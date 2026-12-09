@@ -2,8 +2,6 @@
 
 **Objetivo:** escribir pruebas unitarias con Vitest para servicios, signals, componentes y peticiones HTTP, buscando los elementos como lo haría una persona, y entender qué dice una prueba cuando falla.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada archivo `.spec.ts` de este capítulo se ejecutó con `ng test --watch=false` y las salidas que ves son las reales (sin las líneas de compilación, hora y duración), incluidas las de las pruebas que fallan.
-
 Cada ejemplo trae los archivos completos: cópialos en tu aplicación (carpeta `src/app`, capítulo 0), corre el mismo comando y verás la misma salida (los milisegundos cambian en cada corrida).
 
 ## Aprende construyendo
@@ -79,6 +77,13 @@ $ ng test --watch=false --reporters=verbose
 ```
 
 Cada `✓` es una prueba que pasó: archivo, grupo y nombre. En el resto del capítulo se usa este comando para que veas qué prueba corrió.
+
+#### Comprueba que funciona
+
+1. En un proyecto recién creado con `ng new`, sin tocar `app.spec.ts`, ejecuta `ng test --watch=false` en la carpeta del proyecto. Debes ver: `Test Files  1 passed (1)` y `Tests  2 passed (2)`.
+2. Ejecuta `ng test --watch=false --reporters=verbose`. Debes ver: dos líneas con `✓`, una termina en `should create the app` y otra en `should render title`.
+
+**Si no ves eso:** `should render title` falla → ya cambiaste `app.html` en capítulos anteriores y el título «Hello, …» no existe: haz la prueba en un proyecto nuevo, o cambia el texto de `toContain` por el de tu `<h1>`. La terminal se queda esperando sin volver → olvidaste `--watch=false`: sal con Ctrl + C.
 
 ### Tema 2: describe, it y expect · Básico · 15 min
 
@@ -225,6 +230,14 @@ Compared values have no visual difference.
 
 `toBe` pregunta si es el mismo objeto, y son dos listas distintas aunque se vean iguales: «Compared values have no visual difference». `toEqual` compara el contenido y pasa. Para listas y objetos, usa `toEqual`.
 
+#### Comprueba que funciona
+
+1. Crea `src/app/suma.spec.ts` del ejemplo 1 y ejecuta `ng test --watch=false --reporters=verbose --include src/app/suma.spec.ts`. Debes ver: `✓ … sumar > suma dos precios` y `Tests  1 passed (1)`.
+2. Cambia el 4700 por 4800 (ejemplo 2) y ejecuta lo mismo. Debes ver: `AssertionError: expected 4700 to be 4800`, con `- 4800` y `+ 4700`. Vuelve a poner 4700.
+3. Crea `src/app/lista.spec.ts` del ejemplo 3 y ejecuta `ng test --watch=false --include src/app/lista.spec.ts`. Debes ver: `Compared values have no visual difference.` y `Tests  1 failed | 1 passed (2)`.
+
+**Si no ves eso:** la cuenta de `Test Files` incluye otros archivos → no usaste `--include` y corrieron todas las pruebas del proyecto. La terminal marca que no conoce `describe` o `expect` → el archivo no termina en `.spec.ts`; renómbralo.
+
 ### Tema 3: TestBed y TestBed.inject · Básico · 15 min
 
 #### Explicación
@@ -329,6 +342,13 @@ $ ng test --watch=false --reporters=verbose
 ```
 
 La segunda prueba pasa porque TestBed se reinicia entre pruebas y `beforeEach` pide un carrito nuevo: el pan de bono de la primera no llega a la segunda.
+
+#### Comprueba que funciona
+
+1. Crea `carrito.ts` y `carrito.spec.ts` del ejemplo 1 y ejecuta `ng test --watch=false --reporters=verbose --include src/app/carrito.spec.ts`. Debes ver: `✓ … Carrito > empieza vacío`.
+2. Cambia `carrito.spec.ts` por el del ejemplo 2 y ejecuta lo mismo. Debes ver: `✓` en `agregar guarda el producto` y en `la prueba siguiente empieza con un carrito nuevo`, y `Tests  2 passed (2)`.
+
+**Si no ves eso:** la terminal dice que no encuentra `./carrito` → `carrito.ts` no quedó en `src/app`, junto al `.spec.ts`. La segunda prueba falla con un pan de bono en la lista → pediste el carrito una sola vez fuera de `beforeEach`; debe pedirse dentro de `beforeEach`.
 
 ### Tema 4: ComponentFixture y whenStable · Básico · 20 min
 
@@ -462,6 +482,14 @@ $ ng test --watch=false --reporters=verbose
 ```
 
 `querySelectorAll('p')[1]` es el segundo párrafo (se cuenta desde 0). `toBe` exige el texto completo; `toContain` se conformaba con un pedazo.
+
+#### Comprueba que funciona
+
+1. Cambia `app.ts` y `app.html` y crea `app.spec.ts` del ejemplo 1. Ejecuta `ng test --watch=false --reporters=verbose --include src/app/app.spec.ts`. Debes ver: `✓ … App > muestra el total en 0`.
+2. Cambia `app.spec.ts` por el del ejemplo 2 y ejecuta lo mismo. Debes ver: `✓ … al tocar el botón el total sube a 2500`.
+3. Cambia `app.spec.ts` por el del ejemplo 3 y ejecuta lo mismo. Debes ver: `✓ … el segundo párrafo dice exactamente Total: 2500`.
+
+**Si no ves eso:** en el paso 2 la prueba falla con `Received: "Agregar pan de bonoProductos: 0Total: 0"` → falta el segundo `await fixture.whenStable()` después del clic (es el error del tema 9). En el paso 3 falla → `querySelectorAll('p')[1]` cuenta desde 0: el párrafo del total es el `[1]`, no el `[2]`.
 
 ### Tema 5: Angular Testing Library · Intermedio · 20 min
 
@@ -616,6 +644,14 @@ Ignored nodes: comments, script, style
 
 Debajo del error, la librería lista lo que sí encontró: `button: Name "Agregar pan de bono"`. Con `getByRole`, el nombre debe ser el texto completo del botón.
 
+#### Comprueba que funciona
+
+1. Con el componente del tema 4, cambia `app.spec.ts` por el del ejemplo 1 y ejecuta `ng test --watch=false --reporters=verbose --include src/app/app.spec.ts`. Debes ver: `✓ … App con Testing Library > muestra el total en 0`.
+2. Cambia al ejemplo 2 y ejecuta lo mismo. Debes ver: `✓ … agrega un pan de bono`.
+3. Cambia al ejemplo 3 (nombre «Agregar pan») y ejecuta lo mismo. Debes ver: `Unable to find an accessible element with the role "button" and name "Agregar pan"` y debajo `Name "Agregar pan de bono"`.
+
+**Si no ves eso:** la terminal dice que no encuentra `@testing-library/angular` → no está instalado en tu proyecto: instálalo con `npm install -D @testing-library/angular`. En el paso 2 falla con `getByRole` → el nombre debe ser el texto completo del botón, con la misma mayúscula.
+
 ### Tema 6: Pruebas de signals y computed · Básico · 15 min
 
 #### Explicación
@@ -691,6 +727,13 @@ $ ng test --watch=false --reporters=verbose
 ```
 
 `total()` es un computed: después de cada `agregar` ya trae la suma nueva (2500 y luego 4700).
+
+#### Comprueba que funciona
+
+1. Crea `src/app/doble.spec.ts` del ejemplo 1 y ejecuta `ng test --watch=false --reporters=verbose --include src/app/doble.spec.ts`. Debes ver: `✓ … signal y computed > el computed se recalcula solo`.
+2. Cambia `carrito.spec.ts` por el del ejemplo 2 y ejecuta `ng test --watch=false --reporters=verbose --include src/app/carrito.spec.ts`. Debes ver: `✓ … Carrito > el total (computed) sigue a los productos`.
+
+**Si no ves eso:** la terminal dice que no encuentra `computed` o `signal` → se importan de `@angular/core`, en la primera línea del archivo. La terminal dice que `total` no existe → tu `carrito.ts` no es el del tema 3: le falta la línea del `computed`.
 
 ### Tema 7: Pruebas de HTTP: provideHttpClientTesting y HttpTestingController · Intermedio · 20 min
 
@@ -827,6 +870,13 @@ Error: Expected no open requests, found 1: GET /api/productos
 
 La primera prueba pasa. La segunda falla en `verify()`: quedó un `GET /api/productos` sin respuesta.
 
+#### Comprueba que funciona
+
+1. Crea `catalogo.ts` y `catalogo.spec.ts` del ejemplo 1 y ejecuta `ng test --watch=false --reporters=verbose --include src/app/catalogo.spec.ts`. Debes ver: `✓ … Catalogo > pide /api/productos y entrega lo que responde el servidor`.
+2. Cambia `catalogo.spec.ts` por el del ejemplo 2 y ejecuta `ng test --watch=false --include src/app/catalogo.spec.ts`. Debes ver: `Error: Expected no open requests, found 1: GET /api/productos` y `Tests  1 failed | 1 passed (2)`.
+
+**Si no ves eso:** falla con `Expected one matching request` → la dirección de `expectOne` debe ser idéntica a la del servicio, `'/api/productos'`. La terminal dice que no encuentra `provideHttpClientTesting` → se importa de `@angular/common/http/testing`, no de `@angular/common/http`.
+
 ### Tema 8: Pruebas de HTTP con httpResource · Intermedio · 15 min
 
 #### Explicación
@@ -948,6 +998,13 @@ Error: Expected one matching request for criteria "Match URL: /api/productos", f
 
 `expectOne` no encontró ninguna petición: sin `TestBed.tick()`, el recurso todavía no había pedido nada.
 
+#### Comprueba que funciona
+
+1. Crea `productos.ts` y `productos.spec.ts` del ejemplo 1 y ejecuta `ng test --watch=false --reporters=verbose --include src/app/productos.spec.ts`. Debes ver: `✓ … Productos > httpResource guarda la respuesta en value()`.
+2. Borra la línea `TestBed.tick();` (ejemplo 2) y ejecuta `ng test --watch=false --include src/app/productos.spec.ts`. Debes ver: `Error: Expected one matching request for criteria "Match URL: /api/productos", found none.` Vuelve a poner la línea.
+
+**Si no ves eso:** en el paso 1 falla en el `toEqual` → falta el `await` antes de `TestBed.inject(ApplicationRef).whenStable()`. La terminal dice que no encuentra `ApplicationRef` → se importa de `@angular/core`.
+
 ### Tema 9: El error más común: revisar antes de whenStable · Básico · 10 min
 
 #### Explicación
@@ -1043,3 +1100,10 @@ $ ng test --watch=false --reporters=verbose
 ```
 
 Con `await fixture.whenStable()` (línea 10), la prueba lee la página ya actualizada.
+
+#### Comprueba que funciona
+
+1. Con el componente del tema 4, pon en `app.spec.ts` el ejemplo 1 (sin la espera después del clic) y ejecuta `ng test --watch=false --include src/app/app.spec.ts`. Debes ver: `AssertionError: expected 'Agregar pan de bonoProductos: 0Total:…' to contain 'Total: 2500'` y `Received: "Agregar pan de bonoProductos: 0Total: 0"`.
+2. Agrega `await fixture.whenStable();` después del clic (ejemplo 2) y ejecuta `ng test --watch=false --reporters=verbose --include src/app/app.spec.ts`. Debes ver: `✓ … App > al tocar el botón el total sube a 2500` y `Tests  1 passed (1)`.
+
+**Si no ves eso:** en el paso 2 sigue fallando → escribiste `fixture.whenStable()` sin `await`: sin él la prueba no espera. Falla con `Received` sin «Agregar pan de bono» → tu `app.html` no es el del tema 4.

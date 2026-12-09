@@ -2,8 +2,6 @@
 
 **Objetivo:** saber cuándo un comentario sobra y cuándo sí vale (el porqué, las advertencias, el Javadoc de la API pública), borrar el código comentado sin miedo y dar formato vertical y horizontal al código, a mano y con un formateador automático.
 
-**Fuente:** ideas de Robert C. Martin («Clean Code», capítulos 4 y 5), la herramienta `javadoc` del JDK 25 y la documentación de Spotless y google-java-format. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1 y Spotless 8.12.0 (google-java-format 2.0.0): cada programa se ejecutó con `java Reparto.java`, la documentación se generó con `javadoc` y el formato se revisó con `./gradlew spotlessCheck`; las salidas son las reales.
-
 **Para practicar:** los temas 1 a 7 usan `Reparto.java` (o `Tarifas.java`) en tu carpeta `reparto`: copia el código completo de cada ejemplo y ejecuta el comando que aparece en su bloque de salida. El tema 8 usa un proyecto Gradle pequeño con los archivos completos que muestra el ejemplo; el capítulo 6 explica Gradle desde cero.
 
 ## Aprende construyendo
@@ -78,6 +76,14 @@ $ java Reparto.java
 
 Misma salida, sin un solo comentario. Si mañana cambia `PRECIO_POR_KILO`, no queda ningún comentario que pueda mentir.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con los comentarios que repiten el código) como `Reparto.java` y ejecuta `java Reparto.java`. Debes ver: `8600`.
+2. Cambia por el ejemplo 2, sin comentarios y con nombres claros, y ejecuta. Debes ver: `8600` otra vez. Quitar los comentarios no cambió nada porque los nombres ya dicen lo mismo.
+
+**Si no ves eso:** si sale `cannot find symbol` con `calc`, en el `main` quedó el nombre viejo → cámbialo por `calcularTarifa`. Si sale otro número, cambiaste el valor de una constante al copiar.
+
+
 ### Tema 2: Comentarios que explican el porqué · Básico · 10 min
 
 #### Explicación
@@ -151,6 +157,14 @@ $ java Reparto.java
 
 Misma salida. El nombre dice el cómo; el comentario dice algo que el código nunca podría decir: la razón del negocio.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `8500`, no 8450: el programa redondea.
+2. Cambia por el ejemplo 2, con el método de redondeo con nombre y el comentario del porqué, y ejecuta. Debes ver: `8500`. El comentario no cambia el resultado; solo deja escrita la razón del negocio.
+
+**Si no ves eso:** si sale `8450`, falta el redondeo (el método o la cuenta que lleva a la centena) → copia el ejemplo completo. Si sale `8400`, escribiste `100` en vez de `100.0` dentro de `Math.round` y la división cortó los decimales → deja `100.0`.
+
+
 ### Tema 3: Comentarios de advertencia y TODO · Básico · 10 min
 
 #### Explicación
@@ -223,6 +237,14 @@ $ java Reparto.java
 ```
 
 Misma salida. La advertencia dice qué no tocar y por qué; el TODO deja anotado un trabajo pendiente.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `9350`, que es 8500 más el 10 %.
+2. Cambia por el ejemplo 2, con la advertencia y el TODO, y ejecuta. Debes ver: `9350` otra vez.
+
+**Si no ves eso:** si sale `9300`, el 10 % se está sumando antes de redondear, justo lo que la advertencia prohíbe → deja primero el redondeo y después el recargo. Si sale un error en la línea del comentario, se perdieron las dos barras `//` al copiar.
+
 
 ### Tema 4: Javadoc para la API pública · Intermedio · 15 min
 
@@ -305,6 +327,15 @@ docs/Tarifas.html
 ```
 
 No sale ningún aviso, y la página `docs/Tarifas.html` existe: ábrela en el navegador para ver la descripción, el parámetro, lo que devuelve y la excepción.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 como `Tarifas.java` y ejecuta `javadoc -quiet -Xdoclint:all -d docs Tarifas.java`. Debes ver: dos avisos `warning: no comment` y al final `2 warnings`.
+2. Cambia por el ejemplo 2, con `@param`, `@return` y `@throws`, y ejecuta el mismo comando. Debes ver: ningún aviso.
+3. Ejecuta `ls docs/Tarifas.html` (en Windows, `dir docs\Tarifas.html`) y abre ese archivo en el navegador. Debes ver: `docs/Tarifas.html` en la terminal y, en el navegador, la descripción, el parámetro, lo que devuelve y la excepción.
+
+**Si no ves eso:** si la terminal no reconoce `javadoc`, tienes un JRE y no el JDK → instala el JDK 25 (módulo 0, tema 5). Si en el paso 2 sigue saliendo un aviso, falta la etiqueta que nombra ese aviso o el comentario no empieza con `/**`.
+
 
 ### Tema 5: Código comentado: se borra · Básico · 10 min
 
@@ -400,6 +431,15 @@ public class Reparto {
 
 Ahí está la fórmula vieja completa. Por eso el código comentado no hace falta: git lo guarda por ti.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con la fórmula vieja comentada) y ejecuta `java Reparto.java`. Debes ver: `8600`.
+2. Cambia por el ejemplo 2, sin las líneas comentadas, y ejecuta. Debes ver: `8600` otra vez: lo comentado nunca se ejecutaba.
+3. Si guardaste las dos versiones con `git commit`, ejecuta `git log --format=%s` y `git show HEAD~1:Reparto.java`. Debes ver: `Borra el código comentado` y `Tarifa con código comentado`, y luego el archivo viejo con la línea `// long tarifa = 4500 + kilos * 1000;`.
+
+**Si no ves eso:** si `git` dice `not a git repository`, la carpeta no es un repositorio → ejecuta `git init` y haz los dos commits antes. Si `HEAD~1` falla, solo hay un commit → guarda primero la versión con comentarios y luego la limpia, cada una con su `git commit`.
+
+
 ### Tema 6: Formato vertical · Básico · 10 min
 
 #### Explicación
@@ -479,6 +519,14 @@ $ java Reparto.java
 
 Misma salida: el orden de los métodos no cambia lo que hace el programa, solo lo fácil que es leerlo.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (todo pegado y en desorden) y ejecuta `java Reparto.java`. Debes ver: `8500`.
+2. Cambia por el ejemplo 2, con las constantes arriba y `redondear` debajo de `calcularTarifa`, y ejecuta. Debes ver: `8500`. Mover los métodos de lugar no cambia lo que hace el programa.
+
+**Si no ves eso:** si aparece `class, interface, enum, or record expected`, al reordenar quedó una llave `}` de más o de menos → cada método debe cerrar su llave antes de que empiece el siguiente. Si la salida cambia, se modificó un número al mover la constante.
+
+
 ### Tema 7: Formato horizontal · Básico · 10 min
 
 #### Explicación
@@ -541,6 +589,14 @@ Ana Torres, express: 12600 pesos
 ```
 
 Misma salida. La sangría muestra que `tarifa += 4000;` está dentro del `if`, y los espacios separan cada pieza de la cuenta.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (el método en una sola línea) y ejecuta `java Reparto.java`. Debes ver: `Ana Torres, express: 12600 pesos`.
+2. Cambia por el ejemplo 2, con sangría y espacios, y ejecuta. Debes ver: la misma línea. Mira el código: `tarifa += 4000;` aparece corrido hacia la derecha, dentro del `if`.
+
+**Si no ves eso:** si sale `Ana Torres, express: 8600 pesos`, al separar en líneas el `tarifa += 4000;` quedó fuera del `if` o el `true` se volvió `false` → revisa las llaves del `if`. Si sale `reached end of file while parsing`, falta una llave de cierre.
+
 
 ### Tema 8: Formateador automático · Intermedio · 15 min
 
@@ -655,3 +711,11 @@ BUILD SUCCESSFUL in 1s
 ```
 
 El formateador no le agrega llaves al `if` de una línea: esa decisión es tuya.
+
+#### Comprueba que funciona
+
+1. Crea el proyecto con los tres archivos del ejemplo 1 (`settings.gradle`, `build.gradle` y `src/main/java/co/reparto/Tarifas.java`) y ejecuta `./gradlew spotlessCheck`. Debes ver: `Execution failed for task ':spotlessJavaCheck'.`, el nombre de `Tarifas.java`, las líneas con `-` y `+`, y `BUILD FAILED`.
+2. Ejecuta `./gradlew spotlessApply`. Debes ver: `BUILD SUCCESSFUL`.
+3. Abre `Tarifas.java` (o ejecuta `cat src/main/java/co/reparto/Tarifas.java`) y luego `./gradlew spotlessCheck` otra vez. Debes ver: el método con sangría de 4 espacios, `long tarifa = 5000 + kilos * 1200;` en su propia línea, y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si la terminal dice que no existe `./gradlew`, al proyecto le falta el wrapper de Gradle → créalo como explica el capítulo 6. Si `spotlessCheck` pasa en el paso 1, el archivo no quedó en la ruta `src/main/java/co/reparto/` → muévelo ahí, con esa misma ruta.

@@ -29,7 +29,8 @@ export function esFormatoTemas(md) {
 }
 
 // Sin preguntas ni retos: cada tema se aprende con su explicación y ejemplos que suben de a un escalón.
-const PARTES_TEMA = ['Explicación', 'Ejemplos'];
+// Cada tema cierra con «Comprueba que funciona»: lo que el estudiante hace y lo que debe ver.
+const PARTES_TEMA = ['Explicación', 'Ejemplos', 'Comprueba que funciona'];
 
 /** Divide el capítulo en temas: [{ nombre, cuerpo }]. */
 export function temas(md) {

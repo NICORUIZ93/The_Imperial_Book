@@ -2,8 +2,6 @@
 
 **Objetivo:** elegir nombres de variables, métodos, clases y booleanos que expliquen el código sin comentarios, cambiar números mágicos por constantes con nombre y seguir las convenciones de nombres de Java.
 
-**Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 2) y las convenciones de código de Java. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada versión de cada programa se ejecutó con `java Reparto.java`; las salidas y el error de compilación son los reales.
-
 **Para practicar:** en tu carpeta `reparto`, crea `Reparto.java`, copia el código completo de cada ejemplo y ejecuta `java Reparto.java`. Debe salir lo mismo que en el bloque de salida. Cuando un ejemplo muestra un «antes» y un «después», la salida de los dos es la misma: cambiar un nombre no cambia lo que hace el programa.
 
 ## Aprende construyendo
@@ -72,6 +70,14 @@ Sobran 5 kilos
 ```
 
 `kilosDeMas` explica qué es `pesoEnKilos - pesoMaximoEnKilos` sin necesidad de un comentario.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 como `Reparto.java` en tu carpeta `reparto` y ejecuta `java Reparto.java`. Debes ver: `true`, la respuesta a «¿el peso en kilos es menor o igual que el peso máximo?».
+2. Cambia el archivo por el ejemplo 2, guarda y ejecuta. Debes ver: `Sobran 5 kilos`. El nombre `kilosDeMas` dice qué es esa resta sin que haga falta un comentario.
+
+**Si no ves eso:** si sale `false` en el paso 1, cambiaste el peso al copiar → revisa los dos números del ejemplo. Si sale `cannot find symbol`, escribiste un nombre distinto en la declaración y en el uso (por ejemplo `kilosdeMas`) → Java distingue mayúsculas: deja los dos iguales.
+
 
 ### Tema 2: Nombres de métodos: verbos · Básico · 10 min
 
@@ -180,6 +186,15 @@ false
 
 `estaRetrasado(5)` se lee «¿está retrasado un pedido de 5 días?»: sí (`true`). Con 2 días, no.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con `manejar`) y ejecuta `java Reparto.java`. Debes ver: `P-104 entregado` y `P-105 pendiente`.
+2. Cambia el archivo por el ejemplo 2 (con `describirEstado`), guarda y ejecuta. Debes ver: exactamente las mismas dos líneas. Solo cambió el nombre, no el comportamiento.
+3. Cambia por el ejemplo 3 y ejecuta. Debes ver: `true` y debajo `false`: con 5 días el pedido está retrasado; con 2, no.
+
+**Si no ves eso:** si el paso 2 da `cannot find symbol`, renombraste el método en su declaración pero no en una de las dos llamadas del `main` → usa el mismo nombre en los tres lugares. Si en el paso 3 los dos valores salen iguales, cambiaste el límite de días al copiar → copia el ejemplo completo.
+
+
 ### Tema 3: Nombres de clases: sustantivos · Básico · 10 min
 
 #### Explicación
@@ -268,6 +283,14 @@ KLM-123 puede llevar 40 kg: true
 
 Misma salida. Las clases son sustantivos (`Vehiculo`, `RevisorDeCarga`) y el método es una pregunta con verbo (`puedeLlevar`).
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (clases `Info` y `Procesador`) y ejecuta `java Reparto.java`. Debes ver: `KLM-123 puede llevar 40 kg: true`.
+2. Cambia el archivo por el ejemplo 2 (clases `Vehiculo` y `RevisorDeCarga`), guarda y ejecuta. Debes ver: la misma línea, `KLM-123 puede llevar 40 kg: true`. Los nombres del negocio no cambiaron el resultado.
+
+**Si no ves eso:** si aparece un error que nombra `Info` o `Procesador` en el paso 2, quedó un uso viejo en el `main` → cámbialo por `Vehiculo` o `RevisorDeCarga`. Si dice `false`, cambiaste la capacidad del vehículo → vuelve a copiar el ejemplo.
+
+
 ### Tema 4: Evitar abreviaturas y codificaciones · Básico · 10 min
 
 #### Explicación
@@ -333,6 +356,15 @@ P-104: intento 2 en Carrera 7 # 72-41
 ```
 
 Misma salida. Ahora, si buscas «intentos» con Ctrl+F, lo encuentras.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con `strCodPed`, `intNumInt` y `dirEnt`) y ejecuta `java Reparto.java`. Debes ver: `P-104: intento 2 en Carrera 7 # 72-41`.
+2. Cambia el archivo por el ejemplo 2, guarda y ejecuta. Debes ver: la misma línea, carácter por carácter.
+3. En el editor, busca «intentos» con Ctrl+F. Debes ver: que encuentra `numeroDeIntentos`, cosa que con `intNumInt` no pasaba.
+
+**Si no ves eso:** si la salida del paso 2 pierde un espacio o el `#`, el texto entre comillas se dañó al copiar → copia de nuevo la línea del `println`. Si da `cannot find symbol`, una de las tres variables quedó con el nombre viejo en el `println` → cámbiala.
+
 
 ### Tema 5: Números mágicos y constantes con nombre · Básico · 15 min
 
@@ -428,6 +460,14 @@ true
 
 Misma salida que el ejemplo 1. Ahora los dos 30 tienen nombres distintos y cada uno se cambia sin tocar el otro.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con los dos `30` sueltos) y ejecuta `java Reparto.java`. Debes ver: `50200` y debajo `true`.
+2. Cambia el archivo por el ejemplo 2, con las constantes `static final`, guarda y ejecuta. Debes ver: `50200` y `true` otra vez. Las constantes no cambian el resultado; solo le ponen nombre a cada número.
+
+**Si no ves eso:** si la primera línea sale `42200`, falta sumar el recargo por sobrepeso → revisa que esté la línea que suma la constante del recargo. Si sale `error: cannot find symbol` con el nombre de una constante, la escribiste distinto en la declaración y en el uso → déjalas idénticas, con mayúsculas.
+
+
 ### Tema 6: Nombres de booleanos · Básico · 10 min
 
 #### Explicación
@@ -515,6 +555,15 @@ Cerrar el pedido P-104
 
 Misma salida que el ejemplo 2, y la condición se lee de una: «si fue entregado».
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `true`, porque 35 kilos sí tiene sobrepeso.
+2. Cambia por el ejemplo 2 (con `!noFueEntregado`) y ejecuta. Debes ver: `Cerrar el pedido P-104`.
+3. Cambia por el ejemplo 3 (con `fueEntregado`) y ejecuta. Debes ver: la misma línea, `Cerrar el pedido P-104`. Pasar el booleano a positivo no cambió la decisión.
+
+**Si no ves eso:** si en el paso 3 no sale nada, invertiste el valor al pasarlo a positivo → con el nombre `fueEntregado` el valor debe ser `true` y el `if` sin `!`. Si el paso 2 no imprime, falta el `!` delante de `noFueEntregado`.
+
+
 ### Tema 7: Convenciones de nombres en Java · Básico · 10 min
 
 #### Explicación
@@ -567,6 +616,14 @@ Carlos Rojas puede llevar 12 entregas
 ```
 
 `Conductor` (PascalCase) es una clase. `nombreCompleto` y `conductorAsignado` (camelCase) son un campo y una variable. `describirCapacidad()` (camelCase con paréntesis) es un método. `MAXIMO_DE_ENTREGAS` (mayúsculas) es una constante.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo y ejecuta `java Reparto.java`. Debes ver: `Carlos Rojas puede llevar 12 entregas`.
+2. Mira el código y señala cada convención: `Conductor` empieza con mayúscula (clase), `nombreCompleto` con minúscula (campo), `describirCapacidad()` lleva paréntesis (método) y `MAXIMO_DE_ENTREGAS` va todo en mayúsculas (constante). Debes ver: las cuatro formas en el mismo archivo, sin que ninguna se repita.
+
+**Si no ves eso:** si da `cannot find symbol` con `conductor` o `Conductor`, cambiaste una mayúscula al copiar → en Java `Conductor` y `conductor` son nombres distintos. Si dice otro número de entregas, cambiaste el valor de `MAXIMO_DE_ENTREGAS`.
+
 
 ### Tema 8: El error más común: renombrar a mano · Básico · 10 min
 
@@ -646,3 +703,11 @@ Retrasado 2 días
 ```
 
 Compila y sale lo que el programa hacía antes de renombrar.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (solo la línea 3 renombrada) y ejecuta `java Reparto.java`. Debes ver: `Reparto.java:5: error: cannot find symbol`, la línea `symbol:   variable d` y al final `2 errors`.
+2. Pon el cursor sobre la `d` original, presiona F2 en VS Code (Shift+F6 en IntelliJ IDEA), escribe `diasDesdeDespacho` y presiona Enter. Debes ver: que la palabra cambia en los tres lugares a la vez.
+3. Guarda y ejecuta otra vez. Debes ver: `Retrasado 2 días`, sin ningún error.
+
+**Si no ves eso:** si F2 no hace nada en VS Code, falta la extensión de Java → instala «Extension Pack for Java» (tema 5 del módulo 0). Si el error persiste, el archivo no quedó guardado después de renombrar → guarda con Ctrl+S y vuelve a ejecutar.

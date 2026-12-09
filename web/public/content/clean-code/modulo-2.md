@@ -2,8 +2,6 @@
 
 **Objetivo:** escribir métodos cortos que hagan una sola cosa, con un solo nivel de abstracción, pocos parámetros y sin efectos escondidos; separar comandos de consultas y extraer métodos sin cambiar lo que hace el programa.
 
-**Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 3) y de Martin Fowler («Refactoring», la refactorización «Extraer función»). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada versión se ejecutó con `java Reparto.java`; las salidas, el error de compilación y las excepciones son los reales.
-
 **Para practicar:** en tu carpeta `reparto`, copia el código completo de cada ejemplo en `Reparto.java` y ejecuta `java Reparto.java`. Debe salir lo mismo que en el bloque de salida. En los ejemplos de «antes» y «después», la salida es la misma: mover código a un método nuevo no cambia lo que hace el programa.
 
 ## Aprende construyendo
@@ -91,6 +89,14 @@ Tarifa: 12600
 ```
 
 Misma salida. Ahora `main` se lee de corrido: calcular la tarifa e imprimir el recibo. Cada método tiene menos de siete líneas.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (todo dentro de `main`) como `Reparto.java` y ejecuta `java Reparto.java`. Debes ver: `Cliente: Ana Torres` y `Tarifa: 12600`.
+2. Cambia el archivo por el ejemplo 2, con `calcularTarifa` e `imprimirRecibo`, guarda y ejecuta. Debes ver: las mismas dos líneas. Repartir el trabajo en métodos pequeños no cambió el resultado.
+
+**Si no ves eso:** si sale `cannot find symbol` con `calcularTarifa` o `imprimirRecibo`, copiaste el `main` pero no el método que llama → copia la clase completa. Si la tarifa cambia, se alteró un número al mover el cálculo → vuelve a pegar el ejemplo entero.
+
 
 ### Tema 2: Hacer una sola cosa · Básico · 15 min
 
@@ -224,6 +230,15 @@ Despachados: [P-104, INT-7]
 
 `INT-7` quedó despachado y no salió ningún SMS para él.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `SMS a 3001234567: tu pedido P-104 va en camino` y `Despachados: [P-104]`.
+2. Cambia por el ejemplo 2 (con `marcarComoDespachado` y `avisarAlCliente`) y ejecuta. Debes ver: las mismas dos líneas.
+3. Cambia por el ejemplo 3 y ejecuta. Debes ver: una sola línea de SMS (la de `P-104`) y `Despachados: [P-104, INT-7]`. Que `INT-7` aparezca sin su SMS es la prueba de que ya puedes usar cada parte sola.
+
+**Si no ves eso:** si en el paso 3 aparece un SMS para `INT-7`, llamaste a `despachar` en vez de `marcarComoDespachado` en la línea nueva del `main` → cambia esa llamada. Si sale `cannot find symbol: variable despachados`, falta la lista declarada arriba en la clase.
+
+
 ### Tema 3: Un nivel de abstracción por función · Intermedio · 15 min
 
 #### Explicación
@@ -304,6 +319,14 @@ Guía: P-104 | Calle 26 No. 68-35
 ```
 
 Misma salida. Quien lee `imprimirGuia` entiende el qué; quien necesita el cómo baja a `armarGuia`.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con `toUpperCase` y `replace` dentro de `imprimirGuia`) y ejecuta `java Reparto.java`. Debes ver: `Guía: P-104 | Calle 26 No. 68-35`.
+2. Cambia por el ejemplo 2, donde los detalles bajan a otros métodos, y ejecuta. Debes ver: la misma línea, `Guía: P-104 | Calle 26 No. 68-35`.
+
+**Si no ves eso:** si sale `# ` en vez de `No. `, falta el `replace` dentro del método que arma la guía → cópialo del ejemplo. Si el código sale en minúsculas, se perdió el `toUpperCase()` al mover el detalle a su método.
+
 
 ### Tema 4: Pocos parámetros: objeto parámetro con record · Intermedio · 20 min
 
@@ -403,6 +426,15 @@ Ana Torres | Calle 26 # 68-35, Bogotá | 3 kg | EXPRESS
 
 Misma salida que el ejemplo 1. `destino.direccion()` es el método de acceso que Java crea solo en cada record. Si ahora cruzas `destino` y `paquete`, Java no compila: son tipos distintos.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Ana Torres | Calle 26 # 68-35, Bogotá | 3 kg | EXPRESS`.
+2. Cambia por el ejemplo 2 (ciudad y dirección cruzadas) y ejecuta. Debes ver: `Ana Torres | Bogotá, Calle 26 # 68-35 | 3 kg | EXPRESS`, sin ningún error. Java no te avisa porque los dos son `String`.
+3. Cambia por el ejemplo 3 (con los records `Destino` y `Paquete`) y ejecuta. Debes ver: otra vez la etiqueta correcta del paso 1.
+
+**Si no ves eso:** si el paso 3 dice `cannot find symbol` con `direccion`, escribiste `destino.direccion` sin paréntesis → en un record se lee con `destino.direccion()`. Si dice que no encuentra `Destino`, falta la línea `record Destino(...)` arriba del archivo.
+
+
 ### Tema 5: Sin efectos secundarios ocultos · Intermedio · 15 min
 
 #### Explicación
@@ -488,6 +520,14 @@ Cobros registrados: 1
 ```
 
 Ahora sale 1, el número correcto. Aquí la salida sí cambia a propósito: se corrigió un error.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Cotización: 8600`, `Cobro: 8600` y `Cobros registrados: 2`. Ese 2 es el error: la cotización también contó.
+2. Cambia por el ejemplo 2 (con `registrarCobro`) y ejecuta. Debes ver: las dos primeras líneas iguales y `Cobros registrados: 1`. Aquí la salida cambia a propósito, porque se corrigió el efecto escondido.
+
+**Si no ves eso:** si en el paso 2 sigue saliendo `2`, quedó el `cobrosRegistrados++` dentro de `calcularTarifa` → debe estar solo en `registrarCobro`. Si sale `0`, en el `main` la línea del cobro llama a `calcularTarifa` en vez de a `registrarCobro`.
+
 
 ### Tema 6: Separar comandos de consultas (CQS) · Intermedio · 15 min
 
@@ -583,6 +623,14 @@ Asignados: [P-104]
 ```
 
 Preguntar ya no cambia nada: la lista sigue con solo `P-104`.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Asignados: [P-104]`, `¿Cabe otro? true` y `Asignados: [P-104, P-105]`. La pregunta cambió la lista.
+2. Cambia por el ejemplo 2 (con `puedeRecibirOtraEntrega`) y ejecuta. Debes ver: `Asignados: [P-104]` tanto al principio como al final. Preguntar ya no asigna nada.
+
+**Si no ves eso:** si en el paso 2 la última línea sigue mostrando `P-105`, el `main` todavía llama a `asignar("P-105")` dentro del `println` → esa línea debe llamar a `puedeRecibirOtraEntrega()`. Si dice `'void' type not allowed here`, metiste el comando `asignar` dentro de un `println`.
+
 
 ### Tema 7: Extraer método (Extract Method) · Básico · 15 min
 
@@ -691,6 +739,15 @@ Tarifa: 8600
 
 Otra vez la misma salida. Si mañana el separador cambia, se cambia en una sola línea.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: la línea de iguales, `Cliente: Ana Torres`, `Tarifa: 8600` y otra vez la línea de iguales.
+2. Selecciona `5000 + 3 * 1200` y extrae el método con Ctrl+Alt+M en IntelliJ IDEA (Ctrl+. y «Extract to method» en VS Code), con el nombre `calcularTarifa`. Guarda y ejecuta. Debes ver: las mismas cuatro líneas.
+3. Extrae la línea de iguales a `imprimirSeparador`, como en el ejemplo 3, y ejecuta. Debes ver: otra vez las mismas cuatro líneas.
+
+**Si no ves eso:** si el editor no ofrece «Extract to method», el archivo no está abierto dentro de una carpeta con la extensión de Java activa → abre la carpeta `reparto` con File → Open Folder. Si sale `Tarifa: 50003600`, faltan los paréntesis alrededor de la cuenta y Java pegó los números como texto.
+
+
 ### Tema 8: El error más común: cambiar un parámetro dentro del método · Intermedio · 10 min
 
 #### Explicación
@@ -762,3 +819,10 @@ Tarifa con descuento: 7600
 ```
 
 Ahora sale 7600, lo esperado.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Tarifa con descuento: 8600`. Esperabas 7600: el método restó sobre una copia.
+2. Cambia por el ejemplo 2, donde el método devuelve el valor y `main` lo guarda, y ejecuta. Debes ver: `Tarifa con descuento: 7600`.
+
+**Si no ves eso:** si en el paso 2 sigue saliendo `8600`, el `main` llama al método pero no guarda lo que devuelve → asigna el resultado a `tarifaConDescuento` e imprime esa variable. Si dice `missing return statement`, al método le falta la línea `return`.

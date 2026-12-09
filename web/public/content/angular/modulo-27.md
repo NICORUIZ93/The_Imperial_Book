@@ -2,8 +2,6 @@
 
 **Objetivo:** ordenar una aplicación que crece en las carpetas `core/`, `shared/` y `features/`, cargar cada feature con sus propias rutas, respetar las reglas de importación, usar alias en `tsconfig.json`, detectar dependencias circulares y dividir componentes que hacen demasiado.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev, guía de estilo). Probado el 8 de diciembre de 2026 con Angular 22.3: la panadería ordenada en tres carpetas, `loadChildren` con la salida real de `ng build`, los alias `paths` con su error real cuando faltan, una feature que importa otra, un import circular y dos servicios que se piden entre sí (ninguno de los dos da aviso en `ng build`; los errores son los de la consola).
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse igual al resultado.
 
 ## Aprende construyendo
@@ -77,6 +75,13 @@ export class App {}
 ```
 
 El import sale de `./features/ofertas/...`: la ruta del archivo ya dice a qué parte del negocio pertenece.
+
+#### Comprueba que funciona
+
+1. En la carpeta del proyecto, ejecuta `ng g c features/ofertas/lista-ofertas`. Debes ver: cuatro líneas `CREATE src/app/features/ofertas/lista-ofertas/…`, terminadas en `.css`, `.spec.ts`, `.ts` y `.html`.
+2. Guarda `lista-ofertas.html`, `app.ts` y `app.html` del ejemplo 2 y abre `localhost:4200`. Debes ver: «Panadería La Espiga», «Ofertas de hoy» y «Mantecada: 2 por $ 5.000».
+
+**Si no ves eso:** los archivos quedaron en `src/app/lista-ofertas` → escribiste el comando sin `features/ofertas/`; bórralos y repítelo con la ruta completa. Solo sale el título → a `app.ts` le falta `ListaOfertas` en `imports`.
 
 ### Tema 2: Qué va en cada carpeta · Básico · 15 min
 
@@ -203,6 +208,13 @@ export class App {
 ```
 
 La tarjeta no importa nada de `core` ni de una feature. Por eso sirve igual en el catálogo, en el pedido o en las ofertas.
+
+#### Comprueba que funciona
+
+1. Guarda `core/carrito.service.ts`, `app.ts` y `app.html` del ejemplo 1 y toca «Agregar Pan de bono» una vez. Debes ver: «Productos en el carrito: 1».
+2. Guarda `shared/tarjeta-producto.ts`, `app.ts` y `app.html` del ejemplo 2 y toca los dos botones «Agregar». Debes ver: «Productos en el carrito: 2», con «Pan de bono» y «Almojábana» encima de cada botón.
+
+**Si no ves eso:** el número no sube en el paso 2 → en `app.html` falta `(agregar)="carrito.agregar($event)"` en las tarjetas. El build dice que no encuentra `./core/carrito.service` → el archivo no está dentro de `src/app/core/`; muévelo ahí.
 
 ### Tema 3: Rutas por feature con loadChildren · Intermedio · 15 min
 
@@ -379,6 +391,14 @@ export const appConfig: ApplicationConfig = {
 
 No se tocó `app.routes.ts`: la ruta `:id` de la feature queda debajo de `/catalogo`. `withComponentInputBinding()` es lo que pasa el `1` de la dirección al `input` llamado `id`.
 
+#### Comprueba que funciona
+
+1. Guarda los cinco archivos del ejemplo 1, abre `localhost:4200` y toca «Ver catálogo». Debes ver: la barra en `/catalogo` y la lista «Pan de bono», «Almojábana», «Mantecada».
+2. Ejecuta `ng build`. Debes ver: en `Lazy chunk files`, una fila con el nombre `catalogo-routes`.
+3. Guarda los archivos del ejemplo 3 y abre `localhost:4200/catalogo/1`. Debes ver: «Producto número 1».
+
+**Si no ves eso:** al tocar el enlace no cambia nada → falta `RouterOutlet` en el `imports` de `app.ts`. En el paso 3 no aparece «Producto número 1» y la consola (F12) marca un error → falta `withComponentInputBinding()` en `app.config.ts`, o no guardaste ese archivo.
+
 ### Tema 4: Reglas de importación · Intermedio · 15 min
 
 #### Explicación
@@ -506,6 +526,14 @@ Los demás archivos quedan igual que en el ejemplo 1.
 
 Ahora el pedido importa de `shared` (permitido) y no del catálogo. Las dos features vuelven a ser independientes: se puede cambiar o borrar una sin tocar la otra.
 
+#### Comprueba que funciona
+
+1. Guarda los archivos del ejemplo 1 y abre `localhost:4200/pedido`. Debes ver: «Tu pedido» y, debajo, «Catálogo» con su lista: funciona, aunque la línea 2 de `resumen-pedido.ts` diga `'../catalogo/lista-productos'`.
+2. Guarda `shared/tarjeta-producto.ts` y el `resumen-pedido.ts` del ejemplo 2 y recarga `/pedido`. Debes ver: «Tu pedido», «Pan de bono» y «Mantecada», sin el título «Catálogo».
+3. Busca `catalogo` dentro de `features/pedido/`. Debes ver: ningún import de esa carpeta.
+
+**Si no ves eso:** `/pedido` sale vacío → falta la ruta `pedido` con `loadChildren` en `app.routes.ts`. El build dice que no encuentra `../../shared/tarjeta-producto` → `shared` debe estar en `src/app/shared`, al lado de `features`, no dentro.
+
 ### Tema 5: Alias de rutas en tsconfig (paths) · Intermedio · 15 min
 
 #### Explicación
@@ -610,6 +638,14 @@ Agregamos `paths` dentro de `compilerOptions`, en el archivo `tsconfig.json` de 
 ```
 
 El `*` significa «el resto del camino»: `@core/carrito.service` se vuelve `./src/app/core/carrito.service`. Si mueves `app.ts` a otra carpeta, el import sigue igual.
+
+#### Comprueba que funciona
+
+1. Cambia el import de `app.ts` a `'@core/carrito.service'` sin tocar `tsconfig.json` y ejecuta `ng build`. Debes ver: `✘ [ERROR] Could not resolve "@core/carrito.service"` y `TS2307: Cannot find module '@core/carrito.service'`.
+2. Agrega el bloque `paths` del ejemplo 2 en el `tsconfig.json` de la raíz y ejecuta `ng build` otra vez. Debes ver: `Application bundle generation complete.`
+3. Abre la página y toca el botón una vez. Debes ver: «Productos en el carrito: 1».
+
+**Si no ves eso:** sigue el error → pusiste `paths` en `tsconfig.app.json` o fuera de `compilerOptions`; va en `tsconfig.json`, dentro de `compilerOptions`. El camino no coincide → debe empezar con `./src/app/` y terminar en `/*`, igual que la clave `@core/*`.
 
 ### Tema 6: Dependencias circulares · Avanzado · 15 min
 
@@ -740,6 +776,14 @@ export class PedidoService {
 
 Carrito y pedido piden `SeleccionService`, y ese no pide a ninguno: ya no hay círculo y la página abre.
 
+#### Comprueba que funciona
+
+1. Guarda los cuatro archivos del ejemplo 1 y ejecuta `ng build`. Debes ver: `Application bundle generation complete.`, sin avisos.
+2. Abre la página con F12. Debes ver: página en blanco y, en la consola, `` NG0200: Circular dependency detected for `_PedidoService` `` con `Path: _PedidoService -> _CarritoService -> _PedidoService`.
+3. Guarda `seleccion.service.ts` y los dos servicios del ejemplo 2 y recarga. Debes ver: «Total del pedido: 2500» y la consola sin `NG0200`.
+
+**Si no ves eso:** sigue el `NG0200` en el paso 3 → uno de los dos servicios aún importa al otro; en el ejemplo 2 solo importan `./seleccion.service`. La consola no muestra nada en el paso 2 → recarga con F12 ya abierto.
+
 ### Tema 7: Un componente, una responsabilidad · Básico · 15 min
 
 #### Explicación
@@ -852,3 +896,10 @@ export class PrecioPipe implements PipeTransform {
 ```
 
 La página se ve igual que en el ejemplo 1, pero ahora cada pieza hace un trabajo. Cualquier pantalla puede escribir `| precio` sin copiar código.
+
+#### Comprueba que funciona
+
+1. Guarda `app.ts` y `app.html` del ejemplo 1. Debes ver: «Pan de bono: $ 2.500», «Almojábana: $ 2.200» y «Mantecada: $ 3.000».
+2. Guarda `shared/precio-pipe.ts`, `app.ts` y `app.html` del ejemplo 2. Debes ver: exactamente las mismas tres líneas, y en `app.ts` ya no existe `formatear`.
+
+**Si no ves eso:** el build dice que no encuentra el pipe `precio` → falta `PrecioPipe` en el `imports` de `app.ts`, o en `@Pipe` el nombre no es `'precio'`. Los precios salen con otro separador → revisa que diga `toLocaleString('es-CO')`.

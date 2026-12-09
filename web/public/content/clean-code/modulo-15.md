@@ -2,8 +2,6 @@
 
 **Objetivo:** hacer que Reparto avise al cliente cuando su pedido se entrega: el servicio llama al puerto `Notificador`, `NotificadorEnConsola` escribe el aviso en el log, `NotificadorRestClient` lo envía a otro servicio por HTTP con `RestClient`, y un `@Bean` elige uno u otro con una propiedad.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture»: adaptadores del lado conducido) y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»), y documentación oficial de Spring Boot 4.2 y Spring Framework 7 (`RestClient`, `@Bean`, `@Value`). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: cada `curl` con su respuesta real, el aviso real en el log, el mensaje real que recibe un servicio de mensajes de prueba y el error real cuando ese servicio está apagado.
-
 **Para practicar:** el proyecto `reparto` como quedó en el capítulo 14. Para el servicio de mensajes de prueba necesitas Python 3 (el ejemplo 1 del tema 4 trae el archivo).
 
 ## Aprende construyendo
@@ -79,6 +77,14 @@ $ ./gradlew bootRun
 ```
 
 La aplicación arranca igual que en el capítulo 14 y `PedidoConfig` ya entrega `new NotificadorEnConsola()` a `PedidoService`, pero en el log no hay ningún aviso: ningún caso de uso llama a `avisar`. El cliente se entera cuando su pedido llega, así que el aviso va al marcarlo entregado. Ese caso de uso lo escribes en el tema 2, porque el notificador lo necesita; el capítulo 18 completa el ciclo con sus reglas.
+
+#### Comprueba que funciona
+
+1. Con el proyecto del capítulo 14 (con `PedidoPersistenceAdapter` y sin el `@Bean` del repositorio en memoria), ejecuta `./gradlew bootRun`. Debes ver: `Tomcat started on port 8080 (http)` y `Started RepartoApplication`.
+2. Crea un pedido con el `curl` de siempre y revisa la terminal de `bootRun`. Debes ver: `{"id":"<un id>","tarifa":9000}` en el `curl` y ninguna línea `Aviso para` en el log, porque todavía nadie llama a `avisar`.
+
+**Si no ves eso:** si sale `required a single bean, but 2 were found`, quedó el error del tema 5 del capítulo 14 → quita el `@Bean pedidoRepository()` de `PedidoConfig`. Si `bootRun` falla con `Port 8080 was already in use`, apaga la otra aplicación con Ctrl+C.
+
 
 ### Tema 2: El servicio usa el puerto: asignar conductor y marcar entregado · Intermedio · 20 min
 
@@ -431,6 +437,14 @@ $ ./gradlew bootRun
 
 La tercera petición dejó el pedido `ENTREGADO` y en la terminal de `bootRun` apareció el aviso. Lo escribió `NotificadorEnConsola`, el adaptador que `PedidoConfig` conectó al puerto.
 
+#### Comprueba que funciona
+
+1. Guarda los cinco archivos del ejemplo 1, reinicia, crea un pedido y asígnale conductor con el `curl -X PUT .../conductor`. Debes ver: `"estado":"ASIGNADO","conductor":"Carlos Ruiz"`.
+2. Guarda los archivos del ejemplo 2, reinicia y repite los tres `curl`: crear, asignar y `POST .../entrega`. Debes ver: en la última respuesta `"estado":"ENTREGADO"` y, en la terminal de `bootRun`, `Aviso para Ana Gómez: Tu pedido fue entregado en Calle 80 # 15-20, Bogotá`.
+
+**Si no ves eso:** si el `PUT` responde `404`, usaste el id de un pedido creado antes de reiniciar → crea uno nuevo y usa su id. Si el pedido queda `ENTREGADO` pero no sale el aviso, `marcarEntregado` del servicio no llama a `notificador.avisar(...)` después de guardar.
+
+
 ### Tema 3: Un adaptador HTTP con RestClient: NotificadorRestClient · Intermedio · 20 min
 
 #### Explicación
@@ -566,6 +580,14 @@ POST /mensajes application/json {"destinatario":"Ana Gómez","texto":"Tu pedido 
 
 El aviso viajó por HTTP: `POST /mensajes` con un JSON que armó `RestClient` desde el record `MensajeSaliente`. `PedidoService` es el mismo del tema 2: llamó a `avisar` sin saber que ahora el aviso sale de la aplicación.
 
+#### Comprueba que funciona
+
+1. Guarda `mensajes.py` fuera del proyecto y, en una terminal aparte, ejecuta `python3 mensajes.py 9090`. Debes ver: que la terminal se queda esperando, sin imprimir nada.
+2. Guarda `NotificadorRestClient.java` y el `PedidoConfig.java` del ejemplo 2, reinicia la aplicación y envía los tres `curl`: crear, asignar y entregar. Debes ver: `"estado":"ENTREGADO"` en la respuesta y, en la terminal de `mensajes.py`, `POST /mensajes application/json {"destinatario":"Ana Gómez","texto":"Tu pedido fue entregado en Calle 80 # 15-20, Bogotá"}`.
+
+**Si no ves eso:** si `python3` no se reconoce, en Windows usa `python mensajes.py 9090` o instala Python 3. Si la entrega responde `500`, `mensajes.py` no está corriendo o lo arrancaste con otro puerto → debe ser `9090`, el mismo de la URL del adaptador.
+
+
 ### Tema 4: Elegir el adaptador con @Bean y una propiedad · Intermedio · 15 min
 
 #### Explicación
@@ -656,6 +678,14 @@ POST /mensajes application/json {"destinatario":"Ana Gómez","texto":"Tu pedido 
 
 El mismo código, otro adaptador. En un servidor, la propiedad se pone en `application.properties` o en la variable de entorno `REPARTO_NOTIFICACIONES_URL`.
 
+#### Comprueba que funciona
+
+1. Cambia `PedidoConfig.java` por el del ejemplo 1 y arranca con `./gradlew bootRun`, sin argumentos. Crea, asigna y entrega un pedido. Debes ver: en el log, `NotificadorEnConsola ... Aviso para Ana Gómez: Tu pedido fue entregado en Calle 80 # 15-20, Bogotá`.
+2. Con `mensajes.py 9090` corriendo, apaga y arranca con `./gradlew bootRun --args='--reparto.notificaciones.url=http://localhost:9090'`. Crea, asigna y entrega otro pedido. Debes ver: el mensaje `POST /mensajes application/json {...}` en la terminal de `mensajes.py` y ningún `Aviso para` en el log.
+
+**Si no ves eso:** si en el paso 2 el aviso sigue saliendo en el log, la propiedad no llegó → revisa que el nombre sea exactamente `reparto.notificaciones.url` y que esté dentro de `--args='...'`. Si en el paso 1 la aplicación no arranca, quitaste los dos puntos de `${reparto.notificaciones.url:}`.
+
+
 ### Tema 5: El error más común: el servicio de afuera está apagado · Intermedio · 15 min
 
 #### Explicación
@@ -705,3 +735,11 @@ $ curl -s localhost:8080/pedidos/b307d4ff-6eff-4bed-8072-877ee8546933
 ```
 
 El cliente recibió un `500`, pero el pedido quedó `ENTREGADO` y el aviso se perdió. La arquitectura no lo resuelve sola: es una decisión del negocio (reintentar, guardar el aviso para después). Lo que sí logra es que esa decisión se tome en un solo lugar: `PedidoService` o el adaptador, sin tocar el resto.
+
+#### Comprueba que funciona
+
+1. Arranca con `--args='--reparto.notificaciones.url=http://localhost:9090'` pero sin `mensajes.py` corriendo. Crea y asigna un pedido, y envía `curl -si -X POST .../entrega`. Debes ver: `HTTP/1.1 500` y, en la terminal de `bootRun`, `ResourceAccessException: I/O error on POST request for "http://localhost:9090/mensajes"`.
+2. Consulta ese pedido con `curl -s localhost:8080/pedidos/` y su id. Debes ver: `"estado":"ENTREGADO"`. El cliente recibió un error, pero el pedido sí quedó entregado y el aviso se perdió.
+3. Arranca `python3 mensajes.py 9090` y repite crear, asignar y entregar con un pedido nuevo. Debes ver: `"estado":"ENTREGADO"` y el `POST /mensajes` en la terminal de `mensajes.py`.
+
+**Si no ves eso:** si en el paso 1 la entrega responde bien, `mensajes.py` seguía abierto en alguna terminal → ciérralo con Ctrl+C. Si en el paso 1 no aparece el `500` sino `422`, el pedido no tenía conductor: asígnalo antes de entregar.

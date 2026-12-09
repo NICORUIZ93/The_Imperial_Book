@@ -2,8 +2,6 @@
 
 **Objetivo:** crear componentes con `@Component`, decidir dónde va su HTML y su CSS, usarlos unos dentro de otros con `imports`, entender por qué el CSS de un componente no toca a los demás y leer el error NG8001.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular CLI 22.3.0 y Angular 22.3.2: cada ejemplo se construyó con `ng build` y se abrió en Chromium; los colores y medidas que se mencionan se leyeron en el navegador, y los avisos NG8113 y el error NG8001 son los que dio el compilador.
-
 Cada ejemplo trae el código completo de cada archivo que cambia: cópialo en tu proyecto `mi-primera-app` (capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -87,6 +85,13 @@ export class App {}
 ```
 
 `ng build` ya no muestra avisos. Este `app.ts` es el punto de partida de todo el capítulo: `imports` es lo que usa su HTML (tema 5), `selector` su etiqueta (tema 4), `styleUrl` y `templateUrl` dónde están su CSS y su HTML (temas 2 y 3).
+
+#### Comprueba que funciona
+
+1. Deja `src/app/app.html` como en el ejemplo 1, guarda y ejecuta `ng build`. Debes ver: `▲ [WARNING] NG8113: All imports are unused`, y en `localhost:4200`, solo «Panadería La Espiga».
+2. Cambia `src/app/app.ts` por el del ejemplo 2, guarda y ejecuta `ng build` otra vez. Debes ver: ya no aparece ningún `WARNING`, y la página sigue con «Panadería La Espiga».
+
+**Si no ves eso:** la página sigue mostrando «Hello, mi-primera-app» → cambiaste otro archivo o no guardaste `app.html`; abre `src/app/app.html` y guarda con Ctrl + S. `ng build` dice que no encuentra el proyecto → la terminal está fuera de `mi-primera-app`; entra con `cd`.
 
 ### Tema 2: template y templateUrl · Básico · 15 min
 
@@ -190,6 +195,14 @@ export class Aviso {}
 
 Así lo deja la CLI: el HTML va en `template` y el CSS (vacío) en `styles`. En el tema 5 lo pondrás en la página.
 
+#### Comprueba que funciona
+
+1. Copia el `app.ts` y el `app.html` del ejemplo 1, guarda y cambia el texto de `nombre` por otro. Debes ver: el título de la página cambia al texto nuevo: sale de la clase.
+2. Deja `nombre` como estaba, copia el `app.ts` del ejemplo 2 y guarda. Debes ver: «Panadería La Espiga» y debajo «Pan fresco todos los días».
+3. Ejecuta `ng g c aviso --inline-template --inline-style`. Debes ver: solo dos líneas `CREATE`: `aviso.spec.ts` y `aviso.ts`.
+
+**Si no ves eso:** la página muestra literalmente `{{ nombre }}` en vez del texto → escribiste mal las llaves o el nombre; deben ser dos llaves a cada lado y el mismo nombre de la clase. En el paso 2 no aparece el párrafo → dejaste `templateUrl` además de `template`; con los dos, Angular usa el archivo: borra `templateUrl`.
+
 ### Tema 3: styles y styleUrl · Básico · 15 min
 
 #### Explicación
@@ -277,6 +290,14 @@ body {
 ```
 
 Todo el texto pasa a una letra sin remates (`sans-serif`), en todos los componentes. El título sigue café, porque eso lo dice `app.css`.
+
+#### Comprueba que funciona
+
+1. Copia el `app.html` y el `app.css` del ejemplo 1 y guarda. Debes ver: «Panadería La Espiga» en café y «Pan fresco todos los días» en negro.
+2. Cambia `app.ts` por el del ejemplo 2 (con `styles`) y guarda. Debes ver: el título sigue café.
+3. Vuelve al `app.ts` con `styleUrl` y pon el `body` del ejemplo 3 en `src/styles.css`. Debes ver: todo el texto cambia a una letra sin remates y el título sigue café.
+
+**Si no ves eso:** el título no se pone café → el `app.ts` no tiene `styleUrl: './app.css'` o la regla quedó en `src/styles.css` con un error de escritura; revisa que diga `color: brown;`. La letra no cambia en el paso 3 → pusiste la regla en `app.css`; la de `body` va en `src/styles.css`.
 
 ### Tema 4: selector · Básico · 10 min
 
@@ -395,6 +416,14 @@ export class TarjetaProducto {}
 
 La etiqueta es lo que diga `selector`. Si cambias uno y no el otro, sale el error NG8001 (tema 8). Vuelve a dejar `app-tarjeta-producto` en los dos para seguir.
 
+#### Comprueba que funciona
+
+1. En una terminal nueva, ejecuta `ng g c tarjeta-producto`. Debes ver: cuatro líneas `CREATE src/app/tarjeta-producto/…`, y en `tarjeta-producto.ts`, `selector: 'app-tarjeta-producto'` y `export class TarjetaProducto {}`.
+2. Copia el `app.ts` y el `app.html` del ejemplo 2 y guarda. Debes ver: «tarjeta-producto works!» dos veces.
+3. Cambia el selector a `'app-producto'` y la etiqueta en `app.html`, como en el ejemplo 3. Debes ver: otra vez «tarjeta-producto works!» dos veces.
+
+**Si no ves eso:** la terminal muestra `NG8001` en el paso 3 → cambiaste el selector y no la etiqueta, o al revés; los dos deben decir lo mismo. La tarjeta sale una sola vez → escribiste la etiqueta una sola vez en `app.html`.
+
 ### Tema 5: imports · Básico · 20 min
 
 #### Explicación
@@ -512,6 +541,14 @@ En la lista, los componentes van separados por coma. El aviso NG8113 dice que `A
 
 El aviso NG8113 desaparece. En tu página, «Hoy hay pan recién horneado» sale verde: es el `styles` de `Aviso`.
 
+#### Comprueba que funciona
+
+1. Copia el `app.ts` y el `app.html` del ejemplo 1 y guarda. Debes ver: «Panadería La Espiga» y «tarjeta-producto works!».
+2. Copia el `aviso.ts` y el `app.ts` del ejemplo 2 y ejecuta `ng build`. Debes ver: `▲ [WARNING] NG8113: Aviso is not used within the template of App`.
+3. Agrega `<app-aviso />` como en el ejemplo 3 y guarda. Debes ver: «Hoy hay pan recién horneado» en verde, y al repetir `ng build`, el aviso `NG8113` ya no sale.
+
+**Si no ves eso:** la terminal dice que no encuentra el módulo `./aviso/aviso` → no generaste `Aviso` en el tema 2; ejecuta `ng g c aviso --inline-template --inline-style`. Sale el texto pero no en verde → el `styles` de `aviso.ts` no se guardó; guárdalo y mira de nuevo.
+
 ### Tema 6: Encapsulación de estilos (ViewEncapsulation) · Intermedio · 20 min
 
 #### Explicación
@@ -595,6 +632,14 @@ export class TarjetaProducto {}
 
 El título de `App` se pone azul, aunque la regla está en la tarjeta (sin la línea `encapsulation`, sigue negro). Por eso `None` casi nunca se usa: borra esa línea y quita `ViewEncapsulation` del `import`.
 
+#### Comprueba que funciona
+
+1. Copia los tres archivos del ejemplo 1 y guarda. Debes ver: «Texto de App» en rojo y «Precio: 2500» en negro.
+2. Presiona F12, pestaña Elements, y selecciona «Texto de App». Debes ver: un atributo que empieza con `_ngcontent-ng-c` (el número cambia en tu proyecto).
+3. Copia el CSS y el `.ts` de la tarjeta del ejemplo 2 y guarda. Debes ver: «Panadería La Espiga» en azul. Borra la línea `encapsulation` y el título vuelve a negro.
+
+**Si no ves eso:** en el paso 1 «Precio: 2500» también sale rojo → la regla quedó en `src/styles.css`, que es global; muévela a `app.css`. En el paso 3 el título no se pone azul → `tarjeta-producto.css` no se guardó o la tarjeta no está en `app.html`; sin la tarjeta en la página, su CSS no se carga.
+
 ### Tema 7: :host · Intermedio · 15 min
 
 #### Explicación
@@ -677,6 +722,13 @@ Dos tarjetas; solo la segunda lleva la clase `destacado`. El HTML de la tarjeta 
 ```
 
 La segunda tarjeta tiene fondo crema (`cornsilk`) y la primera no. El estilo vive en la tarjeta; `App` solo decide a cuál ponerle la clase.
+
+#### Comprueba que funciona
+
+1. Copia el HTML y el CSS de la tarjeta del ejemplo 1 y guarda. Debes ver: «Pan de bono» y «Precio: 2500» dentro de un borde color arena con esquinas redondeadas.
+2. Copia el CSS y el `app.html` del ejemplo 2 y guarda. Debes ver: dos tarjetas; solo la segunda con fondo crema.
+
+**Si no ves eso:** el borde rodea solo el texto o se ve partido → falta `display: block` en `:host`. Las dos tarjetas salen crema, o ninguna → revisa que la clase en `app.html` diga `destacado` igual que en `:host(.destacado)`, y que esté solo en la segunda etiqueta.
 
 ### Tema 8: El error más común · Básico · 10 min
 
@@ -781,3 +833,11 @@ $ ng build
 ```
 
 Angular no conoce ninguna etiqueta con ese nombre, y además avisa que `TarjetaProducto` quedó sin usar. Copia el selector exacto desde `tarjeta-producto.ts` y el error se va.
+
+#### Comprueba que funciona
+
+1. Deja `imports: []` en `app.ts` como en el ejemplo 1 y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8001: 'app-tarjeta-producto' is not a known element:`.
+2. Vuelve a poner `imports: [TarjetaProducto]` como en el ejemplo 2 y guarda. Debes ver: el error desaparece y la página muestra «tarjeta-producto works!».
+3. Quita la «c» de la etiqueta como en el ejemplo 3 y ejecuta `ng build`. Debes ver: `NG8001: 'app-tarjeta-produto' is not a known element`. Corrige la etiqueta y el error se va.
+
+**Si no ves eso:** el error sigue después del paso 2 → la página aún usa una etiqueta que no coincide con el selector; cópiala tal cual desde `tarjeta-producto.ts`. Sale además que no encuentra `TarjetaProducto` → falta la línea `import { TarjetaProducto } from './tarjeta-producto/tarjeta-producto';` arriba del archivo.

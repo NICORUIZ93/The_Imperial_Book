@@ -2,8 +2,6 @@
 
 **Objetivo:** usar excepciones en vez de códigos de error, crear excepciones propias del dominio de Reparto, evitar `null` con `Optional` y `Objects.requireNonNull`, cerrar recursos con try-with-resources y escribir mensajes de error que digan qué pasó.
 
-**Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 7) y la documentación oficial de Java 25 (`Optional`, `Objects`, `AutoCloseable`). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada versión se ejecutó con `java Reparto.java`; las excepciones y sus trazas son las reales (se quitaron de las trazas solo las líneas internas del lanzador de Java).
-
 **Para practicar:** en tu carpeta `reparto`, copia el código completo de cada ejemplo en `Reparto.java` y ejecuta `java Reparto.java`. Debe salir lo mismo que en el bloque de salida, también cuando la salida es una excepción. Las líneas `at ...` de una traza dicen en qué método y en qué línea ocurrió el error.
 
 ## Aprende construyendo
@@ -120,6 +118,15 @@ No se registró: El peso debe ser mayor que cero: -3 kg
 
 Si la línea 11 lanza la excepción, la 12 nunca se ejecuta y el programa salta al `catch`. Con `registrarEnvio(3)` saldría el registro y la factura.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (el que devuelve `-1`) y ejecuta `java Reparto.java`. Debes ver: solo `Factura enviada al cliente`. El envío no se registró y nadie se enteró.
+2. Cambia por el ejemplo 2, que lanza la excepción, y ejecuta. Debes ver: `Exception in thread "main" java.lang.IllegalArgumentException: El peso debe ser mayor que cero: -3 kg` y ninguna línea de factura.
+3. Cambia por el ejemplo 3, con `try/catch`, y ejecuta. Debes ver: `No se registró: El peso debe ser mayor que cero: -3 kg`, y tampoco la factura.
+
+**Si no ves eso:** si en el paso 2 sale la factura, el `main` todavía tiene el `if` del código de error y no llama al método nuevo → copia el ejemplo 2 entero. Si en el paso 3 sale la traza completa, falta el bloque `catch (IllegalArgumentException e)`.
+
+
 ### Tema 2: Excepciones propias del dominio · Intermedio · 15 min
 
 #### Explicación
@@ -221,6 +228,14 @@ El pedido P-105 pesa 80 kg y el máximo es 50 kg. Va en camión.
 ```
 
 Otros errores (un `NullPointerException`, por ejemplo) no entran en ese `catch`: siguen subiendo.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `P-104 despachado en moto` y después `Exception in thread "main" PesoExcedidoException: El pedido P-105 pesa 80 kg y el máximo es 50 kg`.
+2. Cambia por el ejemplo 2, que atrapa solo `PesoExcedidoException`, y ejecuta. Debes ver: `P-104 despachado en moto` y `El pedido P-105 pesa 80 kg y el máximo es 50 kg. Va en camión.`, sin traza.
+
+**Si no ves eso:** si el compilador dice que no encuentra `PesoExcedidoException`, falta la clase al principio del archivo → cópiala arriba de `Reparto`. Si el mensaje sale vacío (`null`), el constructor de la excepción no le pasa el texto a `super(...)`.
+
 
 ### Tema 3: No devolver null: Optional · Intermedio · 20 min
 
@@ -345,6 +360,15 @@ Exception in thread "main" java.lang.IllegalArgumentException: No existe el cond
 
 El error sale con un mensaje que dice qué faltó, en vez de un `NullPointerException` sin contexto.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Carlos Rojas` y luego `Exception in thread "main" java.lang.NullPointerException: Cannot invoke "Conductor.nombre()"`.
+2. Cambia por el ejemplo 2, con `Optional`, `map` y `orElse`, y ejecuta. Debes ver: `Carlos Rojas` y `Sin conductor`, sin ninguna excepción.
+3. Cambia por el ejemplo 3, con `orElseThrow`, y ejecuta. Debes ver: `java.lang.IllegalArgumentException: No existe el conductor C-9`.
+
+**Si no ves eso:** si sale `cannot find symbol: class Optional`, falta la línea `import java.util.Optional;` arriba del archivo → cópiala del ejemplo. Si en el paso 2 sigue la `NullPointerException`, el método devuelve el `get` del mapa sin envolverlo en `Optional.ofNullable(...)`.
+
+
 ### Tema 4: No pasar null: Objects.requireNonNull · Intermedio · 15 min
 
 #### Explicación
@@ -458,6 +482,15 @@ CALLE 26 # 68-35
 
 Una entrega que existe siempre está completa.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Creada: Entrega[pedido=P-104, direccion=null]` y una `NullPointerException` que apunta a la línea 7, lejos de donde nació el problema.
+2. Cambia por el ejemplo 2, con `requireNonNull` en el constructor del record, y ejecuta. Debes ver: `java.lang.NullPointerException: La dirección es obligatoria` y la línea `at Entrega.<init>(Reparto.java:6)`. La entrega ya no se alcanza a crear.
+3. Cambia por el ejemplo 3, con la dirección completa, y ejecuta. Debes ver: `Creada: Entrega[pedido=P-104, direccion=Calle 26 # 68-35]` y `CALLE 26 # 68-35`.
+
+**Si no ves eso:** si en el paso 2 sigue saliendo `Creada: ...direccion=null`, el constructor compacto no quedó dentro de las llaves del record → copia el record completo. Si sale `cannot find symbol: variable Objects`, falta `import java.util.Objects;`.
+
+
 ### Tema 5: try-with-resources · Intermedio · 15 min
 
 #### Explicación
@@ -568,6 +601,14 @@ Error: Anotación vacía
 ```
 
 Fíjate en el orden: primero «Registro cerrado» y después «Error». Java cierra el recurso antes de entrar al `catch`.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Registro abierto`, `Anotado: Salida de bodega` y la excepción `Anotación vacía`, pero nunca `Registro cerrado`.
+2. Cambia por el ejemplo 2, con try-with-resources, y ejecuta. Debes ver: `Registro abierto`, `Anotado: Salida de bodega`, `Registro cerrado` y `Error: Anotación vacía`, en ese orden. Que «cerrado» salga antes que «Error» es la prueba de que Java cerró el recurso.
+
+**Si no ves eso:** si en el paso 2 no sale `Registro cerrado`, el registro se creó dentro de las llaves del `try` y no dentro de sus paréntesis → debe ser `try (RegistroDeRuta registro = new RegistroDeRuta())`. Si el compilador se queja del `try`, falta `implements AutoCloseable` en la clase.
+
 
 ### Tema 6: Mensajes de error útiles · Básico · 10 min
 
@@ -685,6 +726,15 @@ Caused by: java.lang.NumberFormatException: For input string: "tres"
 
 La traza muestra primero tu mensaje y, después de `Caused by`, el error original de Java.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `java.lang.IllegalStateException: Error`, un mensaje que no dice nada.
+2. Cambia por el ejemplo 2 y ejecuta. Debes ver: `No se puede asignar P-104 a C-7: ya tiene 12 entregas (máximo 12)`.
+3. Cambia por el ejemplo 3 y ejecuta. Debes ver: `El peso del pedido P-104 no es un número: tres` y, más abajo, `Caused by: java.lang.NumberFormatException: For input string: "tres"`.
+
+**Si no ves eso:** si en el paso 2 sale literalmente `%s` en el mensaje, falta llamar `.formatted(...)` con los datos → agrégalo al final del texto. Si en el paso 3 no aparece `Caused by`, al lanzar la excepción nueva no pasaste `e` como segundo argumento.
+
+
 ### Tema 7: El error más común: el catch vacío · Básico · 10 min
 
 #### Explicación
@@ -770,3 +820,11 @@ Caused by: java.lang.NumberFormatException: For input string: "3,5"
 ```
 
 La línea «Tarifa» ya no sale. Para encontrar `catch` vacíos en tu proyecto, busca `catch (` en toda la carpeta (Ctrl+Shift+F) y revisa cada uno.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con el `catch` vacío) y ejecuta `java Reparto.java`. Debes ver: `Tarifa: 5000`, sin ningún error. Ese es el problema: se cobró mal y nadie lo supo.
+2. Cambia por el ejemplo 2, donde el `catch` lanza con contexto, y ejecuta. Debes ver: `El peso «3,5» no es un número entero de kilos`, la línea `Caused by: java.lang.NumberFormatException: For input string: "3,5"`, y ya no aparece la línea `Tarifa`.
+3. En tu editor busca `catch (` en toda la carpeta (Ctrl+Shift+F). Debes ver: la lista de todos los `catch` del proyecto, para revisar que ninguno quede vacío.
+
+**Si no ves eso:** si en el paso 2 todavía sale `Tarifa: 5000`, quedó un `return 0;` dentro del `catch` → reemplázalo por el `throw new IllegalArgumentException(...)` del ejemplo. Si no aparece `Caused by`, al lanzar no pasaste `e` como segundo argumento.

@@ -2,8 +2,6 @@
 
 **Objetivo:** conectar la clase de un componente con su HTML: mostrar datos con `{{ }}`, reaccionar a clics y teclas, cambiar propiedades, atributos, clases y estilos según un dato, sincronizar un campo con un signal, nombrar elementos con `#`, dar formato con pipes y guardar cuentas con `@let`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se construyó con `ng build` y la página se recorrió en el navegador; lo que dice «Así se ve» es lo que apareció, y los errores NG8002, NG8004, NG5002 y NG0701 son los que dio Angular.
-
 Cada ejemplo trae los archivos completos: cópialos en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse igual que en «Así se ve».
 
 ## Aprende construyendo
@@ -108,6 +106,14 @@ El mismo nombre, ahora en mayúsculas.
 
 `toUpperCase()` es un método de los textos en JavaScript: devuelve el texto en mayúsculas. El dato `producto` no cambia.
 
+#### Comprueba que funciona
+
+1. Copia el `app.ts` y el `app.html` del ejemplo 1 y guarda. Debes ver: «Pan de bono» como título. Cambia el texto de `producto` en la clase, guarda, y el título cambia.
+2. Copia el ejemplo 2. Debes ver: «Total: 5000».
+3. Agrega el párrafo del ejemplo 3. Debes ver: «PAN DE BONO» debajo del total.
+
+**Si no ves eso:** la página muestra literalmente `{{ producto }}` → el nombre entre llaves no es igual al de la clase (mayúsculas cuentan) o falta una llave. La terminal dice que `producto` no existe en `App` → escribiste otro nombre en la clase o no guardaste `app.ts`.
+
 ### Tema 2: Event binding · Básico · 20 min
 
 #### Explicación
@@ -190,6 +196,13 @@ export class App {
 ```
 
 Así se ve después de escribir «Almojábana». `(input)` avisa en cada letra; `$event` es el aviso que manda el navegador y `evento.target` es el campo que lo mandó.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Panes: 0». Toca «Agregar pan» tres veces. Debes ver: «Panes: 3».
+2. Copia el ejemplo 2 y escribe «Almojábana» en el campo. Debes ver: «Escribiste: Almojábana», letra por letra mientras escribes.
+
+**Si no ves eso:** en vez del número sale otro texto y la terminal avisa que `cantidad` es una función → escribiste `{{ cantidad }}` sin paréntesis; un signal se lee con `cantidad()`. En el paso 2 la terminal marca un error en `campo.value` → falta `as HTMLInputElement` en la línea de `campo`.
 
 ### Tema 3: Property binding · Básico · 15 min
 
@@ -288,6 +301,14 @@ Agregamos un botón que trae 10 panes.
 ```
 
 Así se ve después de tocar «Llegó el pan». Angular vuelve a calcular `stock() === 0`, ahora da `false` y «Comprar» se enciende. Nadie tocó el botón a mano.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: un campo que ya trae escrito «Pan de bono».
+2. Copia el ejemplo 2. Debes ver: «Quedan: 0» y el botón «Comprar» gris, que no responde al tocarlo.
+3. Copia el ejemplo 3 y toca «Llegó el pan». Debes ver: «Quedan: 10» y «Comprar» encendido.
+
+**Si no ves eso:** en el paso 1 el campo dice «producto» → faltan los corchetes: es `[value]="producto"`, no `value="producto"`. La terminal marca un error en la comparación → escribiste `stock === 0` sin paréntesis; compara `stock() === 0`.
 
 ### Tema 4: Attribute binding · Intermedio · 15 min
 
@@ -399,6 +420,14 @@ La misma tabla, con `attr.` delante.
 
 Con `attr.`, Angular escribe `colspan="2"` en el HTML y la celda del total ocupa las dos columnas.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: un botón con «+». En F12 → Elements, el botón tiene `aria-label="Agregar pan de bono al carrito"`.
+2. Copia el ejemplo 2 y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8002: Can't bind to 'colspan' since it isn't a known property of 'td'.`
+3. Cambia a `[attr.colspan]` como en el ejemplo 3 y guarda. Debes ver: el error desaparece y la celda «Total: 2500» ocupa las dos columnas de la tabla.
+
+**Si no ves eso:** en el paso 1 el atributo dice literalmente `descripcion` → faltan los corchetes: es `[attr.aria-label]="descripcion"`. En el paso 3 la celda sigue ocupando una sola columna → `columnas` no vale 2 en `app.ts` o no guardaste.
+
 ### Tema 5: Class binding · Básico · 15 min
 
 #### Explicación
@@ -504,6 +533,14 @@ Con `[class]` y un objeto, cada clase se pone si su valor es `true`.
 
 Las dos condiciones dan `true`, así que el párrafo tiene las dos clases: gris, tachado y en negrita.
 
+#### Comprueba que funciona
+
+1. Copia los tres archivos del ejemplo 1 y guarda. Debes ver: «Pan de bono» gris y tachado; en F12 → Elements, `<p class="agotado">`.
+2. Copia el ejemplo 2 y toca «Llegó el pan». Debes ver: el texto vuelve a verse normal y el `<p>` ya no tiene la clase.
+3. Copia el ejemplo 3. Debes ver: «Almojábana» gris, tachado y en negrita, con `class="agotado oferta"`.
+
+**Si no ves eso:** la clase aparece en Elements pero el texto no cambia → `app.ts` no tiene `styleUrl: './app.css'` o el nombre en el CSS es distinto (`.agotada`). La terminal marca un error en la condición → falta leer el signal con paréntesis: `stock() === 0`.
+
 ### Tema 6: Style binding · Básico · 15 min
 
 #### Explicación
@@ -589,6 +626,13 @@ export class App {
 ```
 
 Así se ve después de tocar «Avanzar» una vez: `.%` es la unidad, y el valor 50 se vuelve `width: 50%`. En tu página la barra verde ocupa la mitad del ancho.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Mantecada» en gris y, en F12 → Elements, `style="color: gray;"`. Cambia a `signal(5)`: sale verde.
+2. Copia el ejemplo 2 y toca «Avanzar» una vez. Debes ver: una barra verde que ocupa la mitad del ancho y, en Elements, `style="width: 50%;"`.
+
+**Si no ves eso:** la barra no se ve en el paso 2 → falta `styleUrl: './app.css'` (sin `height` la barra mide 0) o el `%` del binding; debe ser `[style.width.%]`. En el paso 1 la terminal dice que `gray` no existe en `App` → faltan las comillas simples: `'gray'` y `'green'` son textos.
 
 ### Tema 7: Two-way binding con signals · Intermedio · 20 min
 
@@ -690,6 +734,14 @@ $ ng build
 
 Sin `FormsModule`, Angular no conoce `ngModel`. Se arregla con el `import` y `imports: [FormsModule]` del ejemplo 1.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y escribe «Lucía» en el campo. Debes ver: «Hola, Lucía», letra por letra.
+2. Copia el ejemplo 2 y toca «Soy Ana». Debes ver: el campo se llena con «Ana» y el saludo dice «Hola, Ana».
+3. Quita `FormsModule` como en el ejemplo 3 y ejecuta `ng build`. Debes ver: `NG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'.` Vuelve a ponerlo y el error se va.
+
+**Si no ves eso:** la terminal marca un error en `[(ngModel)]` → pusiste `nombre()` con paréntesis; dentro va el signal sin paréntesis. La terminal no encuentra `@angular/forms` → escribiste mal la ruta del `import`; cópiala tal cual del ejemplo 1.
+
 ### Tema 8: Variables de plantilla (#ref) · Básico · 15 min
 
 #### Explicación
@@ -757,6 +809,13 @@ Sin botón: se guarda al soltar la tecla Enter dentro del campo.
 ```
 
 Así se ve después de escribir «Lucía» y presionar Enter. Mientras escribes, el párrafo no cambia: `(keyup.enter)` solo avisa con Enter.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, escribe «Lucía» y toca «Guardar». Debes ver: «Pedido a nombre de: Lucía». Mientras escribes, sin tocar el botón, el párrafo no cambia.
+2. Copia el ejemplo 2, escribe «Lucía» y presiona Enter. Debes ver: «Pedido a nombre de: Lucía» solo después del Enter.
+
+**Si no ves eso:** la terminal dice que `campo` no existe → el `#campo` quedó en otro elemento o con otro nombre; debe estar en el `<input>` y llamarse igual que en `campo.value`. En el paso 2 el párrafo cambia con cada letra → escribiste `(keyup)` sin `.enter`; debe ser `(keyup.enter)`.
 
 ### Tema 9: Pipes · Intermedio · 25 min
 
@@ -885,6 +944,14 @@ To fix this, import the "LowerCasePipe" class from "@angular/common" and add it 
 
 Se arregla importando `LowerCasePipe` de `@angular/common` y agregándolo a `imports`, igual que `UpperCasePipe`.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «PAN DE BONO».
+2. Copia los tres archivos del ejemplo 2. Debes ver: «$ 2.500», «08/12/2026» y «martes, 8 de diciembre de 2026».
+3. Agrega el párrafo con `lowercase` del ejemplo 3 y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8004: No pipe found with name 'lowercase'.` Importa `LowerCasePipe`, agrégalo a `imports` y el error se va.
+
+**Si no ves eso:** en el paso 2 el precio sale con coma («2,500») o la fecha en inglés → `app.config.ts` no se guardó o falta el provider `LOCALE_ID`. La consola (F12) muestra `NG0701: Missing locale data` → falta la línea `registerLocaleData(localeEsCo);`.
+
 ### Tema 10: @let · Básico · 15 min
 
 #### Explicación
@@ -954,6 +1021,13 @@ Usamos `total` dos veces y agregamos un botón.
 
 Así se ve después de tocar «Agregar» tres veces: 5 panes dan 12500. Como `cantidad` es un signal, `total` se recalcula solo y el envío pasa a gratis.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Total: 5000».
+2. Copia el ejemplo 2 y toca «Agregar» tres veces. Debes ver: «Total: 12500» y «Envío gratis»: el `@let` se recalculó solo.
+
+**Si no ves eso:** la terminal marca un error en la línea de `@let` → falta el punto y coma final: `@let total = precio * cantidad();`. La terminal marca un error de tipos en la cuenta → escribiste `cantidad` sin paréntesis en el `@let`; un signal se lee con `cantidad()`.
+
 ### Tema 11: El error más común · Básico · 10 min
 
 #### Explicación
@@ -1019,3 +1093,10 @@ El nombre correcto es `disabled`.
 ```
 
 La página se construye otra vez y el botón sale apagado, porque el stock es 0.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8002: Can't bind to 'disable' since it isn't a known property of 'button'.`
+2. Cambia a `[disabled]` como en el ejemplo 2 y guarda. Debes ver: el error desaparece y el botón «Comprar» sale apagado.
+
+**Si no ves eso:** sigue el error con otro nombre → corrige exactamente la propiedad que nombra el mensaje, entre comillas simples después de `Can't bind to`. El botón sale encendido → `stock` no empieza en 0 en `app.ts`; debe ser `signal(0)`.

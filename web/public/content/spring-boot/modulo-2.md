@@ -2,8 +2,6 @@
 
 **Objetivo:** construir la API de pedidos de `reparto-api` con Spring Web MVC: rutas con `@RequestMapping`, datos en la URL con `@PathVariable` y `@RequestParam`, pedidos nuevos con `@RequestBody` y records, códigos de estado con `ResponseEntity`, validación con `@Valid` y errores claros con `ProblemDetail`.
 
-**Fuente:** documentación oficial de Spring Framework 7.1 («Spring Web MVC»: Annotated Controllers, Request Mapping, Handler Methods, Exceptions, Error Responses) y de Spring Boot 4.2 («Servlet Web Applications», «Validation»), y el estándar RFC 9457 (Problem Details for HTTP APIs). Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0 y Gradle 9.9.3: cada respuesta se pidió con `curl` a `./gradlew bootRun` con el perfil `dev`, incluidos los errores 400, 404, 405, 415 y 500.
-
 **Para practicar:** sigue en `~/reparto-api` (capítulo 1). Arranca siempre con el perfil `dev` para tener los pedidos de ejemplo: `./gradlew bootRun --args='--spring.profiles.active=dev'`. Los `curl` van en otra terminal. En Windows (PowerShell), escribe `curl.exe` y cambia las comillas simples del JSON por comillas dobles escapadas, o usa Git Bash.
 
 ## Aprende construyendo
@@ -56,6 +54,14 @@ Connection: close
 
 {"detail":"Los datos del pedido no son válidos","status":400,"title":"Bad Request","errores":{"cliente":"el cliente es obligatorio","valor":"el valor debe ser mayor que cero"}}
 ```
+
+#### Comprueba que funciona
+
+1. Arranca el proyecto del capítulo 1 con `./gradlew bootRun --args='--spring.profiles.active=dev'`. Debes ver: `The following 1 profile is active: "dev"` y `SMS desde 00000 para Ana Gómez: recibimos tu pedido 1`.
+2. En otra terminal, ejecuta `curl -s localhost:8080/pedidos`. Debes ver: dos pedidos de texto con la hora, como `["Pedido 1: Ana Gómez (22:59)","Pedido 2: Luis Peña (22:59)"]`.
+3. Al final del capítulo, manda el `POST` del Ejemplo 1. Debes ver: `HTTP/1.1 201` con `Location: /pedidos/3`, y el pedido inválido, `HTTP/1.1 400` con `"errores":{"cliente":"el cliente es obligatorio","valor":"el valor debe ser mayor que cero"}`.
+
+**Si no ves eso:** `curl` responde `[]` → arrancaste sin el perfil `dev`; usa el comando con `--args`. No aparece la línea de SMS → `PedidoService` aún tiene `@Qualifier("notificadorSms")` mal escrito o falta; revisa el capítulo 1, tema 6.
 
 ### Tema 2: @RestController y @RequestMapping · Básico · 20 min
 
@@ -246,6 +252,13 @@ Date: Wed, 09 Dec 2026 04:08:33 GMT
 ```
 
 `405 Method Not Allowed`: la dirección existe, pero el controlador no tiene un método para DELETE. La cabecera `Allow: GET` dice cuáles sí acepta.
+
+#### Comprueba que funciona
+
+1. Guarda `EstadoPedido`, `Pedido`, `CrearPedidoRequest`, el nuevo `PedidoService`, `PedidosDeEjemplo` y `PedidoController`, y arranca con el perfil `dev`. Ejecuta `curl -s localhost:8080/pedidos`. Debes ver: objetos JSON que empiezan con `{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO"`.
+2. Ejecuta `curl -s -i -X DELETE localhost:8080/pedidos`. Debes ver: `HTTP/1.1 405` y la cabecera `Allow: GET`.
+
+**Si no ves eso:** sigue saliendo `"Pedido 1: Ana Gómez (…)"` como texto → no reiniciaste o el servicio todavía guarda `String`; reemplázalo completo. Responde `404` en `/pedidos` → el `@RequestMapping("/pedidos")` de la clase quedó con otra ruta, o el `@GetMapping` repite `/pedidos` y suma `/pedidos/pedidos`.
 
 ### Tema 3: @PathVariable y @RequestParam · Básico · 20 min
 
@@ -491,6 +504,15 @@ Connection: close
 
 `CREADO` devuelve los dos pedidos y `ENTREGADO`, una lista vacía. `PERDIDO` no es un valor de `EstadoPedido`: Spring no pudo convertirlo y respondió `400` antes de llamar al método. La URL va entre comillas simples para que la terminal no interprete el `?`.
 
+#### Comprueba que funciona
+
+1. Agrega `buscar` al servicio y al controlador, reinicia con `dev` y ejecuta `curl -s localhost:8080/pedidos/1`. Debes ver: `{"id":1,"cliente":"Ana Gómez",…}`.
+2. Ejecuta `curl -s -i localhost:8080/pedidos/9`. Debes ver: `HTTP/1.1 500` (todavía; en el tema 5 será un `404`).
+3. Agrega el filtro del Ejemplo 2, reinicia y ejecuta `curl -s 'localhost:8080/pedidos?estado=ENTREGADO'`. Debes ver: `[]`. Con `estado=CREADO`, los dos pedidos.
+4. Ejecuta `curl -s -i 'localhost:8080/pedidos?estado=PERDIDO'`. Debes ver: `HTTP/1.1 400` y `"error":"Bad Request"`.
+
+**Si no ves eso:** con `?estado=` la terminal se queda esperando o ignora el filtro → olvidaste las comillas simples alrededor de la URL. `?estado=ENTREGADO` devuelve los dos pedidos → el controlador no pasa `estado` al servicio; llama a `listarPorEstado`.
+
 ### Tema 4: @RequestBody con records · Básico · 20 min
 
 #### Explicación
@@ -579,6 +601,13 @@ $ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d 
 ```
 
 Se creó el pedido 4 sin cliente y gratis. Java solo revisa que los tipos coincidan, no que los datos tengan sentido: eso es la validación del tema 6.
+
+#### Comprueba que funciona
+
+1. Agrega `crear` con `@PostMapping` al controlador, reinicia con `dev` y manda el `POST` de Marta Ruiz del Ejemplo 1. Debes ver: `HTTP/1.1 200` y `{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO"`.
+2. Manda el pedido con `"cliente":""` y `"valor":0` del Ejemplo 2. Debes ver: que también se crea, `{"id":4,"cliente":"","direccion":"Calle 13 # 7-40","valor":0,…}`. Eso confirma que todavía no hay validación.
+
+**Si no ves eso:** responde `415` → olvidaste `-H 'Content-Type: application/json'`. Responde `405` con `Allow: GET` → no reiniciaste después de agregar `@PostMapping`. Los campos llegan en `null` o `0` → los nombres del JSON no coinciden con los del record (`cliente`, `direccion`, `valor`).
 
 ### Tema 5: ResponseEntity y códigos de estado · Intermedio · 20 min
 
@@ -751,6 +780,14 @@ Date: Wed, 09 Dec 2026 04:10:02 GMT
 ```
 
 El pedido 9 ya no es un `500`: es un `404` sin cuerpo (`Content-Length: 0`). El cliente sabe que el pedido no existe, aunque todavía sin explicación: llega en el tema 7.
+
+#### Comprueba que funciona
+
+1. Cambia `crear` para que devuelva `ResponseEntity.created(...)`, reinicia con `dev` y manda el `POST` de Marta Ruiz. Debes ver: `HTTP/1.1 201` y `Location: /pedidos/3`.
+2. Ejecuta `curl -s localhost:8080/pedidos/3`. Debes ver: el pedido de `"Marta Ruiz"` con `"id":3`.
+3. Cambia `buscar` como en el Ejemplo 2, reinicia y ejecuta `curl -s -i localhost:8080/pedidos/9`. Debes ver: `HTTP/1.1 404` y `Content-Length: 0`, ya no `500`.
+
+**Si no ves eso:** sigue saliendo `200` en el `POST` → el método aún devuelve `Pedido`; cambia el tipo a `ResponseEntity<Pedido>`. `/pedidos/3` responde `404` → reiniciaste entre el `POST` y el `GET`: los pedidos viven en memoria y se pierden al reiniciar; crea el pedido otra vez.
 
 ### Tema 6: Bean Validation con @Valid · Intermedio · 20 min
 
@@ -937,6 +974,14 @@ $ curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/pedidos -H 'Co
 ```
 
 Los mensajes en español están en el log (en la parte `default message`), pero el cliente sigue recibiendo un `400` genérico que no dice qué campo corregir. Eso se arregla en el tema 7. El pedido bueno sí pasa: `201`.
+
+#### Comprueba que funciona
+
+1. Agrega `spring-boot-starter-validation` a `build.gradle.kts`, las reglas al record y `@Valid` al controlador. Reinicia con `dev` y manda el pedido inválido (`"cliente":""`, `"valor":0`). Debes ver: `HTTP/1.1 400` y, en el log, una línea `WARN` con `MethodArgumentNotValidException`.
+2. Pon los `message` en español del Ejemplo 2, reinicia y manda el pedido de Marta Ruiz con `-w '%{http_code}\n'`. Debes ver: `201`.
+3. Mira la terminal de la aplicación. Debes ver: `SMS desde 00000 para Marta Ruiz: recibimos tu pedido 3`, y ningún SMS para el pedido inválido.
+
+**Si no ves eso:** el pedido inválido sigue creándose → falta `@Valid` antes de `@RequestBody`, o no reiniciaste la aplicación tras agregar el starter. No compila `jakarta.validation` → la dependencia no quedó en `dependencies` o tiene un error de escritura; cópiala del ejemplo.
 
 ### Tema 7: @RestControllerAdvice y ProblemDetail (RFC 9457) · Intermedio · 25 min
 
@@ -1232,6 +1277,14 @@ $ curl -s localhost:8080/pedidos/9
 
 El cliente ya sabe qué corregir: `cliente` y `valor`, con los mensajes en español. `TreeMap` ordena los campos por nombre para que la respuesta salga siempre igual. Como esta clase ya convierte todos los errores de Spring, la propiedad del ejemplo 1 sobra, pero no estorba.
 
+#### Comprueba que funciona
+
+1. Agrega `spring.mvc.problemdetails.enabled: true` a `application.yml`, reinicia y manda el pedido inválido. Debes ver: `Content-Type: application/problem+json` y `{"detail":"Invalid request content.","status":400,"title":"Bad Request"}`.
+2. Guarda `PedidoNoEncontradoException`, el nuevo servicio, el controlador y `ManejadorDeErrores`. Reinicia y ejecuta `curl -s -i localhost:8080/pedidos/9`. Debes ver: `HTTP/1.1 404` y `{"detail":"No existe el pedido 9","status":404,"title":"Pedido no encontrado"}`.
+3. Cambia `ManejadorDeErrores` como en el Ejemplo 3, reinicia y manda el pedido inválido. Debes ver: `"errores":{"cliente":"el cliente es obligatorio","valor":"el valor debe ser mayor que cero"}`.
+
+**Si no ves eso:** `/pedidos/9` sigue respondiendo `404` sin cuerpo → `ManejadorDeErrores` no tiene `@RestControllerAdvice` o quedó fuera de `co.reparto.api`. La respuesta no trae `errores` → el método reemplazado no tiene `@Override` con la firma exacta del ejemplo; cópialo completo.
+
 ### Tema 8: El error más común: 400 por JSON mal formado · Básico · 15 min
 
 #### Explicación
@@ -1305,3 +1358,12 @@ BUILD SUCCESSFUL in 11s
 ```
 
 `201` con el pedido creado. Este es el proyecto con el que empieza el capítulo 3, donde los pedidos dejan la memoria y pasan a PostgreSQL.
+
+#### Comprueba que funciona
+
+1. Manda el `POST` con la coma de más (`32000,}`). Debes ver: `HTTP/1.1 400` y `{"detail":"Failed to read request","status":400,"title":"Bad Request"}`.
+2. Manda el JSON correcto sin `-H 'Content-Type: application/json'`. Debes ver: `HTTP/1.1 415` y `"title":"Unsupported Media Type"`.
+3. Arregla las dos cosas y manda la petición completa. Debes ver: `HTTP/1.1 201` y `Location: /pedidos/3`.
+4. Ejecuta `./gradlew test`. Debes ver: `RepartoApiApplicationTests > contextLoads() PASSED` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** en Windows (PowerShell) el JSON llega roto → escribe `curl.exe` y comillas dobles escapadas, o usa Git Bash, como dice el «Para practicar» del capítulo. Sale `Location: /pedidos/4` u otro número → ya habías creado pedidos; reinicia con `dev` para empezar desde el 3.

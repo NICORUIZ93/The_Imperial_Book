@@ -2,8 +2,6 @@
 
 **Objetivo:** acomodar el contenido de tus componentes con CSS: medir cajas con el modelo de caja, poner elementos en fila o en columna con Flexbox, armar cuadrículas con CSS Grid, adaptar la página al celular con unidades y media queries, y reutilizar valores con variables CSS.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y especificaciones de CSS. Probado el 8 de diciembre de 2026 con Angular 22.3.2 y Chromium en una ventana de 1000 px de ancho (salvo donde se dice otra): cada ejemplo se construyó con `ng build` y cada medida que se menciona (anchos, posiciones, colores, columnas) se leyó en el navegador.
-
 Cada ejemplo trae el código completo de cada archivo que cambia: cópialo en tu proyecto `mi-primera-app` (capítulo 0), guarda y tu página debe verse como el resultado. El resultado muestra el contenido; el texto de abajo dice cómo queda acomodado, porque eso lo decide el CSS.
 
 ## Aprende construyendo
@@ -111,6 +109,14 @@ Dos cajas, cada una con `margin: 24px`.
 ```
 
 Entre las dos cajas quedan 24 px, no 48: cuando una caja va encima de otra, sus márgenes de arriba y abajo se juntan y gana el mayor.
+
+#### Comprueba que funciona
+
+1. Copia los tres archivos del ejemplo 1 y guarda. Abre F12 → Elements y pasa el mouse por `<div class="caja">`. Debes ver: un ancho de `240` px (200 de contenido, 32 de padding y 8 de borde).
+2. Agrega `box-sizing: border-box;` como en el ejemplo 2, guarda y repite. Debes ver: un ancho de `200` px.
+3. Copia el ejemplo 3 y guarda. Debes ver: «Pan de bono» y «Almojábana» en dos cajas, una encima de la otra, separadas por 24 px (el mismo espacio que queda arriba de la primera), no por 48.
+
+**Si no ves eso:** la caja ocupa todo el ancho de la página → el CSS no se aplica: revisa que `app.ts` tenga `styleUrl: './app.css'` y que la clase en el HTML diga `caja`, igual que en el CSS. En el paso 2 sigue en 240 → la línea quedó fuera de las llaves de `.caja`.
 
 ### Tema 2: Flexbox: display: flex y flex-direction · Básico · 20 min
 
@@ -223,6 +229,14 @@ Cada producto pide 150 px y la ventana mide 400 px. `app.html` queda igual que e
 
 Dos productos quedan arriba y la Mantecada baja a una segunda fila; los tres conservan su ancho (170 px con relleno y borde). Sin `flex-wrap: wrap`, los tres se aprietan en una fila de 120 px cada uno.
 
+#### Comprueba que funciona
+
+1. Copia el `app.html` y el `app.css` del ejemplo 1 y guarda. Debes ver: «Pan de bono», «Almojábana» y «Mantecada» en una sola fila, cada uno con su borde.
+2. Agrega `flex-direction: column;` como en el ejemplo 2. Debes ver: los tres uno debajo del otro, separados por el mismo espacio.
+3. Copia el CSS del ejemplo 3, abre F12, toca el ícono de celular (Ctrl + Shift + M) y escribe 400 en el ancho. Debes ver: dos productos arriba y la Mantecada sola en una segunda fila.
+
+**Si no ves eso:** los tres salen uno debajo del otro en el paso 1 → `display: flex` quedó en `.producto` y no en `.vitrina`; va en el contenedor. En el paso 3 los tres siguen en una fila → falta `flex-wrap: wrap` o la ventana es más ancha que 400 px.
+
 ### Tema 3: Flexbox: justify-content y align-items · Básico · 20 min
 
 #### Explicación
@@ -300,6 +314,13 @@ Un encabezado con dos hijos.
 ```
 
 El nombre queda pegado a la izquierda y el menú pegado a la derecha. `space-between` pone todo el espacio libre entre los hijos.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Panadería La Espiga» en el centro de una franja crema, tanto a lo ancho como a lo alto.
+2. Copia el ejemplo 2 y guarda. Debes ver: «La Espiga» pegado a la izquierda y «Inicio · Productos · Pedidos» pegado a la derecha, en la misma línea.
+
+**Si no ves eso:** en el paso 1 el título queda centrado a lo ancho pero pegado arriba → falta `height: 200px` (sin altura extra no hay dónde centrar) o `align-items: center`. En el paso 2 el menú sale debajo del nombre → la clase del `<header>` no coincide con `.encabezado`.
 
 ### Tema 4: CSS Grid · Básico · 20 min
 
@@ -386,6 +407,13 @@ Solo cambia la línea de columnas. `app.html` queda igual que en el ejemplo 1.
 
 `minmax(150px, 1fr)` pide columnas de al menos 150 px; `auto-fill`, tantas como quepan. En la ventana de 1000 px caben seis columnas de 154 px (los cuatro productos quedan en una fila); a 400 px, solo dos.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Pan de bono», «Almojábana» y «Mantecada» en una fila de tres columnas iguales, y «Roscón» solo debajo, en la primera columna.
+2. Cambia la línea de columnas por la del ejemplo 2 y guarda. Debes ver: en una ventana ancha, los cuatro productos en una sola fila. Con F12 en modo celular a 400 px, solo dos por fila.
+
+**Si no ves eso:** salen los cuatro uno debajo del otro → falta `display: grid` en `.catalogo` o la clase del `div` está mal escrita. En el paso 2 nada cambia → escribiste `auto-fill` o `minmax` con un error; cópialos tal cual, con la coma dentro de `minmax(150px, 1fr)`.
+
 ### Tema 5: Unidades: px, %, rem y vw · Básico · 15 min
 
 #### Explicación
@@ -466,6 +494,13 @@ Dos cajas dentro de una columna de 400 px: una mide `50%` y la otra `50vw`.
 ```
 
 La de `50%` mide 200 px, la mitad de la columna. La de `50vw` mide 500 px, la mitad de la ventana, y se sale de la columna. `%` se ajusta al contenedor; `vw`, no.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Abre F12 → Elements y pasa el mouse por el aviso. Debes ver: que ocupa la mitad del ancho de la página (en el ejemplo, `492` de 984 px) y la letra más grande que la normal.
+2. Copia el ejemplo 2 y guarda. Pasa el mouse por cada caja. Debes ver: la de «50%» con `200` px y la de «50vw» más ancha, saliéndose del borde de la columna.
+
+**Si no ves eso:** el aviso ocupa todo el ancho → el `%` quedó pegado a otra cosa o falta; debe ser `width: 50%;`. En el paso 2 las dos cajas miden igual → la segunda dice `50%` en vez de `50vw`.
 
 ### Tema 6: Media queries (diseño responsive) · Intermedio · 20 min
 
@@ -552,6 +587,14 @@ Lo mismo, escrito al revés: una columna por defecto y tres cuando hay espacio.
 ```
 
 Se ve igual que el ejemplo 1: tres columnas a 601 px o más, una a 600 px o menos. Así se escribe pensando primero en el celular («mobile first»).
+
+#### Comprueba que funciona
+
+1. Copia el CSS del ejemplo 1 (con el HTML del catálogo) y guarda, con la ventana ancha. Debes ver: tres columnas.
+2. Abre F12, toca el ícono de celular (Ctrl + Shift + M) y escribe 400 en el ancho. Debes ver: una sola columna, con los cuatro productos uno debajo del otro.
+3. Copia el CSS del ejemplo 2 y repite los pasos 1 y 2. Debes ver: lo mismo, tres columnas en ventana ancha y una a 400 px.
+
+**Si no ves eso:** a 400 px siguen las tres columnas → la media query quedó con un error (falta una llave de cierre o el paréntesis de `(max-width: 600px)`); revisa que cada `{` tenga su `}`. Sigue igual → el modo celular no está activo: el ícono debe verse azul.
 
 ### Tema 7: Variables CSS (custom properties) · Intermedio · 15 min
 
@@ -672,6 +715,14 @@ h2 {
 
 El primer «Pan de bono» sale café y el segundo verde. La regla `.verde` es de `App`, pero la variable baja hasta el `h2` de la tarjeta: las variables atraviesan la encapsulación.
 
+#### Comprueba que funciona
+
+1. Copia el `styles.css`, el `app.html` y el `app.css` del ejemplo 1 y guarda. Debes ver: «Panadería La Espiga» en café. Cambia `saddlebrown` por otro color en `styles.css` y el título cambia.
+2. Copia el ejemplo 2. Debes ver: el título café y «Pan fresco todos los días» en gris, por el respaldo.
+3. Copia el ejemplo 3. Debes ver: dos «Pan de bono»: el primero café y el segundo verde.
+
+**Si no ves eso:** el título sale negro en el paso 1 → el nombre de la variable no coincide; deben ser dos guiones y el mismo nombre en `:root` y en `var()`. En el paso 3 los dos salen verdes → olvidaste quitar la variable de `styles.css` o pusiste la clase `verde` en las dos etiquetas.
+
 ### Tema 8: El error más común · Básico · 15 min
 
 #### Explicación
@@ -783,3 +834,11 @@ La tarjeta sin `display: block` (el CSS del ejemplo 1), pero dentro de un conten
 ```
 
 Dentro de un `display: flex` (o `grid`), cada hijo pasa a ser una caja: la tarjeta mide 220 px aunque falte `display: block`. Si la mueves a otra página sin flex, el error aparece. Por eso escribe `display: block` en el `:host` de todo componente al que le des borde, ancho o margen.
+
+#### Comprueba que funciona
+
+1. Copia los archivos del ejemplo 1 y guarda. En la consola (F12) escribe `getComputedStyle(document.querySelector('app-tarjeta-producto')).display`. Debes ver: `'inline'`, y en la página un borde partido, no una caja de 200 px.
+2. Agrega `display: block;` como en el ejemplo 2 y guarda. Debes ver: un solo borde que rodea título y precio; al repetir el comando de la consola, ya no dice `'inline'`.
+3. Quita `display: block` y pon la tarjeta dentro de `.fila` como en el ejemplo 3. Debes ver: una sola caja otra vez, aunque falte `display: block`.
+
+**Si no ves eso:** la consola responde `null` o un error al leer → la etiqueta no está en la página o se llama distinto; revisa `<app-tarjeta-producto />` en `app.html`. Nada cambia en el paso 2 → `tarjeta-producto.css` no se guardó.

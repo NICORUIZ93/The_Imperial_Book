@@ -2,8 +2,6 @@
 
 **Objetivo:** que cada página se descargue solo cuando alguien la visita, y controlar quién entra o sale de una ruta: pedir sesión antes de ver la cuenta, avisar de cambios sin guardar, esconder el panel del administrador y tener los datos listos antes de mostrar una página.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió con Playwright, mirando qué archivos `.js` pide el navegador: `loadComponent` (con `.then` y con `export default`), `loadChildren`, los Lazy chunk files, `CanActivateFn`, `CanDeactivateFn` con `confirm()`, `CanMatchFn`, `ResolveFn` contra el servidor de práctica del capítulo 16, `ng g guard`, `ng g resolver` y el error de importar arriba una página perezosa.
-
 Cada ejemplo trae el código completo de los archivos que necesita: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como en el recuadro «Así se ve». Como en el capítulo 18, cada página lleva su HTML dentro del componente, con `template`. Cada componente nuevo se crea con `ng g c <nombre>`.
 
 ## Aprende construyendo
@@ -128,6 +126,15 @@ export const routes: Routes = [
 
 Funciona igual: si el archivo tiene un `export default`, Angular lo toma solo.
 
+#### Comprueba que funciona
+
+1. Deja `inicio.ts`, `productos.ts`, `app.routes.ts`, `app.ts` y `app.html` como en el ejemplo 1. Con `npm start` encendido, abre `http://localhost:4200/` y la pestaña Network de F12. Debes ver: «Bienvenido a La Espiga» y la descarga de `main-….js`.
+2. Toca «Productos». Debes ver: «Productos» y en Network un `chunk-….js` nuevo, la página de productos.
+3. Vuelve a Inicio y otra vez a Productos. Debes ver: ninguna descarga nueva en Network.
+4. Cambia `productos.ts` y `app.routes.ts` por los del ejemplo 2 (`export default`, sin `.then`). Debes ver: «Productos», igual que antes.
+
+**Si no ves eso:** Network no muestra el chunk nuevo → estaba abierta después de cargar: abre F12 primero, recarga en `/` y luego toca Productos. Si `app.routes.ts` todavía tiene `import { Productos }` arriba, el chunk no se separa: es el error del tema 9.
+
 ### Tema 2: loadChildren con un archivo de rutas · Intermedio · 20 min
 
 #### Explicación
@@ -215,6 +222,14 @@ export const routes: Routes = [
 
 Así se ve en `localhost:4200/cuenta/datos`; en `/cuenta` dice «Tienes 2 pedidos». En `cuenta.routes.ts` los `import` llevan `../` porque está en otra carpeta, y `path: ''` es `/cuenta` mismo. Al tocar Mi cuenta se descarga un solo chunk nuevo, que sirve para las dos páginas.
 
+#### Comprueba que funciona
+
+1. Crea `pedidos`, `datos` y `cuenta/cuenta.routes.ts`, y cambia `app.routes.ts` y `app.html` como en el ejemplo. Toca «Mi cuenta». Debes ver: «Tienes 2 pedidos».
+2. Toca «Mis datos». Debes ver: la dirección `localhost:4200/cuenta/datos` y «Ana Gómez, Bogotá».
+3. Recarga en `/`, abre la pestaña Network de F12 y toca «Mi cuenta» y luego «Mis datos». Debes ver: un solo chunk nuevo, al tocar «Mi cuenta».
+
+**Si no ves eso:** la terminal dice que no encuentra `../pedidos/pedidos` → `cuenta.routes.ts` no quedó dentro de la carpeta `src/app/cuenta`. La página queda en blanco al entrar a `/cuenta` → el nombre en `.then(m => m.CUENTA_ROUTES)` no es igual al que exporta `cuenta.routes.ts`.
+
 ### Tema 3: Los Lazy chunks en ng build · Básico · 10 min
 
 #### Explicación
@@ -276,6 +291,13 @@ chunk-M2U3VATI.js   | productos     | 303 bytes |               303 bytes
 ```
 
 Aparece Lazy chunk files, con una fila por cada grupo perezoso. El chunk sin nombre (`-`) es el código de Angular, separado de `main`. Estas páginas son diminutas, así que el total inicial casi no cambia; con páginas grandes, la diferencia se nota. Los nombres de los archivos cambian en cada compilación.
+
+#### Comprueba que funciona
+
+1. Pon el `app.routes.ts` del ejemplo 1 (todo con `component`) y ejecuta `ng build`. Debes ver: solo la tabla `Initial chunk files`, sin `Lazy chunk files`.
+2. Vuelve a los archivos del tema 2 y ejecuta `ng build` otra vez. Debes ver: una tabla `Lazy chunk files` con las filas `cuenta-routes` y `productos`.
+
+**Si no ves eso:** `ng build` dice que no encuentra el proyecto → ejecútalo en la carpeta que tiene `angular.json`. Falta la fila `productos` en el paso 2 → `app.routes.ts` todavía tiene `import { Productos }` arriba. Los nombres de archivo (`chunk-….js`) y los tamaños no serán idénticos a los del ejemplo: lo que importa son las filas.
 
 ### Tema 4: Guards funcionales: CanActivateFn · Intermedio · 20 min
 
@@ -384,6 +406,14 @@ Con el mismo código, abre la pestaña Network de F12 y toca Mi cuenta sin sesi�
 <button>Entrar</button>
 ```
 
+#### Comprueba que funciona
+
+1. Crea `sesion.ts`, `sesion-guard.ts` y `entrar`, y cambia `app.routes.ts` (ejemplo 1). Recarga y toca «Mi cuenta». Debes ver: la dirección `/entrar`, el título «Entrar» y el botón «Entrar».
+2. Toca el botón «Entrar». Debes ver: la dirección `/cuenta` y «Tienes 2 pedidos».
+3. Recarga la página (la sesión vuelve a `false`), abre Network en F12 y toca «Mi cuenta». Debes ver: terminas en `/entrar`, pero aparece la descarga del chunk `cuenta-routes`.
+
+**Si no ves eso:** entras a la cuenta sin sesión → el guard no está en la ruta: revisa `canActivate: [sesionGuard]` en la ruta `cuenta`. El botón «Entrar» no te lleva a `/cuenta` → `entrar.ts` debe activar la sesión antes de `navigateByUrl('/cuenta')`.
+
 ### Tema 5: CanDeactivateFn · Intermedio · 15 min
 
 #### Explicación
@@ -465,6 +495,14 @@ export const routes: Routes = [
 ```
 
 Escribe «Sin azúcar» y toca Inicio: el navegador pregunta «Tienes cambios sin guardar. ¿Salir de todos modos?». Con Cancelar te quedas en `/pedido`, como en el recuadro; con Aceptar vas a Inicio. Si tocas Guardar antes, sales sin pregunta.
+
+#### Comprueba que funciona
+
+1. Crea `pedido` y `cambios-guard.ts`, y cambia `app.routes.ts` y `app.html` como en el ejemplo. Abre «Tu pedido», escribe «Sin azúcar» y toca «Inicio». Debes ver: el navegador pregunta «Tienes cambios sin guardar. ¿Salir de todos modos?».
+2. Toca Cancelar. Debes ver: sigues en `/pedido`.
+3. Toca «Guardar» y luego «Inicio». Debes ver: vas a «Bienvenido a La Espiga» sin ninguna pregunta.
+
+**Si no ves eso:** sales sin pregunta aunque escribiste → falta `canDeactivate: [cambiosGuard]` en la ruta `pedido`, o el `<input>` no tiene `(input)="sinGuardar.set(true)"`. La terminal marca que `sinGuardar` no existe → el guard debe ser `CanDeactivateFn<Pedido>`, con el componente entre `< >`.
 
 ### Tema 6: CanMatchFn · Intermedio · 15 min
 
@@ -580,6 +618,13 @@ export class App {
 ```
 
 Así se ve al tocar Admin sin ser admin, y en la pestaña Network no se pide ningún chunk. Vuelve a Inicio, toca «Soy admin» y luego Admin: ahora sí se descarga el chunk y aparece «Panel del administrador».
+
+#### Comprueba que funciona
+
+1. Crea `admin-guard.ts`, `admin` y `no-encontrada`, y cambia `sesion.ts`, `app.routes.ts`, `app.ts` y `app.html` como en el ejemplo. Abre Network en F12 y toca «Admin». Debes ver: «Esa página no existe» y ningún chunk nuevo en Network.
+2. Vuelve a Inicio, toca «Soy admin» y luego «Admin». Debes ver: se descarga un chunk y aparece «Panel del administrador».
+
+**Si no ves eso:** en el paso 1 la página queda en blanco con `NG04002` en la consola → falta la ruta `'**'` al final de la lista. En el paso 2 sigue «Esa página no existe» → recargaste la página y la sesión volvió a `false`: toca «Soy admin» sin recargar.
 
 ### Tema 7: Resolvers: ResolveFn · Intermedio · 20 min
 
@@ -735,6 +780,14 @@ Con el código del ejemplo 1, escribe en la barra `localhost:4200/productos/99`,
 
 El servidor responde `GET /api/productos/99 -> 404`, la consola muestra un `ERROR` y el router cancela la navegación: la página de detalle nunca aparece. Por eso el resolver sirve cuando los datos casi siempre llegan; si pueden faltar, usa `httpResource` en la página (capítulo 16) y muestra el error.
 
+#### Comprueba que funciona
+
+1. Enciende el servidor de práctica (`node api/servidor.mjs`). Crea `producto-resolver.ts` y cambia `detalle.ts`, `productos.ts`, `app.routes.ts` y `app.config.ts` como en el ejemplo 1. Entra a Productos y toca «Almojábana». Debes ver: «Almojábana: 2200».
+2. Cambia el resolver por el del ejemplo 2 (`?espera=800`) y toca otra vez «Almojábana» desde la lista. Debes ver: durante casi un segundo la dirección sigue en `/productos` con la lista; luego aparecen `/productos/2` y «Almojábana: 2200» a la vez.
+3. Escribe en la barra `localhost:4200/productos/99`. Debes ver: solo el menú, un `ERROR` en la consola y en la terminal del servidor `GET /api/productos/99 -> 404`.
+
+**Si no ves eso:** la página de detalle nunca aparece y la terminal del servidor no muestra nada → el servidor está apagado. La terminal de `npm start` dice que falta el input `producto` → `app.config.ts` necesita `withComponentInputBinding()` y la clave de `resolve` debe llamarse `producto`, igual que el input.
+
 ### Tema 8: ng g guard y ng g resolver · Básico · 10 min
 
 #### Explicación
@@ -815,6 +868,13 @@ export const productoResolver: ResolveFn<boolean> = (route, state) => {
 ```
 
 El tipo viene como `ResolveFn<boolean>`: cámbialo por lo que traiga, como `ResolveFn<Producto>` en el tema 7.
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng g guard admin --implements CanMatch`. Debes ver: `CREATE src/app/admin-guard.spec.ts` y `CREATE src/app/admin-guard.ts`, y en el archivo `export const adminGuard: CanMatchFn = (route, segments) => {`.
+2. Ejecuta `ng g resolver producto`. Debes ver: `CREATE src/app/producto-resolver.ts` y dentro `ResolveFn<boolean>`.
+
+**Si no ves eso:** el comando responde que el archivo ya existe → lo creaste en los temas 6 o 7: bórralo o usa otro nombre, por ejemplo `ng g guard admin2 --implements CanMatch`. Si `ng g guard` se queda esperando una respuesta, olvidaste `--implements`: elige el tipo con las flechas y Enter.
 
 ### Tema 9: El error más común: importar arriba la página perezosa · Básico · 10 min
 
@@ -907,3 +967,11 @@ $ ng build
 ```
 
 El nombre dentro de `.then(m => m.…)` debe ser igual al de la clase exportada.
+
+#### Comprueba que funciona
+
+1. Con las páginas del tema 1, cambia `app.routes.ts` por el del ejemplo 1 y ejecuta `ng build`. Debes ver: en `Lazy chunk files` la fila `productos` con `65 bytes`, sin ningún aviso.
+2. Cambia `app.routes.ts` por el del ejemplo 2 (con `redirectTo`) y ejecuta `ng build`. Debes ver: la fila `productos` vuelve a `303 bytes`.
+3. Escribe `m.Producto` (sin la s) dentro del `.then` y ejecuta `ng build`. Debes ver: `✘ [ERROR] TS2551: Property 'Producto' does not exist on type…` con `Did you mean 'Productos'?`. Vuelve a poner la s.
+
+**Si no ves eso:** los tamaños de tu tabla no son 65 y 303 → tu `productos.ts` no es exactamente el del tema 1; lo que importa es que en el paso 1 la fila quede casi vacía y en el paso 2 vuelva a crecer. Sin `ng build`, `npm start` no muestra esta tabla: hay que ejecutar `ng build`.

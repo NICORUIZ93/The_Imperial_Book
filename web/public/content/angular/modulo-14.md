@@ -2,8 +2,6 @@
 
 **Objetivo:** pedirle a Angular lo que un componente necesita con `inject()`, decidir qué entrega Angular con proveedores (`useClass`, `useValue`, `useFactory`) e `InjectionToken`, y entender cuándo se comparte una copia y cuándo cada componente tiene la suya.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador mirando la consola y se tocaron sus botones; lo que muestra cada resultado es lo que se vio, y el aviso DEPRECATED y los errores NG0203 y NG0201 son los que dio la consola.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado. Para que se lean más fácil, los componentes de este capítulo tienen la plantilla dentro del mismo archivo, en `template`.
 
 ## Aprende construyendo
@@ -130,6 +128,13 @@ export class Vitrina {
 
 La vitrina usa todo lo que trae el servicio que recibió.
 
+#### Comprueba que funciona
+
+1. Crea `precios.ts` y `vitrina.ts` del ejemplo 1, cambia `app.ts` y `app.html`, guarda y, con `npm start` encendido, abre `http://localhost:4200`. Debes ver: «Pan de bono: 2500».
+2. Agrega el método `almojabana()` al servicio y la segunda línea a la vitrina (ejemplo 2). Guarda. Debes ver: «Pan de bono: 2500» y debajo «Almojábana: 2200», sin haber tocado `app.ts`.
+
+**Si no ves eso:** la página queda en blanco → falta `imports: [Vitrina]` en `app.ts` o el HTML no dice `<app-vitrina />`. La terminal marca que no encuentra `Service` → tu proyecto no es Angular 22: usa `@Injectable({ providedIn: 'root' })`, que se ve en el capítulo siguiente.
+
 ### Tema 2: inject() · Básico · 15 min
 
 #### Explicación
@@ -227,6 +232,13 @@ export class Vitrina {
 
 `Cajero` pide `Precios` con `inject()` en un campo, igual que un componente. `private` hace que solo el cajero lo use.
 
+#### Comprueba que funciona
+
+1. Cambia `vitrina.ts` por el del ejemplo 1, guarda y abre la consola del navegador (F12, pestaña Console). Debes ver: «Pan de bono: 2500» en la página y `Precio del pan: 2500` en la consola.
+2. Crea `cajero.ts` y cambia `vitrina.ts` por los del ejemplo 2. Guarda. Debes ver: «Pan de bono: 2500» y «Tres panes: 7500».
+
+**Si no ves eso:** la consola sale vacía → recarga con F5 con la consola abierta, porque el mensaje sale una sola vez al crear el componente. La terminal marca que no encuentra `inject` en `cajero.ts` → agrégalo al `import { Service, inject } from '@angular/core'`.
+
 ### Tema 3: Proveedores: useClass · Intermedio · 20 min
 
 #### Explicación
@@ -318,6 +330,14 @@ export class PreciosNavidad extends Precios {
 ```
 
 La página funciona, pero la consola avisa: `DEPRECATED: DI is instantiating a token "PreciosNavidad" that inherits its @Injectable decorator but does not provide one itself.` Heredar el decorador de `Precios` dejará de funcionar en una versión futura. Con `@Injectable()`, como en el ejemplo 1, el aviso desaparece.
+
+#### Comprueba que funciona
+
+1. Cambia `precios.ts` y `app.config.ts` por los del ejemplo 1, sin tocar `vitrina.ts`. Guarda. Debes ver: «Pan de bono: 2000».
+2. Quita `@Injectable()` de `PreciosNavidad` (ejemplo 2), guarda y abre la consola (F12). Debes ver: la página sigue con «Pan de bono: 2000» y la consola avisa `DEPRECATED: DI is instantiating a token "PreciosNavidad" that inherits its @Injectable decorator…`.
+3. Vuelve a poner `@Injectable()`. Debes ver: el aviso desaparece al recargar.
+
+**Si no ves eso:** sigue saliendo 2500 → el proveedor `{ provide: Precios, useClass: PreciosNavidad }` no quedó dentro de la lista `providers` de `app.config.ts`, o no guardaste ese archivo. La terminal pide `override` → falta esa palabra delante de `pan()` en `PreciosNavidad`.
 
 ### Tema 4: InjectionToken y useValue · Intermedio · 15 min
 
@@ -464,6 +484,13 @@ export class Encabezado {
 
 `<number>` dice que este token entrega un número. Cada token es una etiqueta distinta, con su propio valor.
 
+#### Comprueba que funciona
+
+1. Crea `tokens.ts` y `encabezado.ts`, y cambia `app.config.ts`, `app.ts` y `app.html` como en el ejemplo 1. Guarda. Debes ver: el título «Panadería La Espiga».
+2. Agrega `PEDIDO_MINIMO` en `tokens.ts`, su `useValue: 5000` en `app.config.ts` y la línea en `encabezado.ts` (ejemplo 2). Debes ver: «Pedido mínimo: 5000» bajo el título.
+
+**Si no ves eso:** la página queda en blanco y la consola (F12) dice `NG0201: No provider found for` → el token no tiene su línea `{ provide: ..., useValue: ... }` en `app.config.ts` (es el error del tema 8). Sale el título pero no el pedido mínimo → no guardaste `encabezado.ts` o le falta `PEDIDO_MINIMO` en su `import`.
+
 ### Tema 5: useFactory · Intermedio · 15 min
 
 #### Explicación
@@ -580,6 +607,13 @@ export class Encabezado {
 ```
 
 `providedIn: 'root'` y `factory` le dicen a Angular qué entregar sin tocar `app.config.ts`. 2500 + 2500 × 0,19 = 2975.
+
+#### Comprueba que funciona
+
+1. Cambia `tokens.ts`, `app.config.ts` y `encabezado.ts` por los del ejemplo 1. Guarda. Debes ver: «Panadería La Espiga» y debajo «Bienvenido a Panadería La Espiga».
+2. Cambia `tokens.ts` y `encabezado.ts` por los del ejemplo 2, sin tocar `app.config.ts`. Debes ver: «Pan de bono con IVA: 2975».
+
+**Si no ves eso:** la terminal marca que no encuentra `inject` en `app.config.ts` → agrégalo al `import` de `@angular/core` de ese archivo. En el ejemplo 2, si la página queda en blanco, `app.config.ts` todavía importa `SALUDO` de `tokens.ts`, que ya no existe: déjalo como en el ejemplo 1 del tema 4.
 
 ### Tema 6: Jerarquía de inyectores · Intermedio · 20 min
 
@@ -745,6 +779,14 @@ export class App {}
 
 El encabezado recibe el nombre de la raíz. La sucursal encuentra `NOMBRE_TIENDA` primero en su propio inyector y no sigue buscando.
 
+#### Comprueba que funciona
+
+1. Crea `contador.ts` y `caja.ts`, cambia `app.ts` y `app.html` (ejemplo 1), guarda y toca dos veces la primera caja. Debes ver: «Vendidos: 2» en las dos cajas.
+2. Agrega `providers: [Contador]` a `caja.ts` (ejemplo 2), guarda (la página se recarga) y toca dos veces la primera caja. Debes ver: «Vendidos: 2» en la primera y «Vendidos: 0» en la segunda.
+3. Crea `sucursal.ts` y cambia `app.ts` y `app.html` como en el ejemplo 3. Debes ver: «Panadería La Espiga» y debajo «La Espiga Chapinero».
+
+**Si no ves eso:** en el paso 2 las dos siguen igual → no guardaste `caja.ts` o pusiste `providers` en `app.ts` en vez de en `Caja`. En el paso 3 la página queda en blanco → `app.config.ts` debe tener el `NOMBRE_TIENDA` del ejemplo 1 del tema 4.
+
 ### Tema 7: Inyección por constructor · Básico · 10 min
 
 #### Explicación
@@ -873,6 +915,14 @@ Con los mismos dos clics:
 ```
 
 La página es idéntica. Se borró el constructor y se agregó `inject` al `import` de `@angular/core`.
+
+#### Comprueba que funciona
+
+1. Cambia `vitrina.ts` por el del ejemplo 1 (constructor), guarda. Debes ver: «Pan de bono: 2500», igual que con `inject()`.
+2. Cambia `contador.ts` y `vitrina.ts` por los del ejemplo 2 y toca «Vender» dos veces. Debes ver: «Vendidos: 2».
+3. Cambia `vitrina.ts` por el del ejemplo 3 (con `inject()`) y repite los dos clics. Debes ver: la misma página, «Vendidos: 2».
+
+**Si no ves eso:** la terminal dice que `precios` no existe en la plantilla → te faltó `private` o `protected` delante del parámetro: sin esa palabra no se crea el campo. En el ejemplo 3, si sale un error con `contador`, quedó el constructor viejo junto a los campos nuevos: bórralo.
 
 ### Tema 8: El error más común: NG0203 · Básico · 10 min
 
@@ -1034,3 +1084,12 @@ export const appConfig: ApplicationConfig = {
 <h1>Panadería La Espiga</h1>
 <p>Teléfono: 601 555 0101</p>
 ```
+
+#### Comprueba que funciona
+
+1. Crea `boton-vender.ts` del ejemplo 1, cambia `app.ts` y `app.html`, abre la consola (F12) y toca «Vender». Debes ver: nada cambia en la página y la consola dice `` ERROR RuntimeError: NG0203: The `_Contador` token injection failed. ``
+2. Cambia `boton-vender.ts` por el del ejemplo 2 y toca «Vender» dos veces. Debes ver: «Vendidos: 2» y la consola sin errores nuevos.
+3. Deja `app.ts`, `app.html` y `app.config.ts` como en el ejemplo 1 del tema 4, y cambia `tokens.ts` y `encabezado.ts` por los del ejemplo 3. Debes ver: la página en blanco y en la consola `` NG0201: No provider found for `InjectionToken TELEFONO`. ``
+4. Cambia `app.config.ts` por el del ejemplo 3, con la línea de `TELEFONO`. Debes ver: «Panadería La Espiga» y «Teléfono: 601 555 0101».
+
+**Si no ves eso:** no aparece NG0203 → el `inject()` quedó en un campo o en el constructor, no dentro de `vender()`. La consola muestra errores de antes → bórrala con el ícono de limpiar y recarga con F5 antes de tocar el botón.

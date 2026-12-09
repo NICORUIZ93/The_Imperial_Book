@@ -2,8 +2,6 @@
 
 **Objetivo:** armar formularios con `FormControl`, `FormGroup` y `FormArray`, ponerles reglas con `Validators` y con validadores propios, y mostrar cada error solo cuando corresponde.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build` y se recorrió en el navegador con Playwright (escribir, salir de un campo, tocar botones, limpiar, agregar y quitar productos); lo que muestra cada resultado es lo que se vio, y el error NG8002 es el que dio el compilador.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -119,6 +117,14 @@ Después de cambiar el 1 por un 3:
 ```
 
 El valor inicial (`1`) le dice a TypeScript que el control guarda números.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, guarda y, con `npm start` encendido, abre `http://localhost:4200`. Escribe «Ana» en el campo. Debes ver: «Hola, Ana», letra por letra mientras escribes.
+2. Cambia `app.html` por el del ejemplo 2, borra el campo y toca «Poner Ana». Debes ver: el campo se llena con «Ana» y el párrafo dice «Hola, Ana».
+3. Cambia al ejemplo 3 y pon un 3 en el campo de número. Debes ver: «Unidades: 3».
+
+**Si no ves eso:** `ng build` o `npm start` muestran `NG8002: Can't bind to 'formControl'` → falta `ReactiveFormsModule` en `imports` (es el error del tema 8). El párrafo no cambia al escribir → el `<input>` debe tener `[formControl]="nombre"`, con corchetes.
 
 ### Tema 2: FormGroup · Básico · 15 min
 
@@ -273,6 +279,14 @@ Después de escribir «Ana» y tocar «Enviar»:
 
 Un `<button>` dentro de un `<form>` envía el formulario. `(ngSubmit)` atrapa ese envío y corre `enviar()` sin recargar la página.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y escribe «Ana» y «ana@correo.com». Debes ver: «Pedido de Ana» y «Te escribiremos a ana@correo.com».
+2. Cambia al ejemplo 2 y escribe lo mismo. Debes ver: `{ "nombre": "Ana", "correo": "ana@correo.com" }`.
+3. Cambia al ejemplo 3, escribe «Ana» y toca «Enviar». Debes ver: «Pedido recibido para Ana», sin que la página se recargue.
+
+**Si no ves eso:** la consola (F12) dice que no encuentra un control con ese nombre → el `formControlName` del HTML no es igual al de la clase (`nombre`, `correo`). En el paso 3 la página se recarga y el mensaje no aparece → falta `ReactiveFormsModule` en `imports` o el `(ngSubmit)` no está en la etiqueta `<form>`.
+
 ### Tema 3: FormBuilder y NonNullableFormBuilder · Básico · 15 min
 
 #### Explicación
@@ -403,6 +417,14 @@ Al abrir la página, con el campo vacío:
 ```
 
 `Validators.required` exige que el campo no esté vacío. Al escribir algo, el párrafo cambia a `true`. Las reglas son el tema 4.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y toca «Limpiar». Debes ver: el campo vacío y `{ "nombre": null }`.
+2. Cambia `app.ts` por el del ejemplo 2, escribe «Mantecada» y toca «Limpiar». Debes ver: el campo vuelve a «Pan de bono» y `{ "nombre": "Pan de bono" }`.
+3. Cambia al ejemplo 3. Debes ver al abrir: «¿Está bien? false». Escribe algo: debe cambiar a `true`.
+
+**Si no ves eso:** sale `null` en el paso 2 → el `inject` sigue pidiendo `FormBuilder`; debe ser `NonNullableFormBuilder`, también en el `import`. La terminal dice que no encuentra la tubería `json` → falta `JsonPipe` en `imports`.
 
 ### Tema 4: Validators · Básico · 20 min
 
@@ -542,6 +564,14 @@ Después de escribir «Ana» y el celular «123»:
 
 Con «3001234567» el celular queda en `null` y el grupo en `true`. Como el celular no lleva `required`, vacío también es válido.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver al abrir: «Errores: { "required": true }». Escribe «Ana»: debe cambiar a «Errores: null».
+2. Cambia `app.ts` por el del ejemplo 2 y escribe «An». Debes ver: `{ "minlength": { "requiredLength": 3, "actualLength": 2 } }`.
+3. Cambia al ejemplo 3, escribe «Ana» y el celular «123». Debes ver: el error `pattern` del celular y «¿Se puede pedir? false». Cambia el celular por «3001234567»: debe decir `true`.
+
+**Si no ves eso:** `minLength` no aparece → las dos reglas deben ir dentro de una lista: `['', [Validators.required, Validators.minLength(3)]]`. El celular correcto sigue con error → el patrón debe ser `/^3\d{9}$/`, con `^` y `$`, y el número no puede tener espacios.
+
 ### Tema 5: Mostrar errores: touched, invalid y hasError · Básico · 15 min
 
 #### Explicación
@@ -655,6 +685,14 @@ Después de escribir «ana@» y salir del campo:
 ```
 
 Vacío diría «El correo es obligatorio»; con «ana@correo.com» no sale ningún mensaje.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver al abrir, sin tocar nada: «Revisa el correo».
+2. Cambia `app.html` por el del ejemplo 2 y recarga. Debes ver: ningún mensaje. Haz clic en el campo y luego afuera: debe aparecer «Revisa el correo».
+3. Cambia `app.html` por el del ejemplo 3, escribe «ana@» y sal del campo. Debes ver: «Correo no válido». Con «ana@correo.com» no debe salir ningún mensaje.
+
+**Si no ves eso:** en el paso 2 el mensaje no aparece al salir → hiciste clic dentro del campo pero no afuera: `touched` cambia solo cuando el campo pierde el foco. Con «ana@» no sale ningún mensaje → falta `Validators.email` en la lista de reglas del correo.
 
 ### Tema 6: FormArray · Intermedio · 20 min
 
@@ -828,6 +866,14 @@ Después de agregar «Almojábana» y tocar el primer «Quitar»:
 
 `type="button"` evita que «Quitar» envíe el formulario: solo corre `quitar($index)`.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver: un campo con «Pan de bono» y «Productos: 1».
+2. Cambia al ejemplo 2, toca «Agregar producto» y escribe «Almojábana» en el campo nuevo. Debes ver: «Productos: 2» y «Pan de bono,Almojábana».
+3. Cambia al ejemplo 3, agrega «Almojábana» y toca el primer «Quitar». Debes ver: solo el campo «Almojábana», «Productos: 1» y «Almojábana».
+
+**Si no ves eso:** la consola (F12) dice que no encuentra un control → falta `formArrayName="productos"` en el `<div>` o el input no usa `[formControlName]="$index"`. «Quitar» recarga la página → al botón le falta `type="button"`.
+
 ### Tema 7: Validadores propios tipados: ValidatorFn · Intermedio · 20 min
 
 #### Explicación
@@ -938,6 +984,13 @@ Después de cambiar la cantidad a 30:
 
 `maximo(24)` crea una regla nueva con el 24 adentro; con otra cantidad, `maximo(12)` sirve igual.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y escribe tres espacios en el campo. Debes ver: «La nota no puede ser solo espacios».
+2. Cambia al ejemplo 2 y pon 30 en la cantidad. Debes ver: «Máximo 24 unidades (pediste 30)».
+
+**Si no ves eso:** el mensaje nunca sale → el nombre en `hasError('soloEspacios')` debe ser idéntico a la clave que devuelve la función, `{ soloEspacios: true }`. La terminal marca un error de tipos en la función → debe devolver `ValidationErrors | null`, nunca `false` ni `undefined`.
+
 ### Tema 8: El error más común: olvidar ReactiveFormsModule · Básico · 10 min
 
 #### Explicación
@@ -1028,3 +1081,11 @@ Después de escribir «Ana»:
 ```
 
 Si ves NG8002 con `formGroup`, `formControl` o `formControlName`, revisa primero `imports` del componente de ese HTML.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 (con `imports: []`) y ejecuta `ng build`. Debes ver: `✘ [ERROR] NG8002: Can't bind to 'formGroup' since it isn't a known property of 'form'.`, que señala `src/app/app.html:1:6`.
+2. Agrega `ReactiveFormsModule` al `import` y a `imports` (ejemplo 2) y ejecuta `ng build` otra vez. Debes ver: el error desaparece.
+3. Con `npm start`, escribe «Ana». Debes ver: «Pedido de Ana».
+
+**Si no ves eso:** sigue NG8002 → lo pusiste en el `import` de arriba pero no en la lista `imports: [...]` del `@Component`: van las dos cosas. La terminal dice que no encuentra `ReactiveFormsModule` → se importa de `@angular/forms`, igual que `FormGroup`.

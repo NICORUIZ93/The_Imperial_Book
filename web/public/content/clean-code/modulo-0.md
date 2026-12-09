@@ -2,8 +2,6 @@
 
 **Objetivo:** distinguir código sucio de código limpio en un programa real de Reparto, entender por qué leer cuesta más que escribir, reconocer la deuda técnica, aplicar la regla del boy scout y dejar listo Java 25 para ejecutar cada ejemplo del curso.
 
-**Fuente:** ideas de Robert C. Martin («Clean Code», capítulo 1) y documentación oficial de Java 25 (el lanzador `java` de archivos fuente). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada programa se ejecutó con `java Archivo.java` y `javac`; las salidas y los errores son los reales.
-
 **Para practicar:** crea una carpeta `reparto` en tu escritorio, ábrela en tu editor, crea el archivo que diga cada ejemplo (por ejemplo `Reparto.java`), copia el código completo y en la terminal ejecuta `java Reparto.java`. Debe salir lo mismo que en el bloque de salida. El tema 5 explica cómo instalar Java 25 si aún no lo tienes.
 
 ## Aprende construyendo
@@ -90,6 +88,14 @@ $ java Reparto.java
 
 La salida es idéntica a la del ejemplo 1: limpiar no cambió lo que hace el programa. Ahora `calcularTarifa(10, true)` se lee solo: 10 kilos, express.
 
+#### Comprueba que funciona
+
+1. En tu carpeta `reparto`, guarda el código del ejemplo 1 como `Reparto.java` y ejecuta `java Reparto.java`. Debes ver: `6200` y, en la línea de abajo, `21000`.
+2. Borra todo el archivo, pega el ejemplo 2 (el limpio), guarda y ejecuta otra vez `java Reparto.java`. Debes ver: las mismas dos líneas, `6200` y `21000`. Que no cambie nada es justo lo que demuestra que limpiar no alteró el programa.
+
+**Si no ves eso:** la terminal no está parada en la carpeta `reparto` → entra con `cd` hasta la carpeta donde guardaste `Reparto.java` y repite. Si salen los números del intento anterior, el archivo no quedó guardado → guarda con Ctrl+S antes de ejecutar.
+
+
 ### Tema 2: El costo de leer frente a escribir · Básico · 10 min
 
 #### Explicación
@@ -167,6 +173,14 @@ $ java Reparto.java
 ```
 
 Sale 11400 = 7400 + 4000. Con `esExpress` ya no hay número que adivinar: `true` o `false`.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (el que llama `c(2, 3)`) como `Reparto.java` y ejecuta `java Reparto.java`. Debes ver: `7400`, sin ningún mensaje de error. Ese silencio es el problema: el envío no se cobró como express.
+2. Cambia el archivo por el ejemplo 2, guarda y ejecuta. Debes ver: `11400`. La diferencia, 4000, es el recargo express que el número 3 se había saltado.
+
+**Si no ves eso:** si en el paso 2 sigue saliendo `7400`, el archivo todavía tiene el código del ejemplo 1 → pega el ejemplo 2 completo y guarda. Si sale `7400` en los dos pasos, en el ejemplo 2 quedó `false` en vez de `true` → la llamada debe ser `calcularTarifa(2, true)`.
+
 
 ### Tema 3: Deuda técnica · Básico · 15 min
 
@@ -258,6 +272,14 @@ Diferencia: 0
 ```
 
 La diferencia es 0. El próximo cambio de tarifa se hace en una sola línea (`TARIFA_BASE`) y llega a los dos métodos.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 como `Reparto.java` y ejecuta `java Reparto.java`. Debes ver: `Envío: 17500`, `Devolución: 17000` y `Diferencia: 500`. Esos 500 son el interés de la deuda.
+2. Reemplaza el archivo por el ejemplo 2, guarda y ejecuta. Debes ver: `Envío: 17500`, `Devolución: 17500` y `Diferencia: 0`. Con la fórmula en un solo método, las dos tarifas ya no pueden separarse.
+
+**Si no ves eso:** si en el paso 2 la diferencia sigue en 500, quedó una fórmula copiada dentro de `tarifaDevolucion` → ese método debe tener solo `return tarifaPorPeso(kilos);`. Si las tildes de «Envío» y «Devolución» salen como símbolos raros, es la codificación de la consola de Windows → los números siguen siendo válidos para comparar.
+
 
 ### Tema 4: La regla del boy scout · Básico · 10 min
 
@@ -362,6 +384,15 @@ $ java Reparto.java
 
 El envío de 3 kilos sigue en 12600. El de 35 kilos paga 5000 + 42000 + 8000 = 55000.
 
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (el método `t`) y ejecuta `java Reparto.java`. Debes ver: `12600`. Anótalo: es la salida que no debe cambiar.
+2. Cambia el archivo por el ejemplo 2 (solo renombrado), guarda y ejecuta. Debes ver: otra vez `12600`. Así compruebas que limpiaste sin cambiar el comportamiento.
+3. Cambia por el ejemplo 3 (con el recargo por sobrepeso), guarda y ejecuta. Debes ver: `12600` y debajo `55000`. La primera línea demuestra que lo viejo sigue igual; la segunda, que la regla nueva funciona.
+
+**Si no ves eso:** si en el paso 3 la segunda línea es `47000`, falta la línea del `if (kilos > PESO_MAXIMO_SIN_RECARGO)` → cópiala de nuevo. Si el paso 2 da otro número, cambiaste algo más que los nombres → vuelve a copiar el ejemplo 2 tal cual.
+
+
 ### Tema 5: Preparar el entorno: JDK 25 y el editor · Básico · 20 min
 
 #### Explicación
@@ -425,6 +456,15 @@ Reparto listo para despachar
 3. Abre la terminal de VS Code (View → Terminal) y ejecuta `java Hola.java`: sale lo mismo del ejemplo 2.
 4. En IntelliJ IDEA: New Project, elige el JDK 25, crea la clase `Hola` dentro de `src` y presiona el botón verde junto a `main`.
 
+#### Comprueba que funciona
+
+1. Abre una terminal nueva y escribe `java -version`. Debes ver: una primera línea con el número 25, como `openjdk version "25.0.5.1"`. Las otras dos líneas cambian según quién empaquetó tu JDK.
+2. Guarda `Hola.java` en tu carpeta `reparto` y ejecuta `java Hola.java`. Debes ver: `Reparto listo para despachar`.
+3. Abre la carpeta en VS Code, abre su terminal (View → Terminal) y ejecuta de nuevo `java Hola.java`. Debes ver: la misma línea, `Reparto listo para despachar`.
+
+**Si no ves eso:** si la terminal dice que no reconoce `java`, la abriste antes de instalar → ciérrala y abre una nueva; en Windows, si sigue igual, reinstala marcando la opción que agrega Java al PATH. Si la versión dice 17 o 21, hay un JDK viejo primero en el PATH → desinstálalo o pon el 25 antes.
+
+
 ### Tema 6: El error más común: ejecutar el archivo equivocado · Básico · 10 min
 
 #### Explicación
@@ -478,3 +518,11 @@ Reparto listo para despachar
 ```
 
 `javac` creó `Hola.class`; por eso el segundo `java Hola` ya funciona.
+
+#### Comprueba que funciona
+
+1. En una carpeta donde solo esté `Hola.java` (sin ningún `Hola.class`), ejecuta `java Hola`. Debes ver: `Error: Could not find or load main class Hola` y debajo `Caused by: java.lang.ClassNotFoundException: Hola`.
+2. Ahora ejecuta `java Hola.java`, con la extensión. Debes ver: `Reparto listo para despachar`.
+3. Ejecuta `javac Hola.java` (no imprime nada) y después `java Hola`, sin extensión. Debes ver: `Reparto listo para despachar`, porque `javac` ya creó `Hola.class`.
+
+**Si no ves eso:** si en el paso 1 el programa funciona en vez de fallar, ya había un `Hola.class` de antes en la carpeta → bórralo y repite. Si `javac` dice que no lo reconoce, instalaste solo el JRE y no el JDK → instala el JDK 25 del tema 5.

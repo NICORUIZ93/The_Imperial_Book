@@ -2,8 +2,6 @@
 
 **Objetivo:** entender, sin escribir Spring todavía, qué problema resuelve la arquitectura hexagonal: el adentro con las reglas y el afuera con la tecnología, los puertos (interfaces) y los adaptadores (clases que conectan una tecnología), y la regla de que todas las dependencias apuntan hacia adentro.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture»), Robert C. Martin («Clean Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»), y documentación oficial de Spring Boot 4.2. Probado el 8 de diciembre de 2026 con Java 25 y Spring Boot 4.2.0 (Gradle 9.2.1): el controlador que lo hace todo y el servicio final con `./gradlew bootRun` y sus respuestas reales con `curl`, y cada ejemplo de Java puro con `java Archivo.java`, incluido el error real de compilación.
-
 **Para practicar:** los ejemplos de Java puro van en una carpeta `hexagonal-idea`: crea el archivo que dice cada ejemplo (`Hexagono.java`, `Entregas.java` o `Main.java` con sus carpetas `adentro` y `afuera`) y ejecútalo con `java` y el nombre del archivo. El controlador de Spring y el servicio final solo se leen: se construyen en los capítulos 12 a 18.
 
 ## Aprende construyendo
@@ -50,6 +48,16 @@ $ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d 
 ```
 
 Por fuera se parece a cualquier servicio web. La diferencia está por dentro: la regla de los 50 kg y la tarifa viven en una clase de Java puro que no sabe que existe HTTP. Los capítulos 9 a 18 lo construyen pieza por pieza.
+
+#### Comprueba que funciona
+
+Este capítulo todavía no construye el servicio de la salida de arriba: eso llega en los capítulos 12 a 18. Antes de seguir, comprueba que lo del capítulo 7 quedó funcionando.
+
+1. En la carpeta `reparto-pruebas` ejecuta `./gradlew test` (en Windows, `gradlew test`). Debes ver: las siete pruebas de `LiquidadorTest` en `PASSED`, incluida `modalidadDesconocidaSeRechaza() PASSED`, y `BUILD SUCCESSFUL`.
+2. Ejecuta `java -version`. Debes ver: una primera línea con el número 25, por ejemplo `openjdk version "25.0.5.1"`. Los ejemplos de Java puro de este capítulo lo necesitan.
+
+**Si no ves eso:** si `modalidadDesconocidaSeRechaza()` sale en `FAILED`, quedó sin hacer el paso verde del tema 8 del capítulo 7 → copia `Modalidad.java` y `Liquidador.java` de su ejemplo 2. Si `./gradlew` no existe, estás en otra carpeta → entra a `reparto-pruebas` con `cd`.
+
 
 ### Tema 2: El problema: el controlador que lo hace todo · Básico · 15 min
 
@@ -162,6 +170,17 @@ HTTP/1.1 500
 ```
 
 La línea `int pesoKg = (Integer) body.get("pesoKg");` falla con `ClassCastException` y el cliente recibe un `500` que no explica nada. Leer el JSON, validar y decidir están revueltos, así que un error de formato parece un error del servidor.
+
+#### Comprueba que funciona
+
+Este controlador es solo para leer: todavía no tienes un proyecto de Spring donde ejecutarlo (se crea en el capítulo 12). Por eso la comprobación aquí es de lectura, contra el código y las salidas del tema.
+
+1. En el código del ejemplo 1, busca los comentarios `// 1. Validación`, `// 2. Reglas del negocio`, `// 3. SQL` y `// 4. HTTP`. Debes ver: los cuatro dentro del mismo método, `crear`. Ese es el olor: cuatro trabajos en un solo lugar.
+2. Con la línea `long tarifa = 6000 + 1500L * pesoKg;`, calcula a mano la tarifa de 2 kg. Debes ver: `9000`, el mismo número de la respuesta `{"cliente":"Ana Gómez","tarifa":9000}`.
+3. Busca la línea `int pesoKg = (Integer) body.get("pesoKg");`. Debes ver: que convierte el peso a número sin revisar si llegó como texto; por eso `"pesoKg":"2"` termina en `HTTP/1.1 500`.
+
+**Si no ves eso:** si tu cuenta del paso 2 da `15000`, sumaste antes de multiplicar → primero `1500 × 2 = 3000` y después `6000 + 3000`. Si no encuentras la regla de los 50 kg, está en el bloque `// 2.`, en la condición `pesoKg > 50`.
+
 
 ### Tema 3: La idea del hexágono: adentro y afuera · Básico · 15 min
 
@@ -292,6 +311,14 @@ Prueba de las reglas: OK
 
 `Reglas` no cambió ni una línea. Mientras el adentro no dependa de quién lo llama, puedes sumar piezas de afuera (web, consola, pruebas) sin tocarlo. Esa es la idea entera del hexágono.
 
+#### Comprueba que funciona
+
+1. En la carpeta `hexagonal-idea`, guarda el ejemplo 1 como `Hexagono.java` y ejecuta `java Hexagono.java`. Debes ver: `2 kg cuestan $9000` y `¿Se aceptan 51 kg? false`. Las reglas funcionan sin HTTP ni base de datos.
+2. Cambia el archivo por el ejemplo 2, con `PantallaDeConsola` y `PruebaRapida`, y ejecuta. Debes ver: `2 kg cuestan $9000` y `Prueba de las reglas: OK`. Dos piezas de afuera, la misma clase `Reglas` sin cambios.
+
+**Si no ves eso:** si sale `Prueba de las reglas: FALLÓ`, cambiaste un número de `Reglas` al copiar → la tarifa de 2 kg debe dar 9000. Si Java dice que no encuentra la clase principal, la clase `Hexagono` debe ser la primera del archivo, como en el ejemplo.
+
+
 ### Tema 4: Puertos: los enchufes · Básico · 15 min
 
 #### Explicación
@@ -415,6 +442,14 @@ $ java Entregas.java
 ```
 
 Ahora hay un puerto a cada lado del centro: por `EntregarPedido` entran los pedidos (lo usa la consola) y por `Notificador` salen los avisos (lo cumple el adaptador). Los dos los define el centro.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 como `Entregas.java` y ejecuta `java Entregas.java`. Debes ver: `[consola] Ana Gómez: Tu pedido fue entregado`.
+2. Cambia el archivo por el ejemplo 2, con el puerto de entrada `EntregarPedido`, y ejecuta. Debes ver: `[consola] Ana Gómez: Tu pedido fue entregado` y `[consola] Luis Peña: Tu pedido fue entregado`.
+
+**Si no ves eso:** si el compilador dice que `ServicioEntregas` no es abstracta y no sobrescribe `entregar`, al método le falta `public` → los métodos que cumplen una interfaz deben ser `public`. Si sale `NullPointerException`, `main` creó el servicio sin pasarle `new NotificadorConsola()`.
+
 
 ### Tema 5: Adaptadores: los adaptadores de viaje · Básico · 15 min
 
@@ -588,6 +623,14 @@ Prueba: OK
 ```
 
 Con el adaptador falso se revisa el centro sin SMS, sin red y en milisegundos. Es la base de las pruebas de los capítulos 11 y 17.
+
+#### Comprueba que funciona
+
+1. Guarda el ejemplo 1 (con `NotificadorSms`) como `Entregas.java` y ejecuta `java Entregas.java`. Debes ver: `[SMS a 300 123 4567] Tu pedido fue entregado, Ana Gómez`. Cambió el adaptador; el servicio no.
+2. Cambia por el ejemplo 2, con `NotificadorFalso`, y ejecuta. Debes ver: `Avisos anotados: [Ana Gómez: Tu pedido fue entregado]` y `Prueba: OK`, sin ninguna línea de SMS ni de consola.
+
+**Si no ves eso:** si en el paso 1 sale todavía `[consola] ...`, en `main` sigue `new NotificadorConsola()` → cámbialo por `new NotificadorSms(...)`. Si en el paso 2 sale `Prueba: FALLÓ` o la lista vacía, al servicio le pasaste otro adaptador en vez de `falso`.
+
 
 ### Tema 6: La regla de dependencias (Dependency Rule) · Intermedio · 20 min
 
@@ -775,6 +818,16 @@ afuera/NotificadorSms.java:3:import adentro.Notificador;
 
 Ahora `adentro` no importa nada y `afuera` importa `adentro`: todas las flechas apuntan hacia el centro. Si el proveedor cambia otra vez su método, solo se toca `NotificadorSms`.
 
+#### Comprueba que funciona
+
+1. Crea `Main.java`, `adentro/ServicioEntregas.java` y `afuera/NotificadorSms.java` como en el ejemplo 1 y, desde la carpeta que contiene `Main.java`, ejecuta `java Main.java`. Debes ver: `[SMS a 300 123 4567] Tu pedido fue entregado, Ana Gómez`.
+2. Ejecuta `grep -rn "^import" adentro afuera | sort` (en Windows, usa la terminal de Git Bash). Debes ver: `adentro/ServicioEntregas.java:3:import afuera.NotificadorSms;`, la flecha al revés.
+3. Cambia `enviar` por `mandar` en `afuera/NotificadorSms.java` y ejecuta `java Main.java`. Debes ver: `adentro/ServicioEntregas.java:10: error: cannot find symbol`. Se rompió el centro por un cambio de afuera.
+4. Deja los cuatro archivos del ejemplo 3, ejecuta `java Main.java` y el mismo `grep`. Debes ver: la línea del SMS otra vez y, como único import, `afuera/NotificadorSms.java:3:import adentro.Notificador;`.
+
+**Si no ves eso:** si Java dice que no encuentra el paquete `adentro`, ejecutaste el comando desde dentro de una subcarpeta → vuelve a la carpeta donde está `Main.java`. Si el paso 4 todavía muestra `import afuera`, quedó la versión vieja de `adentro/ServicioEntregas.java`.
+
+
 ### Tema 7: El mapa de Reparto: dónde va cada pieza · Básico · 10 min
 
 #### Explicación
@@ -844,3 +897,12 @@ domain/ReglaDeNegocioException.java
 ```
 
 `domain` es el centro; `application/port/in` y `application/port/out` son los puertos; `application/service` cumple los casos de uso; `adapter/in` y `adapter/out` son los adaptadores; `config` los conecta. En el capítulo 9 empiezas a escribir los primeros, en un solo archivo.
+
+#### Comprueba que funciona
+
+El proyecto del capítulo 18 todavía no existe en tu computador, así que este tema se comprueba leyendo el diagrama y la lista de archivos del ejemplo.
+
+1. Toma cada nombre del diagrama y búscalo en la lista del ejemplo 1. Debes ver: `PedidoController` en `adapter/in/web/`, `CrearPedidoUseCase` en `application/port/in/`, `PedidoService` en `application/service/` y `Pedido` en `domain/`.
+2. Ahora los de salida. Debes ver: `PedidoRepository` y `Notificador` en `application/port/out/`, y sus adaptadores `PedidoPersistenceAdapter` y `NotificadorEnConsola` dentro de `adapter/out/`.
+
+**Si no ves eso:** si ubicas `PedidoRepository` en `adapter/out/persistence/`, confundiste el puerto con el adaptador → el puerto es la interfaz y vive en `application/port/out/`; el adaptador es la clase que la cumple. Si buscas `PedidoConfig`, está en `config/`, fuera del centro.

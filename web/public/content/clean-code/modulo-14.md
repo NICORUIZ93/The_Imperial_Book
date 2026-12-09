@@ -2,8 +2,6 @@
 
 **Objetivo:** guardar los pedidos de Reparto en una base de datos con Spring Data JPA y H2: escribir `PedidoJpaEntity` separada de `Pedido`, el repositorio de Spring Data, el adaptador `PedidoPersistenceAdapter` con su mapeo, y cambiar el adaptador en memoria por el de JPA sin tocar el dominio ni el servicio.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: el adaptador de persistencia), y documentación oficial de Spring Boot 4.2 (Spring Data JPA y bases de datos embebidas). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.2.1: cada arranque con el SQL real que escribe Hibernate, cada `curl` con su respuesta y el error real de dos adaptadores para el mismo puerto.
-
 **Para practicar:** el proyecto `reparto` como quedó en el capítulo 13. Cada ejemplo muestra los archivos completos que cambian; reinicia `./gradlew bootRun` después de guardarlos.
 
 ## Aprende construyendo
@@ -48,6 +46,14 @@ $ curl -s localhost:8080/pedidos/650533b8-4e56-4313-bb5e-153c788634ae
 ```
 
 `404`: el pedido desapareció. El `HashMap` vivía en la memoria del programa y se perdió al apagarlo. El adaptador en memoria sirvió para empezar y servirá para las pruebas, pero Reparto necesita una base de datos.
+
+#### Comprueba que funciona
+
+1. Con el proyecto del capítulo 13 encendido (`./gradlew bootRun`), crea un pedido con el `curl` del ejemplo. Debes ver: `{"id":"<un id>","tarifa":9000}`. Copia el id.
+2. Apaga con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y consulta `curl -s localhost:8080/pedidos/` seguido de tu id. Debes ver: `{"detail":"No existe el pedido <tu id>","status":404,"title":"Not Found"}`. El pedido se perdió con la memoria.
+
+**Si no ves eso:** si el GET devuelve el pedido, no reiniciaste la aplicación entre los dos pasos → apágala de verdad con Ctrl+C y vuelve a arrancar. Si responde `500` en vez de `404`, falta el `@ExceptionHandler` de `PedidoNoEncontradoException` del tema 5 del capítulo 13.
+
 
 ### Tema 2: Spring Data JPA y la base de datos H2 · Básico · 10 min
 
@@ -143,6 +149,14 @@ $ curl -s localhost:8080/pedidos/9f82f212-1892-4f4c-8462-fc77a71c0efb
 
 Todo funciona igual porque `PedidoConfig` sigue entregando `PedidoRepositoryEnMemoria`. Tener la base de datos lista no cambia nada hasta que un adaptador la use.
 
+#### Comprueba que funciona
+
+1. Cambia `build.gradle` y `application.properties` por los del ejemplo 1 y ejecuta `./gradlew bootRun`. Debes ver: `HikariPool-1 - Added connection`, `Database dialect: H2Dialect`, `Initialized JPA EntityManagerFactory for persistence unit 'default'` y `Tomcat started on port 8080`.
+2. En otra terminal crea un pedido y consúltalo por su id. Debes ver: `{"id":"<tu id>","cliente":"Ana Gómez",...,"estado":"CREADO","conductor":null}`. Todo sigue igual porque aún se usa el adaptador en memoria.
+
+**Si no ves eso:** si no aparece ninguna línea de `HikariPool`, Gradle no descargó las dependencias nuevas porque `build.gradle` no se guardó → guárdalo y vuelve a ejecutar `bootRun`. Si el arranque falla con `Failed to determine a suitable driver class`, falta la línea de `runtimeOnly` de H2.
+
+
 ### Tema 3: La entidad JPA separada del dominio: PedidoJpaEntity · Intermedio · 15 min
 
 #### Explicación
@@ -232,6 +246,14 @@ Hibernate: create table pedidos (peso_kg integer not null, id uuid not null, cal
 ```
 
 Hibernate leyó `PedidoJpaEntity` y creó la tabla `pedidos`: `pesoKg` se volvió la columna `peso_kg`, el `UUID` una columna `uuid` y el estado un `enum` de texto con sus tres valores. Con H2 en memoria, la tabla se crea en cada arranque.
+
+#### Comprueba que funciona
+
+1. Guarda `PedidoJpaEntity.java` y el `application.properties` con `spring.jpa.show-sql=true`, y ejecuta `./gradlew bootRun`. Debes ver: una línea que empieza con `Hibernate: create table pedidos (`.
+2. En esa misma línea, busca cómo quedaron los campos de la clase. Debes ver: `peso_kg integer not null` (el campo `pesoKg`), `id uuid not null`, `estado enum ('ASIGNADO','CREADO','ENTREGADO')` y al final `primary key (id)`.
+
+**Si no ves eso:** si no sale ninguna línea `Hibernate:`, falta `spring.jpa.show-sql=true` o el archivo de propiedades no quedó guardado. Si sale pero sin la tabla `pedidos`, a la clase le falta `@Entity` o `@Table(name = "pedidos")`, o quedó fuera del paquete `co.reparto.pedidos` y Spring no la ve.
+
 
 ### Tema 4: El adaptador de persistencia y su mapeo · Intermedio · 20 min
 
@@ -396,6 +418,15 @@ $ curl -s localhost:8080/pedidos/fcf556ea-d323-4488-8d4b-b9da7596a33d
 
 Esta vez el pedido sigue ahí: se leyó del archivo. Después de probarlo, deja `application.properties` como en el tema 2 (sin `show-sql` ni el archivo): es como sigue el curso, y en el capítulo 17 probarás el adaptador contra PostgreSQL.
 
+#### Comprueba que funciona
+
+1. Guarda `PedidoJpaRepository.java` y ejecuta `./gradlew bootRun`. Debes ver: `Found 1 JPA repository interface.`
+2. Guarda `PedidoPersistenceAdapter.java`, cambia `PedidoConfig.java` por el del ejemplo 2, borra `PedidoRepositoryEnMemoria.java`, reinicia y crea y consulta un pedido. Debes ver: las mismas respuestas de antes y, en la terminal de `bootRun`, `Hibernate: insert into pedidos (calle,ciudad,cliente,conductor,estado,peso_kg,id) values (?,?,?,?,?,?,?)`.
+3. Opcional: cambia `application.properties` por el del ejemplo 3, crea un pedido, reinicia y consúltalo. Debes ver: el pedido completo con `"estado":"CREADO"`, que esta vez sobrevivió al reinicio. Después deja las propiedades como en el tema 2.
+
+**Si no ves eso:** si al arrancar sale `required a single bean, but 2 were found`, no borraste el `@Bean pedidoRepository()` de `PedidoConfig` → es justo el error del tema 5. Si `Found 0 JPA repository interface`, la interfaz no extiende `JpaRepository<PedidoJpaEntity, UUID>`.
+
+
 ### Tema 5: El error más común: dos adaptadores para el mismo puerto · Básico · 10 min
 
 #### Explicación
@@ -483,3 +514,10 @@ $ ./gradlew bootRun
 ```
 
 En todo el capítulo no cambió ni una línea de `Pedido`, de `PedidoService` ni del controlador. Eso es lo que promete la arquitectura hexagonal: cambiar la tecnología de afuera cambiando solo un adaptador.
+
+#### Comprueba que funciona
+
+1. Deja `PedidoPersistenceAdapter.java` escrito, pon `PedidoConfig.java` como en el ejemplo 1 (con el `@Bean pedidoRepository()` viejo) y ejecuta `./gradlew bootRun`. Debes ver: `APPLICATION FAILED TO START` y `required a single bean, but 2 were found:` con `pedidoPersistenceAdapter` y `pedidoRepository`.
+2. Devuelve `PedidoConfig.java` a la versión del tema 4, sin ese `@Bean`, y ejecuta otra vez. Debes ver: `Tomcat started on port 8080` y `Started RepartoApplication`.
+
+**Si no ves eso:** si en el paso 1 el error dice `cannot find symbol: class PedidoRepositoryEnMemoria`, ya borraste esa clase → para provocar el error, recupérala del capítulo 12 o sáltate este paso. Si en el paso 2 sigue el error de dos beans, quedó otra clase con `@Component` que implementa `PedidoRepository`.

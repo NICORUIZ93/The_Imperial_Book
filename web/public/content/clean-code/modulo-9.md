@@ -2,8 +2,6 @@
 
 **Objetivo:** construir, en un solo archivo de Java y sin Spring, una regla del negocio, un puerto de salida con su adaptador, un puerto de entrada con su servicio, y cambiar el adaptador sin tocar las reglas.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»). Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5): cada ejemplo se ejecutó con `java Reparto.java` y las salidas son las reales, incluidos los errores de compilación.
-
 **Para practicar:** crea la carpeta `hexagonal` con el archivo `Reparto.java`. En cada ejemplo reemplaza todo el contenido del archivo y ejecuta `java Reparto.java` desde esa carpeta. No necesitas Spring, Gradle ni internet.
 
 ## Aprende construyendo
@@ -53,6 +51,14 @@ Reparto: aquí va a vivir nuestro hexágono
 ```
 
 Si ves el mensaje, Java 25 ejecuta el archivo directamente, sin compilar aparte ni crear un proyecto. Cada ejemplo del capítulo reemplaza el contenido de este archivo.
+
+#### Comprueba que funciona
+
+1. Antes de empezar, en tu carpeta `hexagonal-idea` del capítulo 8 ejecuta `java Main.java`. Debes ver: `[SMS a 300 123 4567] Tu pedido fue entregado, Ana Gómez`. Esa es la versión con las flechas hacia adentro.
+2. Crea la carpeta `hexagonal`, guarda dentro `Reparto.java` con el código del ejemplo 1 y, desde esa carpeta, ejecuta `java Reparto.java`. Debes ver: `Reparto: aquí va a vivir nuestro hexágono`.
+
+**Si no ves eso:** si en el paso 1 sale `cannot find symbol` con `enviar`, quedó la versión rota del capítulo 8 → copia los cuatro archivos de su tema 6, ejemplo 3. Si en el paso 2 Java no encuentra `Reparto.java`, la terminal sigue en `hexagonal-idea` → entra a `hexagonal` con `cd`.
+
 
 ### Tema 2: Una regla del negocio: la tarifa · Básico · 10 min
 
@@ -147,6 +153,14 @@ Rechazado: El peso debe estar entre 1 y 50 kg: 51
 ```
 
 El constructor compacto del record (`Pedido { ... }`) revisa el peso antes de crear el objeto. `Pedido` es el **dominio**: el centro del hexágono, en Java puro.
+
+#### Comprueba que funciona
+
+1. Reemplaza el contenido de `Reparto.java` por el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `2 kg cuestan $9000` y `10 kg cuestan $21000`.
+2. Reemplaza por el ejemplo 2, con el `record Pedido`, y ejecuta. Debes ver: `Ana Gómez paga $9000` y `Rechazado: El peso debe estar entre 1 y 50 kg: 51`. El pedido de 51 kg ni siquiera se creó.
+
+**Si no ves eso:** si en el paso 2 el pedido de 51 kg también paga, el constructor compacto `Pedido { ... }` no quedó dentro del record o la condición dice `> 51` → debe rechazar `pesoKg > 50`. Si la tarifa da otro número, revisa la base `6000` y los `1500` por kilo.
+
 
 ### Tema 3: Puerto de salida y adaptador en memoria · Básico · 15 min
 
@@ -253,6 +267,15 @@ error: compilation failed
 ```
 
 Una interfaz es un enchufe sin cables: dice qué se puede hacer, pero no lo hace. Siempre hace falta un adaptador que la cumpla (`implements PedidoRepository`).
+
+#### Comprueba que funciona
+
+1. Reemplaza el contenido por el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Guardados: [Pedido[cliente=Ana Gómez, pesoKg=2], Pedido[cliente=Luis Peña, pesoKg=10]]`.
+2. Cambia solo la línea 7 por `PedidoRepository repositorio = new PedidoRepository();` y ejecuta. Debes ver: `error: PedidoRepository is abstract; cannot be instantiated`. Un puerto solo no hace nada.
+3. Vuelve a poner `new PedidoRepositoryEnMemoria()` y ejecuta. Debes ver: otra vez la línea `Guardados: [...]` del paso 1.
+
+**Si no ves eso:** si sale `Guardados: []`, el `main` no llama a `guardar` antes de imprimir → copia el `main` completo. Si el compilador dice que `PedidoRepositoryEnMemoria` no sobrescribe `guardar`, al método le falta `public`.
+
 
 ### Tema 4: Puerto de entrada y el servicio · Básico · 15 min
 
@@ -493,6 +516,14 @@ Guardados: 2
 
 La regla del peso se revisa en `Pedido`, aunque el pedido llegó por el servicio. El adaptador de entrada traduce el error a un mensaje para la consola, y el pedido rechazado no se guardó: `Guardados: 2`.
 
+#### Comprueba que funciona
+
+1. Reemplaza el contenido por el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Ana Gómez paga $9000`, `Luis Peña paga $21000` y `Guardados: 2`.
+2. Reemplaza por el ejemplo 2, con el pedido de 51 kg en medio, y ejecuta. Debes ver: `Luis Peña: rechazado. El peso debe estar entre 1 y 50 kg: 51`, `Marta Ríos paga $21000` y `Guardados: 2`. El rechazado no se guardó y los demás siguieron.
+
+**Si no ves eso:** si el programa se detiene con la traza de `IllegalArgumentException` en vez del mensaje «rechazado», falta el `try/catch` alrededor de la llamada a `crear` en el `main`. Si sale `Guardados: 3`, el servicio guarda antes de crear el `Pedido` → primero se crea el pedido (que valida) y después se guarda.
+
+
 ### Tema 5: Cambiar el adaptador sin tocar las reglas · Intermedio · 15 min
 
 #### Explicación
@@ -663,6 +694,15 @@ Guardados: 4
 ```
 
 La primera ejecución imprime lo mismo que el tema 4. `Pedido`, `PedidoService` y los dos puertos no cambiaron ni una letra. La segunda ejecución dice `Guardados: 4`: el archivo sigue en el disco, así que los pedidos de antes siguen ahí.
+
+#### Comprueba que funciona
+
+1. Borra `pedidos.txt` si ya existe en la carpeta, reemplaza el contenido por el ejemplo 1 y ejecuta `java Reparto.java`. Debes ver: `Ana Gómez paga $9000`, `Luis Peña paga $21000` y `Guardados: 2`, igual que en el tema 4.
+2. Ejecuta `cat pedidos.txt` (en Windows, `type pedidos.txt`). Debes ver: `Ana Gómez;2` y `Luis Peña;10`.
+3. Ejecuta otra vez `java Reparto.java`. Debes ver: `Guardados: 4`. Los pedidos de la primera vez siguen en el disco.
+
+**Si no ves eso:** si en el paso 1 sale `Guardados: 4` o más, `pedidos.txt` ya tenía pedidos de una prueba anterior → bórralo y repite. Si `pedidos.txt` no aparece, la línea 13 del `main` todavía crea `PedidoRepositoryEnMemoria` → cámbiala por el adaptador de archivo.
+
 
 ### Tema 6: El error más común: el servicio crea su propio adaptador · Básico · 10 min
 
@@ -836,3 +876,11 @@ error: compilation failed
 ```
 
 El error está en `PedidoService`, la clase de las reglas, aunque el cambio fue de tecnología. El arreglo es el del tema 4: el servicio recibe `PedidoRepository` en su constructor y `main` elige el adaptador.
+
+#### Comprueba que funciona
+
+1. Reemplaza el contenido por el ejemplo 1 (el servicio hace su propio `new`) y ejecuta `java Reparto.java`. Debes ver: `Ana Gómez paga $9000` y `Luis Peña paga $21000`. Funciona, y por eso el error pasa desapercibido.
+2. Borra la clase `PedidoRepositoryEnMemoria` completa y ejecuta. Debes ver: `error: cannot find symbol`, `symbol:   class PedidoRepositoryEnMemoria` y `location: class PedidoService`. Se rompió la clase de las reglas.
+3. Aplica el arreglo: vuelve al código del tema 4, ejemplo 1, donde el servicio recibe `PedidoRepository` en su constructor, y ejecuta. Debes ver: `Ana Gómez paga $9000`, `Luis Peña paga $21000` y `Guardados: 2`.
+
+**Si no ves eso:** si en el paso 2 compila sin error, borraste otra clase o quedó una copia de `PedidoRepositoryEnMemoria` más abajo → búscala con Ctrl+F. Si en el paso 3 sale `constructor PedidoService in class PedidoService cannot be applied`, en `main` falta pasarle el repositorio al crear el servicio.

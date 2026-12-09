@@ -2,8 +2,6 @@
 
 **Objetivo:** guardar los datos de un componente en signals, leerlos con paréntesis, cambiarlos con `set()` y `update()`, calcular datos derivados con `computed()` y reaccionar a los cambios con `effect()`, sabiendo cuándo no usarlo.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador y se tocaron sus botones; lo que muestra cada resultado es lo que se vio, y el aviso NG8109 y los errores TS2339 y TS2322 son los que dio el compilador.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -82,6 +80,14 @@ $ ng build
 ```
 
 `never` es «una lista donde no cabe nada». Se arregla escribiendo el tipo: `signal<string[]>([])`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Productos en el carrito: 0».
+2. Copia el `app.ts` del ejemplo 2 (sin `<string[]>`) y ejecuta `ng build`. Debes ver: `✘ [ERROR] TS2322: Type 'string' is not assignable to type 'never'.`
+3. Escribe `signal<string[]>([])` y ejecuta `ng build` otra vez. Debes ver: el error desaparece.
+
+**Si no ves eso:** la terminal dice que no encuentra `signal` → falta agregarlo al `import { Component, signal } from '@angular/core';`. En el paso 3 sigue el error → el tipo quedó en otro lugar; va entre `signal` y el paréntesis: `signal<string[]>([])`.
 
 ### Tema 2: Leer un signal con () · Básico · 10 min
 
@@ -164,6 +170,13 @@ export class App {
 ```
 
 Dentro de la clase, el signal es una propiedad: se escribe `this.cantidad()`. En el HTML no lleva `this`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Cantidad: 3» y «A pagar: 7500».
+2. Copia el ejemplo 2, con el método `aPagar()`. Debes ver: lo mismo, «Cantidad: 3» y «A pagar: 7500».
+
+**Si no ves eso:** la terminal dice que `cantidad` no existe dentro de `aPagar` → falta el `this.`: dentro de la clase es `this.cantidad()`. La terminal marca un error de tipos en la multiplicación → falta el `()`: estás multiplicando el signal, no su valor.
 
 ### Tema 3: set() · Básico · 10 min
 
@@ -254,6 +267,13 @@ Después de tocar «Mantecada»:
 ```
 
 Antes del clic decía «Pan de bono» y 2500. En un método, `set` se usa con `this`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver: «¿Abierta? true». Toca «Cerrar». Debes ver: «¿Abierta? false».
+2. Copia el ejemplo 2. Debes ver: «Pan de bono» y «Precio: 2500». Toca «Mantecada». Debes ver: «Mantecada» y «Precio: 3000», los dos a la vez.
+
+**Si no ves eso:** la terminal dice que `set` no existe → escribiste `abierta().set(false)`; el `set` va sobre el signal, sin paréntesis: `abierta.set(false)`. En el paso 2 no cambia nada → el `(click)` llama a otro nombre; debe ser `elegirMantecada()`, igual que el método.
 
 ### Tema 4: update() · Básico · 10 min
 
@@ -377,6 +397,14 @@ Después de tocar «Agregar» dos veces:
 
 `[...lista, 'Almojábana']` arma una lista nueva: copia lo que había y pone la almojábana al final. `join(', ')` une la lista en un texto separado por comas.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y toca «Uno más» dos veces. Debes ver: «Cantidad: 3».
+2. Copia el ejemplo 2. Toca «Uno más» una vez y «Uno menos» tres veces. Debes ver: «Cantidad: 1»: nunca baja de 1.
+3. Copia el ejemplo 3 y toca «Agregar» dos veces. Debes ver: «Carrito: Almojábana, Almojábana».
+
+**Si no ves eso:** en el paso 2 la cantidad llega a 0 o a negativos → falta el `Math.max(…, 1)` en `unoMenos()`. En el paso 3 la terminal marca un error en la flecha → faltan los corchetes del arreglo nuevo: `lista => [...lista, 'Almojábana']`.
+
 ### Tema 5: computed() · Básico · 15 min
 
 #### Explicación
@@ -468,6 +496,13 @@ Empieza en 5, sin mensaje. Después de tocar «Uno más»:
 
 Un computed puede dar cualquier tipo de dato. Aquí da `true` o `false`, y el `@if` lo usa.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver: «Cantidad: 1» y «Total: 2500». Toca «Uno más». Debes ver: «Cantidad: 2» y «Total: 5000».
+2. Copia el ejemplo 2. Debes ver: «Cantidad: 5» y ningún mensaje. Toca «Uno más». Debes ver: «Cantidad: 6» y «¡Media docena con descuento!».
+
+**Si no ves eso:** la terminal dice que no encuentra `computed` → falta en el `import` de `@angular/core`. La terminal marca un error de tipos dentro del `computed` → escribiste `this.cantidad` sin paréntesis; un computed lee sus signals con `()`.
+
 ### Tema 6: effect() · Intermedio · 15 min
 
 #### Explicación
@@ -556,6 +591,13 @@ Después de tocar «Uno más» dos veces y recargar la página con F5:
 ```
 
 `getItem` devuelve lo guardado, o `null` la primera vez; con `?? 1` empieza en 1. `String(…)` y `Number(…)` pasan de número a texto y de vuelta, porque `localStorage` solo guarda textos.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, abre la consola con F12 y toca «Uno más» dos veces. Debes ver: `Cantidad ahora: 1`, `Cantidad ahora: 2` y `Cantidad ahora: 3`.
+2. Copia el `app.ts` del ejemplo 2, toca «Uno más» dos veces y recarga con F5. Debes ver: «Cantidad: 3», no 1: el valor se guardó en `localStorage`.
+
+**Si no ves eso:** en el paso 2 al recargar vuelve a 1 → el `effect` está fuera del constructor o no lee `this.cantidad()`; así nunca guarda. Para empezar de cero, en F12 → **Application** → **Local Storage** borra la clave `cantidad`. En el paso 1 solo sale la primera línea → el botón cambia otro signal; revisa que diga `cantidad.update(…)`.
 
 ### Tema 7: Cuándo no usar effect() · Intermedio · 10 min
 
@@ -652,6 +694,13 @@ Después de tocar «Uno más»:
 El total siempre sale de la cantidad. Un botón con `total.set(99)` ni siquiera compila: un computed no tiene `set`.
 
 Hay un tercer caso: un dato que depende de otro pero que la persona también cambia, como la cantidad que vuelve a 1 al cambiar de producto. Tampoco va en `effect`: es `linkedSignal()`, del capítulo 11.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y toca «Dañar». Debes ver: «Cantidad: 1» y «Total: 99»: el total copiado quedó mal.
+2. Copia el ejemplo 2 y toca «Uno más». Debes ver: «Cantidad: 2» y «Total: 5000».
+
+**Si no ves eso:** en el paso 2 sigue el botón «Dañar» → copiaste solo el `app.ts`; el `app.html` del ejemplo 2 también cambia y trae «Uno más». En el paso 1 el total no se daña → el botón no dice `total.set(99)`. La terminal dice que no encuentra `computed` → agrégalo al `import` de `@angular/core`.
 
 ### Tema 8: El error más común: olvidar los paréntesis o mutar un arreglo · Básico · 15 min
 
@@ -776,3 +825,11 @@ Después de tocar «Agregar pan de bono» dos veces:
 ```
 
 Ahora el signal recibe un arreglo nuevo, avisa, y el computed cuenta 2.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y ejecuta `ng build`. Debes ver: `▲ [WARNING] NG8109: cantidad is a function and should be invoked`, y en la página «Cantidad: [Signal (cantidad): 1]».
+2. Cambia a `{{ cantidad() }}`. Debes ver: «Cantidad: 1» y ningún aviso.
+3. Copia el ejemplo 2 y toca «Agregar pan de bono» dos veces. Debes ver: «En el carrito: 0», sin ningún error. Cambia `agregar()` por la del ejemplo 3 y repite: «En el carrito: 2».
+
+**Si no ves eso:** en el paso 3 el número sí sube con `push` → estás viendo el ejemplo 3 porque no guardaste el cambio; revisa que `agregar()` diga `this.carrito().push('Pan de bono')`. Con `update` la terminal marca un error de tipos → escribiste `lista.push(…)`, que devuelve un número; `update` debe devolver un arreglo nuevo: `[...lista, 'Pan de bono']`.

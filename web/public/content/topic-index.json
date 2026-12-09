@@ -6102,16 +6102,32 @@
     ],
     "18": [
       {
-        "title": "Integración de dominio, API REST validada y persistencia Flyway",
-        "fragment": "tema-1-integracion-de-dominio-api-rest-validada-y-persistencia-flyway"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Checklist de seguridad, observabilidad y resiliencia antes de producción",
-        "fragment": "tema-2-checklist-de-seguridad-observabilidad-y-resiliencia-antes-de-produccion"
+        "title": "Entregar un pedido",
+        "fragment": "tema-2-entregar-un-pedido"
       },
       {
-        "title": "Evaluación final y transición natural a Microservicios con Spring Boot",
-        "fragment": "tema-3-evaluacion-final-y-transicion-natural-a-microservicios-con-spring-boot"
+        "title": "El evento PedidoEntregado",
+        "fragment": "tema-3-el-evento-pedidoentregado"
+      },
+      {
+        "title": "La prueba de punta a punta",
+        "fragment": "tema-4-la-prueba-de-punta-a-punta"
+      },
+      {
+        "title": "Todo el flujo con bootRun y curl",
+        "fragment": "tema-5-todo-el-flujo-con-bootrun-y-curl"
+      },
+      {
+        "title": "La imagen Docker del proyecto",
+        "fragment": "tema-6-la-imagen-docker-del-proyecto"
+      },
+      {
+        "title": "El error más común: la aplicación en Docker no encuentra la base de datos",
+        "fragment": "tema-7-el-error-mas-comun-la-aplicacion-en-docker-no-encuentra-la-base-de-datos"
       }
     ]
   },

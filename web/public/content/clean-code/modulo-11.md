@@ -2,8 +2,6 @@
 
 **Objetivo:** construir alrededor del dominio la capa de aplicación de Reparto: el comando `CrearPedidoCommand`, el puerto de entrada `CrearPedidoUseCase` con su servicio `PedidoService`, los puertos de salida `PedidoRepository` y `Notificador` con adaptadores sencillos, y la primera prueba con JUnit, en un proyecto Gradle sin Spring.
 
-**Fuente:** ideas de Alistair Cockburn («Hexagonal Architecture») y Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: casos de uso, comandos y puertos), y la guía de usuario de JUnit. Probado el 8 de diciembre de 2026 con Java 25 (OpenJDK 25.0.5), Gradle 9.2.1, JUnit 6.1.3 y AssertJ 3.27.7: cada ejemplo se ejecutó con `./gradlew -q run` o `./gradlew test` y las salidas son las reales, incluidos la prueba que falla y el `NullPointerException`.
-
 **Para practicar:** crea el proyecto `reparto-nucleo` del tema 1 y, en cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa. Ejecuta los comandos desde la carpeta `reparto-nucleo` (en Windows, `gradlew` en vez de `./gradlew`). Al final tendrás el código que el capítulo 12 lleva a Spring Boot.
 
 ## Aprende construyendo
@@ -81,6 +79,15 @@ src/main/java/co/reparto/pedidos/domain/ReglaDeNegocioException.java
 ```
 
 `BUILD SUCCESSFUL`: Gradle compiló el dominio tal como quedó en el capítulo 10. Ningún archivo del dominio necesitó una librería: por eso `build.gradle` todavía no tiene la sección `dependencies`.
+
+#### Comprueba que funciona
+
+1. Antes de crear el proyecto, en la carpeta `dominio` del capítulo 10 ejecuta `java Main.java`. Debes ver: las dos líneas del último ejemplo, empezando por `No existe el pedido 00000000-0000-0000-0000-000000000001`.
+2. En `reparto-nucleo`, con `settings.gradle`, `build.gradle`, el wrapper y los siete archivos del dominio en `src/main/java/co/reparto/pedidos/domain/`, ejecuta `./gradlew build`. Debes ver: `BUILD SUCCESSFUL`.
+3. Ejecuta `find src -name "*.java" | sort` (en Windows, `dir /s /b src\*.java`). Debes ver: los siete archivos, de `Dinero.java` a `ReglaDeNegocioException.java`, todos bajo `src/main/java/co/reparto/pedidos/domain/`.
+
+**Si no ves eso:** si `./gradlew` no existe, falta copiar `gradlew`, `gradlew.bat` y la carpeta `gradle/` del capítulo 6. Si el build dice `package co.reparto.pedidos.domain does not exist` o similar, los archivos quedaron en `src/main/java/` sin las carpetas del paquete → crea `co/reparto/pedidos/domain/` y muévelos ahí.
+
 
 ### Tema 2: Comandos: CrearPedidoCommand · Básico · 10 min
 
@@ -197,6 +204,14 @@ CrearPedidoCommand[cliente=Luis Peña, calle=   , ciudad=Bogotá, pesoKg=51]
 ```
 
 El comando se crea sin quejarse: solo transporta datos. Las reglas (calle obligatoria, máximo 50 kg) siguen en `Direccion` y en `Pedido`, y se revisarán cuando el caso de uso arme el pedido.
+
+#### Comprueba que funciona
+
+1. Agrega el plugin `application` a `build.gradle`, guarda `CrearPedidoCommand.java` y `RepartoConsola.java` en sus rutas y ejecuta `./gradlew -q run`. Debes ver: `CrearPedidoCommand[cliente=Ana Gómez, calle=Calle 80 # 15-20, ciudad=Bogotá, pesoKg=2]` y `Cliente: Ana Gómez, peso: 2 kg`.
+2. Cambia `RepartoConsola.java` por el del ejemplo 2 y ejecuta. Debes ver: `CrearPedidoCommand[cliente=Luis Peña, calle=   , ciudad=Bogotá, pesoKg=51]`, sin ningún error. El comando solo transporta datos.
+
+**Si no ves eso:** si Gradle dice `Task 'run' not found`, falta el plugin `application` en `build.gradle`. Si dice que no encuentra la clase principal, el `mainClass` de `build.gradle` no coincide con el paquete y el nombre de `RepartoConsola` → copia esa línea del ejemplo.
+
 
 ### Tema 3: Puertos de entrada (casos de uso): CrearPedidoUseCase y PedidoService · Básico · 15 min
 
@@ -338,6 +353,14 @@ Rechazado: El peso debe estar entre 1 y 50 kg: 51
 ```
 
 El servicio no repite la regla del peso: arma el `Pedido` y el dominio la revisa. La consola traduce la excepción a un mensaje para quien la usa, que es el trabajo de un adaptador de entrada.
+
+#### Comprueba que funciona
+
+1. Guarda `PedidoCreado.java`, `CrearPedidoUseCase.java`, `PedidoService.java` y la nueva `RepartoConsola.java`, y ejecuta `./gradlew -q run`. Debes ver: una línea `Pedido <un id>, tarifa $9.000`. El id cambia en cada ejecución; la tarifa no.
+2. Cambia `RepartoConsola.java` por el del ejemplo 2 y ejecuta. Debes ver: la línea del pedido y `Rechazado: El peso debe estar entre 1 y 50 kg: 51`.
+
+**Si no ves eso:** si sale `cannot find symbol` con `CrearPedidoCommand`, falta su `import` en el servicio o en la consola → el paquete es `co.reparto.pedidos.application.port.in`. Si el pedido de 51 kg termina con una traza en vez de `Rechazado:`, falta el `catch (ReglaDeNegocioException error)` en la consola.
+
 
 ### Tema 4: Puertos de salida: PedidoRepository y el adaptador en memoria · Básico · 15 min
 
@@ -538,6 +561,14 @@ Rechazado: El peso debe estar entre 1 y 50 kg: 51
 
 `Optional.empty` dice «no está» sin devolver `null`. En el capítulo 13 el servicio convierte esa caja vacía en `PedidoNoEncontradoException`, la excepción del dominio del capítulo 10.
 
+#### Comprueba que funciona
+
+1. Guarda `PedidoRepository.java`, `PedidoRepositoryEnMemoria.java`, el nuevo `PedidoService.java` y la consola del ejemplo 1, y ejecuta `./gradlew -q run`. Debes ver: `Pedido <un id>, tarifa $9.000`, `¿Quedó guardado? true` y la línea `Rechazado:` del pedido de 51 kg.
+2. Cambia la consola por la del ejemplo 2 y ejecuta. Debes ver: además, `Buscar un id inventado: Optional.empty`.
+
+**Si no ves eso:** si sale `¿Quedó guardado? false`, el servicio crea el pedido pero no llama a `repositorio.guardar(pedido)` → revisa `crear` en `PedidoService`. Si sale `constructor PedidoService in class PedidoService cannot be applied`, la consola crea el servicio sin pasarle el repositorio.
+
+
 ### Tema 5: Puertos de salida: el Notificador · Básico · 10 min
 
 #### Explicación
@@ -673,6 +704,14 @@ Rechazado: El peso debe estar entre 1 y 50 kg: 51
 ```
 
 La salida no tiene ningún aviso, y es lo esperado: Reparto avisa al cliente cuando el pedido se **entrega**, y ese caso de uso llega en el capítulo 15. Hoy el puerto, su adaptador y la conexión quedan listos, y crear un pedido sigue igual.
+
+#### Comprueba que funciona
+
+1. Guarda `Notificador.java`, `NotificadorEnConsola.java`, el nuevo `PedidoService.java` y la consola del ejemplo, y ejecuta `./gradlew -q run`. Debes ver: `Pedido <un id>, tarifa $9.000`, `¿Quedó guardado? true` y `Rechazado: El peso debe estar entre 1 y 50 kg: 51`.
+2. Revisa que en la salida no haya ninguna línea `Aviso para ...`. Debes ver: solo esas tres líneas. El aviso se usa al entregar, y ese caso llega en el capítulo 15.
+
+**Si no ves eso:** si sale `constructor PedidoService in class PedidoService cannot be applied to given types`, la consola sigue pasando un solo parámetro → el servicio ahora recibe el repositorio y el notificador. Si aparece un `Aviso para`, llamaste a `avisar` dentro de `crear`, y en este capítulo no va ahí.
+
 
 ### Tema 6: La primera prueba con JUnit · Intermedio · 20 min
 
@@ -850,6 +889,15 @@ BUILD FAILED in 18s
 
 La salida dice qué prueba falló, qué esperaba (`$8.000`), qué recibió (`$9.000`) y la línea del archivo. Vuelve a poner `9_000`: la tarifa está bien y la prueba era la equivocada.
 
+#### Comprueba que funciona
+
+1. Cambia `build.gradle` por el del ejemplo 1, guarda `PedidoServiceTest.java` en `src/test/java/co/reparto/pedidos/application/service/` y ejecuta `./gradlew test`. Debes ver: `PedidoServiceTest > crearGuardaElPedidoYDevuelveSuTarifa() PASSED`.
+2. Cambia la prueba por la del ejemplo 2 y ejecuta. Debes ver: `noSeCreaUnPedidoDeMasDe50Kilos() PASSED` y la anterior también en `PASSED`.
+3. Cambia `Dinero.pesos(9_000)` por `Dinero.pesos(8_000)` y ejecuta. Debes ver: `crearGuardaElPedidoYDevuelveSuTarifa() FAILED`, `expected: $8.000` y `but was: $9.000`. Vuelve a poner `9_000` y ejecuta: las dos deben quedar en `PASSED`.
+
+**Si no ves eso:** si sale `package org.junit.jupiter.api does not exist`, el `build.gradle` no tiene las líneas de JUnit → cópialo completo del ejemplo 1. Si la prueba en rojo del mensaje de 51 kg dice que el mensaje no coincide, copia el texto exacto del dominio, con la misma tilde y los mismos dos puntos.
+
+
 ### Tema 7: El error más común: un puerto sin adaptador · Básico · 10 min
 
 #### Explicación
@@ -939,3 +987,11 @@ BUILD SUCCESSFUL in 18s
 ```
 
 Así queda el proyecto del capítulo: el dominio, un puerto de entrada con su servicio, dos puertos de salida, tres adaptadores y dos pruebas en verde. En el capítulo 12, Spring Boot hace el trabajo de conectar y, si falta un adaptador, no deja ni arrancar.
+
+#### Comprueba que funciona
+
+1. En `RepartoConsola.java`, cambia la línea del repositorio por `PedidoRepository repositorio = null;` y ejecuta `./gradlew -q run`. Debes ver: `java.lang.NullPointerException: Cannot invoke "co.reparto.pedidos.application.port.out.PedidoRepository.guardar(...)"` y `because "this.repositorio" is null`.
+2. Vuelve a poner `PedidoRepository repositorio = new PedidoRepositoryEnMemoria();` con su `import` y ejecuta. Debes ver: `Pedido <un id>, tarifa $9.000`, `¿Quedó guardado? true` y la línea `Rechazado:`.
+3. Ejecuta `./gradlew test`. Debes ver: las dos pruebas en `PASSED` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si en el paso 1 el compilador se queja del `import` que sobra, no es un error: el aviso desaparece al volver a usar la clase. Si en el paso 2 sale `cannot find symbol: class PedidoRepositoryEnMemoria`, falta el `import co.reparto.pedidos.adapter.out.persistence.PedidoRepositoryEnMemoria;`.

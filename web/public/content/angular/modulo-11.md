@@ -2,8 +2,6 @@
 
 **Objetivo:** usar `linkedSignal()` para datos que dependen de otro pero que la persona puede cambiar, leer sin crear dependencias con `untracked()`, trabajar con la página ya dibujada con `afterRenderEffect()`, cargar datos con `resource()` y sus estados, y proteger un signal con `asReadonly()`.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev). Probado el 8 de diciembre de 2026 con Angular 22.3: cada ejemplo se compiló con `ng build`, se abrió en el navegador y se tocaron sus botones mirando la consola; los estados de `resource()` se vieron con una respuesta que tarda 0,8 segundos y con un archivo que no existe; los errores TS2339 y TS2769 son los que dio el compilador.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu aplicación (carpeta `src/app`, capítulo 0), guarda y tu página debe verse como el resultado.
 
 ## Aprende construyendo
@@ -136,6 +134,14 @@ $ ng build
 
 Se reinicia bien, pero un computed no se puede cambiar: no tiene `update`. Con `linkedSignal` sí.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Elegido: Pan de bono». Toca «Elegir mantecada»: «Elegido: Mantecada». Toca «Se acabó el pan de bono». Debes ver: «Elegido: Almojábana».
+2. Copia el `app.ts` del ejemplo 2, recarga y toca los dos botones en el mismo orden. Debes ver: «Elegido: Mantecada»: la elección se conservó.
+3. Copia el ejemplo 3 y ejecuta `ng build`. Debes ver: `✘ [ERROR] TS2339: Property 'update' does not exist on type 'Signal<number>'.`
+
+**Si no ves eso:** la terminal dice que no encuentra `linkedSignal` → falta en el `import` de `@angular/core`. En el paso 2 la terminal marca un error en `anterior.value` → olvidaste `anterior &&` al comienzo; la primera vez `anterior` es `undefined`.
+
 ### Tema 2: untracked() · Intermedio · 10 min
 
 #### Explicación
@@ -229,6 +235,13 @@ Con los mismos tres clics, la página queda igual:
 ```
 
 Pero la consola tiene tres líneas: `Pedido: 1 panes para Ana`, `Pedido: 2 panes para Ana` y `Pedido: 3 panes para Luis`. El cambio de cliente no escribió nada; el nombre nuevo sale en el siguiente pedido.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y abre la consola con F12. Toca «Uno más», «Cliente Luis» y otra vez «Uno más». Debes ver: cuatro líneas, entre ellas `Pedido: 2 panes para Luis`, la que disparó el cambio de cliente.
+2. Copia el `app.ts` del ejemplo 2, recarga y repite los tres clics. Debes ver: solo tres líneas, `Pedido: 1 panes para Ana`, `Pedido: 2 panes para Ana` y `Pedido: 3 panes para Luis`.
+
+**Si no ves eso:** en el paso 2 siguen saliendo cuatro líneas → la línea todavía dice `${this.cliente()}`; cámbiala por `${untracked(this.cliente)}`, que pasa el signal sin llamarlo. Ves líneas de antes del cambio → la consola conservó lo anterior; recarga con F5 antes de los tres clics.
 
 ### Tema 3: afterRenderEffect() · Avanzado · 15 min
 
@@ -340,6 +353,13 @@ Después de tocar «Agregar» tres veces:
 ```
 
 La primera línea solo lee el carrito, para que el efecto corra cada vez que cambie. Con muchos productos, la página baja sola hasta el último.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1, abre la consola y toca «Agregar» dos veces. Debes ver: `0 en el carrito, 0 en la lista`, `1 en el carrito, 1 en la lista` y `2 en el carrito, 2 en la lista`.
+2. Copia el `app.ts` del ejemplo 2 y toca «Agregar» tres veces. Debes ver: tres «Pan de bono» en la lista; con muchos productos, la página baja sola hasta el último.
+
+**Si no ves eso:** la consola muestra un error al abrir sobre una consulta obligatoria sin valor → el `#lista` no está en la `<ul>` o tiene otro nombre que el de `viewChild.required('lista')`. En el paso 2 la página no baja nunca → falta la línea `this.carrito();`; sin ella el efecto no vigila el carrito.
 
 ### Tema 4: resource() · Intermedio · 20 min
 
@@ -487,6 +507,14 @@ $ ng build
 ```
 
 Se arregla cambiando las tres palabras `request` por `params`.
+
+#### Comprueba que funciona
+
+1. Crea `public/productos/pan-de-bono.json` y copia el `app.ts` y el `app.html` del ejemplo 1. Debes ver: «Pan de bono: 2500».
+2. Crea `mantecada.json`, copia el `app.html` del ejemplo 2 y toca «Mantecada». Debes ver: «Mantecada: 3000». Toca «Pan de bono»: vuelve a «Pan de bono: 2500».
+3. Cambia `params` por `request` como en el ejemplo 3 y ejecuta `ng build`. Debes ver: `✘ [ERROR] TS2769: No overload matches this call.` y `'request' does not exist`.
+
+**Si no ves eso:** la página queda en blanco → el archivo no está en `public/productos/` o su nombre no coincide con el `id` (`pan-de-bono.json`); abre `http://localhost:4200/productos/pan-de-bono.json` y debe salir el JSON. Si creaste el archivo con el servidor encendido y no aparece, apágalo con Ctrl + C y vuelve a correr `npm start`.
 
 ### Tema 5: Estados de resource(): value(), isLoading(), error(), status() y reload() · Intermedio · 15 min
 
@@ -679,6 +707,14 @@ Para ver la carga lenta en tu computador:
 2. En la pestaña **Network** (Red), cambia «No throttling» por «Slow 4G».
 3. Toca «Mantecada»: verás `loading` un momento antes de `resolved`.
 
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1 y guarda. Debes ver: «Estado: resolved / cargando: false» y «Pan de bono: 2500».
+2. Copia el ejemplo 2 y toca «Arepa». Debes ver: «Estado: error / cargando: false» y «Error: No existe arepa».
+3. Copia el ejemplo 3 y recarga. Debes ver: «Estado: idle / cargando: false» y ningún producto. En F12 → **Network**, pon «Slow 4G» y toca «Mantecada»: verás `loading` un momento y luego `resolved`.
+
+**Si no ves eso:** en el paso 2 sale «Error:» con un mensaje sobre JSON en vez de «No existe arepa» → falta el `if (!respuesta.ok) { throw … }` del loader; sin él, falla al leer la página de Angular como JSON. En el paso 3 el estado no es `idle` → falta `|| undefined` en `params`, o el `id` no empieza vacío: `signal('')`.
+
 ### Tema 6: asReadonly() · Intermedio · 10 min
 
 #### Explicación
@@ -820,6 +856,14 @@ Después de agregar dos almojábanas y tocar «Vaciar»:
 
 Todo cambio pasa por un método de `Carrito`.
 
+#### Comprueba que funciona
+
+1. Crea `src/app/carrito.ts` y copia los tres archivos del ejemplo 1. Toca «Agregar almojábana» dos veces. Debes ver: «Productos: 2» y «Almojábana, Almojábana».
+2. Agrega el botón del ejemplo 2 y ejecuta `ng build`. Debes ver: `✘ [ERROR] TS2339: Property 'set' does not exist on type 'Signal<string[]>'.`
+3. Copia el ejemplo 3, agrega dos almojábanas y toca «Vaciar». Debes ver: «Productos: 0» y la lista vacía.
+
+**Si no ves eso:** en el paso 2 compila sin error → `lista` no tiene `.asReadonly()`; debe ser `lista = this.items.asReadonly();`. La terminal dice que `items` es privado → el HTML usa `carrito.items`; desde afuera se lee `carrito.lista()`.
+
 ### Tema 7: El error más común: leer value() con el resource en error · Básico · 10 min
 
 #### Explicación
@@ -941,3 +985,10 @@ Después de tocar «Arepa»:
 Ya no hay error en la consola (solo el aviso del 404 del archivo) y la página explica qué pasó.
 
 Para leer el mensaje del error: `ResourceValueError` dice que el error vino de leer el valor de un resource; `Resource is currently in an error state` dice que el resource está en estado de error; y lo que va después de `(see Error.cause for details):` es el mensaje del `Error` que lanzó tu `loader`.
+
+#### Comprueba que funciona
+
+1. Copia el ejemplo 1. Debes ver: «Producto: Pan de bono». Abre la consola y toca «Arepa». Debes ver: «Producto: » sin nombre y en la consola `ERROR ResourceValueError: Resource is currently in an error state`.
+2. Copia el `app.html` del ejemplo 2, recarga y toca «Arepa». Debes ver: «Error: No existe arepa», y en la consola solo el aviso del 404 del archivo, sin `ResourceValueError`.
+
+**Si no ves eso:** en el paso 1 no sale ningún error → existe un archivo `arepa.json` en `public/productos/`; bórralo o pide otro nombre. En el paso 2 sigue el `ResourceValueError` → el `@if` pregunta por `hasValue()` antes que por `error()`, o alguna línea fuera del `@if` todavía lee `value()`.

@@ -2,8 +2,6 @@
 
 **Objetivo:** tener varias aplicaciones y una librería compartida en un mismo workspace con la CLI de Angular, saber qué agregan Nx y Native Federation, y decidir con criterio cuándo vale la pena cada cosa.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev), de Nx (nx.dev) y de Native Federation. Probado el 8 de diciembre de 2026: con Angular CLI 22.3, los workspaces, `ng generate application` y `library`, el error de usar la librería sin construirla, `ng build`, `ng serve` y `ng test`; con Nx 24.1.1, `create-nx-workspace`, sus generadores, la caché y `nx affected`; con Native Federation 22.3.0, un host que carga un remoto en el navegador y el error con el remoto apagado. Las salidas están copiadas tal cual.
-
 Cada ejemplo trae el código completo de cada archivo: cópialo en tu workspace, guarda y tu página o tu terminal deben verse como el resultado.
 
 ## Aprende construyendo
@@ -83,6 +81,14 @@ ui-espiga
 
 Un solo `package.json` y un solo `node_modules` para los tres proyectos (`dist/` aparece al construir): la tienda (`src/`), la administración (`projects/admin`) y la librería (`projects/ui-espiga`).
 
+#### Comprueba que funciona
+
+1. En una carpeta fuera de tu tienda, ejecuta el `ng new espiga --no-create-application …` del ejemplo 1. Debes ver: `CREATE espiga/angular.json` y `CREATE espiga/package.json`, y ninguna línea con `src/`.
+2. Abre `espiga/angular.json`. Debes ver: `"newProjectRoot": "projects"` y `"projects": {` vacío.
+3. Al terminar el capítulo, en la carpeta de la tienda, ejecuta `ls projects`. Debes ver: `admin` y `ui-espiga`.
+
+**Si no ves eso:** aparece una carpeta `espiga/src` → olvidaste `--no-create-application`; borra la carpeta `espiga` y repite el comando completo. `ng new` se queda haciendo preguntas → faltó `--defaults`.
+
 ### Tema 2: ng generate application · Intermedio · 15 min
 
 #### Explicación
@@ -147,7 +153,7 @@ styles-5INURTSO.css | styles        |   0 bytes |                 0 bytes
 
 Application bundle generation complete. [15.790 seconds]
 
-Output location: /tmp/stage/lab-f32/tienda/dist/admin
+Output location: ~/tienda/dist/admin
 ```
 
 ```resultado
@@ -176,6 +182,14 @@ NOTE: Raw file sizes do not reflect development server per-request transformatio
 ```
 
 En otra terminal, `ng serve` (sin nombre) sigue sirviendo la tienda en `http://localhost:4200/`.
+
+#### Comprueba que funciona
+
+1. En la carpeta de la tienda, ejecuta `ng generate application admin`. Debes ver: líneas `CREATE projects/admin/src/…` y, al final, `UPDATE angular.json` y `UPDATE tsconfig.json`.
+2. Cambia `projects/admin/src/app/app.ts` como en el ejemplo 2 y ejecuta `ng build admin`. Debes ver: `Application bundle generation complete.` y un `Output location:` que termina en `dist/admin`.
+3. Ejecuta `ng serve admin --port 4201` y abre `http://localhost:4201/`. Debes ver: «Administración». Con `ng serve` en otra terminal, `http://localhost:4200/` sigue mostrando la tienda.
+
+**Si no ves eso:** `ng serve admin` dice que el puerto está en uso → olvidaste `--port 4201` y la tienda ya ocupa el 4200. La página de `admin` muestra la bienvenida de Angular → guardaste el `app.ts` en `src/app` de la tienda y no en `projects/admin/src/app`.
 
 ### Tema 3: ng generate library · Intermedio · 20 min
 
@@ -264,7 +278,7 @@ export * from './lib/ui-espiga';
 $ ng build ui-espiga
 Compiling ui-espiga...
 Library bundle generation complete. [11.310 seconds]
-Output location: /tmp/stage/lab-f32/tienda/dist/ui-espiga
+Output location: ~/tienda/dist/ui-espiga
 ```
 
 `public-api.ts` no cambió: ya exportaba todo lo de `ui-espiga.ts`, así que `TarjetaProducto` queda a la vista. La librería construida queda en `dist/ui-espiga`.
@@ -297,6 +311,14 @@ $ ng test ui-espiga --watch=false
 ```
 
 `setInput` le da a la tarjeta los datos que normalmente le pasaría la aplicación (capítulo 22).
+
+#### Comprueba que funciona
+
+1. Ejecuta `ng generate library ui-espiga`. Debes ver: `CREATE projects/ui-espiga/src/public-api.ts` y `CREATE projects/ui-espiga/src/lib/ui-espiga.ts`.
+2. Cambia `ui-espiga.ts` por la tarjeta del ejemplo 2 y ejecuta `ng build ui-espiga`. Debes ver: `Compiling ui-espiga...` y `Library bundle generation complete.`
+3. Cambia `ui-espiga.spec.ts` como en el ejemplo 3 y ejecuta `ng test ui-espiga --watch=false`. Debes ver: `Tests  1 passed (1)`.
+
+**Si no ves eso:** la prueba falla porque no encuentra `UiEspiga` → el `.spec.ts` sigue siendo el que generó la CLI; cámbialo para que importe `TarjetaProducto`. La prueba falla porque falta un input requerido → los dos `setInput` (`nombre` y `precio`) deben ir antes de `await fixture.whenStable()`.
 
 ### Tema 4: Importar una librería del workspace · Intermedio · 15 min
 
@@ -359,7 +381,7 @@ Library bundle generation complete.
 $ ng build admin
                     | Initial total | 194.34 kB |                52.99 kB
 Application bundle generation complete.
-Output location: /tmp/stage/lab-f32/tienda/dist/admin
+Output location: ~/tienda/dist/admin
 ```
 
 ```resultado
@@ -396,6 +418,14 @@ export class App {}
 ```
 
 Dos aplicaciones, un solo componente: lo que cambies en la librería llega a las dos después de `ng build ui-espiga`.
+
+#### Comprueba que funciona
+
+1. Borra la carpeta `dist/ui-espiga` (si existe), guarda el `app.ts` de `admin` del ejemplo 1 y ejecuta `ng build admin`. Debes ver: `✘ [ERROR] Could not resolve "ui-espiga"` y `TS2307: Cannot find module 'ui-espiga'`.
+2. Ejecuta `ng build ui-espiga` y luego `ng build admin`. Debes ver: `Application bundle generation complete.`; con `ng serve admin --port 4201`, «Administración» y la tarjeta «Pan de bono» con «2500».
+3. Guarda el `src/app/app.ts` de la tienda del ejemplo 3 y abre `localhost:4200`. Debes ver: «Panadería La Espiga» y la tarjeta «Almojábana» con «2200».
+
+**Si no ves eso:** sigue `Could not resolve "ui-espiga"` después de construirla → en `tsconfig.json` falta el alias `"ui-espiga": ["./dist/ui-espiga"]`, o se llama distinto. Cambiaste la tarjeta y no se ve el cambio → vuelve a correr `ng build ui-espiga`: el alias apunta a lo construido.
 
 ### Tema 5: Nx · Avanzado · 15 min
 
@@ -508,6 +538,14 @@ $ npx nx show projects --affected
 ```
 
 La segunda construcción tardó 47 ms: nada cambió, así que Nx copió el resultado guardado. El último comando se corrió con un cambio en la tarjeta todavía sin commit en Git: como `tienda` y `admin` dependen de `ui-espiga`, las tres quedan afectadas. Con un cambio solo en `apps/admin`, la respuesta fue `["admin"]`.
+
+#### Comprueba que funciona
+
+1. En una carpeta aparte, ejecuta el `npx create-nx-workspace@24.1.1 espiga-nx …` del ejemplo 1. Debes ver: `✔ Successfully created the workspace: espiga-nx`.
+2. Dentro de `espiga-nx`, corre los dos generadores del ejemplo 2 con `--unitTestRunner=none` y guarda la tarjeta y el `app.ts` de `admin`. Debes ver: `CREATE libs/ui-espiga/src/index.ts`, `UPDATE tsconfig.base.json` y, al abrir `admin`, «Administración» con «Pan de bono» y «2500».
+3. Ejecuta dos veces `npx nx run-many -t build`. Debes ver: la primera vez, `Cache:             0/2 hit (0%)`; la segunda, `Nx read the output from the cache instead of running the command for 2 out of 2 tasks.`
+
+**Si no ves eso:** el generador falla con `Property 'unitTestRunner' does not match the schema.` → te faltó `--unitTestRunner=none`. La segunda construcción no usa la caché → cambiaste algún archivo entre las dos; corre el comando una tercera vez sin tocar nada.
 
 ### Tema 6: Microfrontends y Native Federation · Avanzado · 20 min
 
@@ -641,6 +679,14 @@ ERROR NFError: Failed to load module pedidos/./Component
 
 La tienda sigue funcionando, pero la ruta `/pedidos` no abre: el clic no lleva a ningún lado. Ese es el costo nuevo: cada remoto es un servidor más que tiene que estar arriba.
 
+#### Comprueba que funciona
+
+1. En la tienda, crea `pedidos` con `ng generate application pedidos` y ejecuta el `ng add @angular-architects/native-federation@22.3.0 --project pedidos --port 4201 --type remote`. Debes ver: `CREATE projects/pedidos/federation.config.mjs` y `√ Packages installed successfully.`
+2. Guarda el `app.ts` de `pedidos`, ejecuta `ng build pedidos` y mira `dist/pedidos/browser`. Debes ver: el archivo `remoteEntry.json`.
+3. Convierte la tienda en host como en el ejemplo 2, sirve `dist/pedidos/browser` en el puerto 4201, abre la tienda y toca «Ver pedidos». Debes ver: «Pedidos» y «Pan de bono x 2». Apaga el servidor del 4201 y recarga: en la consola, `ERROR NFError: Failed to load module pedidos/./Component`.
+
+**Si no ves eso:** sale `ERR_CONNECTION_REFUSED` con el remoto encendido → el puerto del manifiesto (`http://localhost:4201/remoteEntry.json`) no es el mismo en que sirves `pedidos`. El host no encuentra `./Component` → el nombre en `loadRemoteModule('pedidos', './Component')` debe ser igual al de `exposes` en `federation.config.mjs`.
+
 ### Tema 7: El error más común · Avanzado · 10 min
 
 #### Explicación
@@ -671,3 +717,11 @@ Las mismas preguntas, aplicadas a la panadería.
 1. Hoy: una persona, una tienda. Lo correcto es un workspace normal.
 2. Si llega la aplicación de administración: `ng generate application admin` y la librería `ui-espiga`.
 3. Microfrontends tendrían sentido si la tienda, los pagos y los domicilios los hicieran tres empresas distintas, cada una con su servidor.
+
+#### Comprueba que funciona
+
+1. En tu proyecto, ejecuta `ls projects` (o abre la sección `projects` de `angular.json`). Debes ver: con la tienda de todo el curso, la carpeta no existe y `angular.json` tiene un solo proyecto: la respuesta a la pregunta 1 es «no» y te quedas en un workspace normal.
+2. En el workspace de este capítulo, repite `ls projects`. Debes ver: `admin` y `ui-espiga`: hay más de una aplicación y comparten código, así que el monorepo con la CLI (temas 2 a 4) es el lugar correcto.
+3. Repasa el ejemplo 3 del tema 6 (remoto apagado). Debes ver: el costo concreto de dividir, `ERROR NFError: Failed to load module pedidos/./Component`, que con un solo equipo no tendrías.
+
+**Si no ves eso:** en el paso 1 aparece `projects` en tu tienda → ya creaste ahí las aplicaciones de este capítulo; mira tu proyecto original del capítulo anterior. Te cuesta responder la pregunta 4 → si no hay varios equipos con servidores propios, la respuesta es «no».

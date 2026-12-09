@@ -2,8 +2,6 @@
 
 **Objetivo:** escribir pruebas de punta a punta con Playwright que abren la tienda en un navegador de verdad, agregan productos al carrito y revisan el total, buscando los elementos por su rol y sin esperas fijas.
 
-**Fuente:** documentación oficial de Angular 22 (angular.dev) y de Playwright. Probado el 8 de diciembre de 2026 con Angular 22.3 y Playwright 1.58: la tienda se compiló con `ng build` y cada prueba de este capítulo se corrió con Playwright en Chromium; las salidas son las reales (los tiempos entre paréntesis cambian en cada corrida; se quitaron las líneas con la ruta de la carpeta del laboratorio). `npm init playwright` y Cypress no se ejecutaron en el laboratorio.
-
 Cada ejemplo trae los archivos completos: cópialos en tu aplicación (carpeta `src/app` para la tienda, carpeta `e2e` para las pruebas), enciende la tienda con `ng serve` y corre el mismo comando en otra terminal.
 
 ## Aprende construyendo
@@ -136,6 +134,13 @@ Running 1 test using 1 worker
 
 El resultado es la página como la dejó la prueba. Una prueba unitaria revisaría solo que `total()` sume 2500 + 3000; esta pasa por el HTML, los clics y el carrito a la vez.
 
+#### Comprueba que funciona
+
+1. Copia `app.ts` y `app.html` del ejemplo 1, guarda y, con `ng serve` encendido, abre `http://localhost:4200`. Debes ver: «Cargando productos…» durante un segundo y después los tres productos, «En el carrito: 0» y «Total: 0».
+2. Toca «Agregar Pan de bono» y «Agregar Mantecada» con el mouse. Debes ver: «En el carrito: 2» y «Total: 5500», lo mismo que revisará la prueba E2E.
+
+**Si no ves eso:** la lista nunca aparece → el `setTimeout` quedó fuera del constructor o falta `this.productos.set(...)`. Los botones dicen «Agregar» sin nombre → dentro del botón debe ir `Agregar {{ p.nombre }}`.
+
 ### Tema 2: Playwright · Básico · 20 min
 
 #### Explicación
@@ -249,6 +254,14 @@ Running 1 test using 1 worker
 
 Playwright esperó 5 segundos a que apareciera «Total: 5000» y no lo encontró. El `>` señala la línea 11, la que falló.
 
+#### Comprueba que funciona
+
+1. Con Playwright instalado (`npm init playwright@latest`), deja `playwright.config.ts` y `e2e/tienda.spec.ts` como en el ejemplo 2. Con `ng serve` encendido, ejecuta en otra terminal `npx playwright test e2e/tienda.spec.ts`. Debes ver: `✓  1 e2e/tienda.spec.ts:3:5 › la tienda abre` y `1 passed`.
+2. Cambia `e2e/tienda.spec.ts` por el del ejemplo 2 del tema 1 y ejecuta lo mismo. Debes ver: `› agregar dos productos y ver el total` y `1 passed`.
+3. Cambia `Total: 5500` por `Total: 5000` (ejemplo 3) y ejecuta. Debes ver: `Locator: getByText('Total: 5000')`, `Error: element(s) not found` y `1 failed`. Vuelve a poner 5500.
+
+**Si no ves eso:** la prueba falla con un error de conexión en `page.goto` → la tienda no está encendida: corre `ng serve` en otra terminal y déjala abierta. Playwright dice que no encuentra pruebas → `testDir` en `playwright.config.ts` debe ser `'./e2e'` y el archivo debe terminar en `.spec.ts`.
+
 ### Tema 3: Selectores por rol: getByRole · Básico · 15 min
 
 #### Explicación
@@ -337,6 +350,14 @@ Running 1 test using 1 worker
 ```
 
 «Agregar» está en los tres botones (`resolved to 3 elements`). Playwright no adivina cuál tocar: lista los tres con el nombre que señala a cada uno, como `getByRole('button', { name: 'Agregar Pan de bono' })`.
+
+#### Comprueba que funciona
+
+1. Cambia `e2e/tienda.spec.ts` por el del ejemplo 1 y ejecuta `npx playwright test e2e/tienda.spec.ts`. Debes ver: `› agregar un pan de bono` y `1 passed`.
+2. Cambia el nombre del botón por solo `'Agregar'` (ejemplo 2) y ejecuta. Debes ver: `strict mode violation: getByRole('button', { name: 'Agregar' }) resolved to 3 elements`, con los tres botones listados.
+3. Vuelve a `'Agregar Pan de bono'` y ejecuta. Debes ver: `1 passed`.
+
+**Si no ves eso:** en el paso 1 falla esperando el encabezado → tu `app.html` no tiene el `<h1>Panadería La Espiga</h1>` del tema 1, o el nombre está escrito distinto. En el paso 2 no sale `resolved to 3 elements` → la lista no tiene los tres productos: usa el `app.ts` del tema 1.
 
 ### Tema 4: Esperar sin sleeps · Intermedio · 15 min
 
@@ -445,6 +466,14 @@ Running 1 test using 1 worker
 
 `await expect(locator).toHaveCount(3)` vuelve a contar hasta que haya 3. Un `await page.waitForTimeout(2000)` antes de `count()` también pasa, pero espera siempre 2 segundos, y si un día el servidor tarda 3, falla.
 
+#### Comprueba que funciona
+
+1. Crea `e2e/espera.spec.ts` del ejemplo 1 y ejecuta `npx playwright test e2e/espera.spec.ts`. Debes ver: `› el clic espera a que aparezca el botón` y `1 passed`, aunque el botón tarda un segundo en aparecer.
+2. Cambia al ejemplo 2 (`count()`) y ejecuta. Debes ver: `Expected: 3` y `Received: 0`.
+3. Cambia al ejemplo 3 (`toHaveCount(3)`) y ejecuta. Debes ver: `› cuenta los productos` y `1 passed`.
+
+**Si no ves eso:** en el paso 2 la prueba pasa → tu tienda no tiene la espera de un segundo: revisa el `setTimeout` de `app.ts` del tema 1. En el paso 3 falla → falta el `await` delante de `expect(...).toHaveCount(3)`.
+
 ### Tema 5: Cypress · Básico · 10 min
 
 #### Explicación
@@ -493,6 +522,13 @@ El resultado es la página que esta prueba revisa (comprobada con Playwright). `
 1. Si el proyecto ya usa una de las dos, sigue con esa: lo importante es tener pruebas de los caminos principales.
 2. Para un proyecto nuevo, este curso usa Playwright porque se pudo probar aquí.
 3. Las buenas costumbres valen en las dos: buscar por texto y rol, y no usar esperas fijas.
+
+#### Comprueba que funciona
+
+1. Abre `http://localhost:4200` y toca «Agregar Pan de bono», lo mismo que hace la prueba de Cypress. Debes ver: «En el carrito: 1» y «Total: 2500».
+2. Ejecuta la misma prueba escrita con Playwright (ejemplo 1 del tema 3) con `npx playwright test e2e/tienda.spec.ts`. Debes ver: `› agregar un pan de bono` y `1 passed`. De Cypress no hay una salida para comparar, porque no se pudo ejecutar en el laboratorio.
+
+**Si no ves eso:** el total no cambia al tocar → la tienda no es la del ejemplo 1 del tema 1. La prueba de Playwright falla en `page.goto` → `ng serve` no está encendido en otra terminal.
 
 ### Tema 6: El error más común: un selector frágil · Básico · 15 min
 
@@ -598,3 +634,11 @@ Running 1 test using 1 worker
 ```
 
 `getByRole` busca lo que ve la persona, y eso no cambió: la prueba sigue pasando con cualquier color de botón.
+
+#### Comprueba que funciona
+
+1. Cambia en `app.html` la clase del botón a `boton-verde` y crea `e2e/fragil.spec.ts` del ejemplo 1. Ejecuta `npx playwright test e2e/fragil.spec.ts`. Debes ver, después de unos 30 segundos: `Test timeout of 30000ms exceeded.` y `waiting for locator('.boton-azul').first()`.
+2. Abre `http://localhost:4200` y toca «Agregar Pan de bono». Debes ver: «Total: 2500»: la tienda funciona, el problema es el selector.
+3. Con la misma tienda, ejecuta `npx playwright test e2e/tienda.spec.ts` (ejemplo 2). Debes ver: `› agregar un pan de bono` y `1 passed`.
+
+**Si no ves eso:** en el paso 1 la prueba pasa → no guardaste `app.html` con `boton-verde`, o `ng serve` sigue mostrando la versión vieja: recarga y vuelve a correr. En el paso 3 falla → el nombre del `getByRole` debe ser el texto completo del botón, `'Agregar Pan de bono'`.

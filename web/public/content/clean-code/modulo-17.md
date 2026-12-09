@@ -2,8 +2,6 @@
 
 **Objetivo:** escribir una prueba adecuada para cada pieza de Reparto: el dominio con JUnit puro, el servicio con adaptadores falsos, el adaptador web con `@WebMvcTest`, el de persistencia con `@DataJpaTest`, el notificador HTTP con `MockRestServiceServer` y el adaptador de persistencia contra un PostgreSQL de verdad con Testcontainers.
 
-**Fuente:** ideas de Tom Hombergs («Get Your Hands Dirty on Clean Architecture»: probar cada elemento de la arquitectura) y Robert C. Martin («Clean Code»: pruebas limpias), y documentación oficial de Spring Boot 4.2 (pruebas por capas y Testcontainers) y de Testcontainers. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0, Gradle 9.2.1 y Docker: cada `./gradlew test` de este capítulo, las fallas reales que se muestran y Testcontainers arrancando de verdad un contenedor `postgres:17-alpine`.
-
 **Para practicar:** el proyecto `reparto` de tres módulos del capítulo 16. Las pruebas van en `src/test/java` del módulo de la pieza que prueban. Para el tema 7 necesitas Docker instalado y encendido (`docker info` debe responder).
 
 ## Aprende construyendo
@@ -42,6 +40,14 @@ $ find . -path "*/src/test/*" -name "*.java" | sort
 
 
 Dos archivos de prueba, los dos en `adapters`. Ni una regla del negocio está probada: si alguien cambia la tarifa, nadie se entera. Empiezas por el centro.
+
+#### Comprueba que funciona
+
+1. En el proyecto de tres módulos del capítulo 16 ejecuta `./gradlew :adapters:test --tests '*ArquitecturaTest'`. Debes ver: las cuatro reglas en `PASSED` y `BUILD SUCCESSFUL`.
+2. Ejecuta `find . -path "*/src/test/*" -name "*.java" | sort`. Debes ver: solo dos archivos, `RepartoApplicationTests.java` y `arquitectura/ArquitecturaTest.java`, los dos dentro de `adapters`.
+
+**Si no ves eso:** si `laWebSoloUsaPuertosDeEntrada` sale en `FAILED`, el controlador quedó pidiendo `PedidoService` del ejemplo 2 del tema 4 del capítulo 16 → vuelve a `ConsultarPedidoUseCase`. Si `find` no lista nada, la terminal no está en la raíz `reparto`, donde está `settings.gradle`.
+
 
 ### Tema 2: Pruebas del dominio con JUnit puro · Básico · 15 min
 
@@ -241,6 +247,15 @@ BUILD FAILED in 15s
 
 Cinco pruebas fallan y dicen qué esperaban y qué recibieron. Vuelve a `1_500` y todo queda en verde.
 
+#### Comprueba que funciona
+
+1. Guarda `DineroTest.java` del ejemplo 1 en `domain/src/test/java/co/reparto/pedidos/domain/` y ejecuta `./gradlew :domain:test`. Debes ver: `noExisteDineroNegativo() PASSED` y `dosDinerosConLosMismosPesosSonIguales() PASSED`.
+2. Cambia `DineroTest.java` por el del ejemplo 2, agrega `PedidoTest.java` y ejecuta. Debes ver: once líneas en `PASSED`, entre ellas `[4] "50", "81000" PASSED` y `noSeEntregaUnPedidoSinConductor() PASSED`.
+3. Cambia `POR_KILO` a `Dinero.pesos(1_000)` en `Pedido.java` y ejecuta. Debes ver: `11 tests completed, 5 failed`, con líneas como `expected: 9000L` y `but was: 8000L`. Vuelve a `1_500` y ejecuta: todo en `PASSED`.
+
+**Si no ves eso:** si `:domain:test` no ejecuta ninguna prueba, las guardaste en `domain/src/main/java` en vez de `domain/src/test/java`. Si sale `package org.junit.jupiter.params does not exist`, a `domain/build.gradle` le falta `junit-jupiter` completo, que trae las pruebas parametrizadas.
+
+
 ### Tema 3: El servicio con adaptadores falsos · Básico · 15 min
 
 #### Explicación
@@ -384,6 +399,14 @@ BUILD SUCCESSFUL in 21s
 ```
 
 Ni Spring ni Mockito: solo `new`. `entregarAvisaAlCliente` recorre el ciclo completo y revisa el texto exacto del aviso. Esto es posible porque `PedidoService` recibe sus puertos por el constructor.
+
+#### Comprueba que funciona
+
+1. Guarda `NotificadorFalso.java`, `PedidoRepositoryEnMemoria.java` y `PedidoServiceTest.java` en `application/src/test/java/co/reparto/pedidos/application/service/` y ejecuta `./gradlew :application:test`. Debes ver: `crearGuardaElPedidoYDevuelveSuTarifa() PASSED`, `unPedidoQueNoExisteDaError() PASSED` y `entregarAvisaAlCliente() PASSED`.
+2. Abre `PedidoServiceTest.java` y busca en `entregarAvisaAlCliente` las dos aserciones del final. Debes ver: una que revisa `EstadoPedido.ENTREGADO` y otra que revisa `notificador.enviados`, el texto exacto del aviso. La prueba usa solo `new`, sin Spring ni Mockito.
+
+**Si no ves eso:** si sale `package org.junit.jupiter.api does not exist`, a `application/build.gradle` le faltan las líneas de JUnit del capítulo 16. Si los falsos no compilan con `does not override`, al método `avisar` o `guardar` le falta `public`.
+
 
 ### Tema 4: El adaptador web con @WebMvcTest · Intermedio · 20 min
 
@@ -581,6 +604,14 @@ BUILD SUCCESSFUL in 1m 44s
 
 La primera prueba revisa el `201` y el JSON plano; la segunda, que una `ReglaDeNegocioException` sale como `422` con su `detail`, gracias a `ErroresWeb`.
 
+#### Comprueba que funciona
+
+1. Guarda `PedidoControllerTest.java` del ejemplo 1 (con tres `@MockitoBean`) y ejecuta `./gradlew :adapters:test --tests '*PedidoControllerTest'`. Debes ver: `FAILED` en las dos pruebas y `No qualifying bean of type 'co.reparto.pedidos.application.port.in.ConsultarPedidoUseCase' available`.
+2. Cambia la prueba por la del ejemplo 2, con el cuarto `@MockitoBean`, y ejecuta lo mismo. Debes ver: `postPedidosResponde201ConElIdYLaTarifa() PASSED`, `unaReglaRotaRespondeConEl422() PASSED` y `BUILD SUCCESSFUL`.
+
+**Si no ves eso:** si el error del paso 1 nombra otro caso de uso, el `@MockitoBean` que falta es ese → agrega uno por cada parámetro del constructor de `PedidoController`. Si la prueba del `422` falla con `500`, `ErroresWeb` no está en el paquete `adapter.in.web` y `@WebMvcTest` no lo carga.
+
+
 ### Tema 5: El adaptador de persistencia con @DataJpaTest · Intermedio · 15 min
 
 #### Explicación
@@ -655,6 +686,14 @@ BUILD SUCCESSFUL in 1m 33s
 ```
 
 Sin `em.clear()`, `buscar` devolvería el objeto que JPA ya tenía en memoria y la prueba no revisaría el mapeo. Con él, `aDominio` arma el pedido desde la fila de la tabla.
+
+#### Comprueba que funciona
+
+1. Guarda `PedidoPersistenceAdapterTest.java` en `adapters/src/test/java/co/reparto/pedidos/adapter/out/persistence/` y ejecuta `./gradlew :adapters:test --tests '*PedidoPersistenceAdapterTest'`. Debes ver: `PedidoPersistenceAdapterTest > guardaYLeeElMismoPedido() PASSED` y `BUILD SUCCESSFUL`.
+2. Abre la prueba y busca la línea `em.clear()`. Debes ver: que está antes de llamar a `buscar`, y que después vienen las aserciones sobre `leido.estado()`, `leido.destino()` y `leido.conductor()`. Sin ese `clear`, la prueba no pasaría por el mapeo de la tabla.
+
+**Si no ves eso:** si el compilador dice que `PedidoPersistenceAdapter` no es pública y no se puede usar, la prueba quedó en otro paquete → debe estar en `co.reparto.pedidos.adapter.out.persistence`, igual que el adaptador. Si falla en `leido.conductor()` con `null`, `aEntidad` o `aDominio` no copian el conductor en el mapeo.
+
 
 ### Tema 6: El adaptador HTTP con MockRestServiceServer · Intermedio · 15 min
 
@@ -741,6 +780,14 @@ BUILD SUCCESSFUL in 41s
 ```
 
 La primera prueba falla si cambian la URL, el método o el JSON. La segunda muestra qué recibe quien llama al adaptador cuando el servicio de mensajes responde `500`: una `HttpServerErrorException`.
+
+#### Comprueba que funciona
+
+1. Guarda `NotificadorRestClientTest.java` en `adapters/src/test/java/co/reparto/pedidos/adapter/out/notificacion/` y ejecuta `./gradlew :adapters:test --tests '*NotificadorRestClientTest'`. Debes ver: `siElServicioFallaLanzaUnaExcepcionHttp() PASSED`, `enviaElMensajeAlServicioExterno() PASSED` y `BUILD SUCCESSFUL`.
+2. Abre la prueba y busca `siElServicioFallaLanzaUnaExcepcionHttp`. Debes ver: `assertThatThrownBy(() -> notificador.avisar(pedido, "Tu pedido fue entregado"))` y, unas líneas más abajo, `.isInstanceOf(HttpServerErrorException.class)`: eso es lo que recibe quien llama al adaptador cuando el servicio responde `500`.
+
+**Si no ves eso:** si `enviaElMensajeAlServicioExterno` falla con un error de que no se esperaba la petición, la URL o el JSON de la prueba no coinciden con los de `NotificadorRestClient` → copia de la prueba el texto exacto, con `/mensajes` y las mismas tildes. Si la prueba no compila, falta el `import` de `MockRestServiceServer`.
+
 
 ### Tema 7: Testcontainers con un PostgreSQL de verdad · Avanzado · 25 min
 
@@ -916,3 +963,12 @@ $ ./gradlew :adapters:test --tests '*PedidoPostgresTest' -i
 ```
 
 Testcontainers encontró Docker, arrancó Ryuk (el contenedor que limpia al final), creó el contenedor de `postgres:17-alpine` y le entregó a Spring su URL. Al terminar la prueba, los contenedores se borran solos.
+
+#### Comprueba que funciona
+
+1. Ejecuta `docker info`. Debes ver: que responde con la información del servidor de Docker, sin error de conexión.
+2. Cambia `adapters/build.gradle`, guarda `PedidoPostgresTest.java` del ejemplo 1 y ejecuta `./gradlew :adapters:test --tests '*PedidoPostgresTest'`. Debes ver: `guardaYLeeEnUnPostgresDeVerdad() FAILED` y `ERROR: relation "pedidos" does not exist`.
+3. Cambia la anotación por `@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")` y ejecuta lo mismo. Debes ver: `PedidoPostgresTest > guardaYLeeEnUnPostgresDeVerdad() PASSED`.
+4. Ejecuta el mismo comando con `-i` al final. Debes ver: `Found Docker environment`, `Creating container for image: postgres:17-alpine` y `Container is started (JDBC URL: jdbc:postgresql://localhost:...`.
+
+**Si no ves eso:** si la prueba falla con un error de que no encuentra un entorno de Docker válido, Docker está apagado → abre Docker Desktop, espera a que diga que está corriendo y repite. Si la primera ejecución se demora varios minutos, está descargando la imagen `postgres:17-alpine`: espera a que termine.

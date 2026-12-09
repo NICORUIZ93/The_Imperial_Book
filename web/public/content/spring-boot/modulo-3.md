@@ -2,8 +2,6 @@
 
 **Objetivo:** guardar los pedidos de `reparto-api` en PostgreSQL: levantar la base con Docker Compose desde Spring Boot, conectarte con `DataSource` y `JdbcClient`, crear las tablas con migraciones de Flyway, escribir un repositorio con SQL y deshacer cambios con `@Transactional`.
 
-**Fuente:** documentación oficial de Spring Boot 4.2 («Docker Compose Support», «SQL Databases», «Database Initialization: Flyway») y de Spring Framework 7.1 («Data Access»: JdbcClient, Transaction Management), y documentación de Flyway 11. Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0, Gradle 9.9.3, Docker Compose 5.7 y PostgreSQL 17.12 (imagen `postgres:17-alpine`): cada ejemplo se arrancó con `./gradlew bootRun --args='--spring.profiles.active=dev'`, se consultó con `curl` y con `psql` dentro del contenedor, y el rollback y el error de checksum se provocaron de verdad.
-
 **Para practicar:** sigue en `~/reparto-api` (capítulo 2). Necesitas Docker: instala **Docker Desktop** (Windows y macOS) o Docker Engine con el plugin de Compose (Linux) y comprueba con `docker compose version`. Docker debe estar abierto cuando arranques la aplicación.
 
 ## Aprende construyendo
@@ -52,6 +50,13 @@ $ curl -s localhost:8080/pedidos/3
 ```
 
 No hubo SMS al arrancar: los pedidos de ejemplo ya estaban guardados de una ejecución anterior, y el pedido 3 sigue en la base.
+
+#### Comprueba que funciona
+
+1. Arranca el proyecto del capítulo 2 con `./gradlew bootRun --args='--spring.profiles.active=dev'` y crea el pedido de Marta Ruiz con el `POST` del capítulo 2. Debes ver: `HTTP/1.1 201` y `Location: /pedidos/3`.
+2. Detén la aplicación con `Ctrl+C`, arráncala otra vez y ejecuta `curl -s -i localhost:8080/pedidos/3`. Debes ver: `HTTP/1.1 404` con el `"title":"Pedido no encontrado"` del capítulo 2: con el mapa en memoria, el pedido se perdió. Eso es lo que este capítulo arregla.
+
+**Si no ves eso:** `/pedidos/3` responde `200` → ya estás usando una base de datos; sigue al tema 2. El `POST` responde `400` → revisa las comillas del JSON como en el capítulo 2, tema 8.
 
 ### Tema 2: PostgreSQL con Docker Compose y spring-boot-docker-compose · Básico · 20 min
 
@@ -160,6 +165,14 @@ postgres   postgres:17-alpine   Up 6 seconds   0.0.0.0:32856->5432/tcp
 ```
 
 El nombre del contenedor sale de la carpeta del proyecto (`reparto-api`) y del servicio (`postgres`). Si quieres mirar la base sin arrancar la aplicación, `docker compose up -d` la levanta y `docker compose stop` la detiene.
+
+#### Comprueba que funciona
+
+1. Agrega las tres dependencias a `build.gradle.kts`, guarda `compose.yaml` en la raíz del proyecto (junto a `build.gradle.kts`) y arranca con `dev`. Debes ver: `Using Docker Compose file ~/reparto-api/compose.yaml`, `Container reparto-api-postgres-1 Healthy` y luego `Started RepartoApiApplication`.
+2. Con la aplicación arrancada, ejecuta en otra terminal `docker compose ps` con el `--format` del Ejemplo 2. Debes ver: `postgres   postgres:17-alpine   Up` y un puerto `->5432/tcp`.
+3. Detén la aplicación con `Ctrl+C` y repite `docker compose ps`. Debes ver: la tabla sin la fila de `postgres`: el contenedor se detuvo con la aplicación.
+
+**Si no ves eso:** el arranque falla al llamar a `docker` → Docker Desktop está cerrado; ábrelo, espera a que diga que está corriendo y arranca otra vez. Spring no menciona `compose.yaml` → el archivo quedó dentro de `src/` o con otro nombre; muévelo a `~/reparto-api/compose.yaml`.
 
 ### Tema 3: DataSource y JdbcClient · Básico · 20 min
 
@@ -280,6 +293,14 @@ Tablas en el esquema public: 0
 ```
 
 `query(String.class).single()` convierte la única fila en un `String`. La base está vacía: cero tablas. La tabla de pedidos la crea Flyway en el tema 4. Borra `InfoBaseDeDatos.java` antes de seguir.
+
+#### Comprueba que funciona
+
+1. Guarda `InfoBaseDeDatos.java` del Ejemplo 1 y arranca con `dev`. Debes ver: `DataSource: com.zaxxer.hikari.HikariDataSource`, `HikariPool-1 - Start completed.` y `Conectado a: jdbc:postgresql://127.0.0.1:` seguido del puerto y `/reparto?ApplicationName=reparto-api`.
+2. Cámbiala por la versión con `JdbcClient` y arranca. Debes ver: `Base de datos: PostgreSQL 17` y `Tablas en el esquema public: 0`.
+3. Borra `InfoBaseDeDatos.java` y arranca otra vez. Debes ver: que esas líneas ya no salen y la aplicación arranca normal.
+
+**Si no ves eso:** el puerto de la URL no es `32858` → es normal: Docker elige uno libre en cada arranque. No aparece ninguna de las líneas → la clase no tiene `@Component` o quedó fuera de `co.reparto.api`; revisa la línea `package`.
 
 ### Tema 4: Migraciones con Flyway · Intermedio · 20 min
 
@@ -417,6 +438,14 @@ $ ./gradlew bootRun --args='--spring.profiles.active=dev'
 ```
 
 «Schema "public" is up to date. No migration necessary.»: la versión 1 ya estaba aplicada, así que no la ejecutó otra vez.
+
+#### Comprueba que funciona
+
+1. Agrega Flyway a `build.gradle.kts`, guarda `V1__crear_pedidos.sql` en `src/main/resources/db/migration` y arranca con `dev`. Debes ver: `Migrating schema "public" to version "1 - crear pedidos"` y `now at version v1`.
+2. Ejecuta `docker compose exec postgres psql -U reparto -c '\d pedidos'`. Debes ver: `Table "public.pedidos"`, las columnas `id`, `cliente`, `direccion`, `valor`, `estado`, `creado_en` y `"pedidos_valor_check" CHECK (valor > 0)`.
+3. Detén y arranca otra vez. Debes ver: `Schema "public" is up to date. No migration necessary.`
+
+**Si no ves eso:** Flyway no aplica nada ni menciona migraciones → el archivo está en otra carpeta o el nombre tiene un solo guion bajo (`V1_crear`); debe ser `V1__crear_pedidos.sql`. `psql` dice que no encuentra el servicio → ejecuta el comando desde `~/reparto-api`, donde está `compose.yaml`.
 
 ### Tema 5: Consultas con JdbcClient: el repositorio de pedidos · Intermedio · 25 min
 
@@ -628,6 +657,14 @@ $ curl -s localhost:8080/pedidos/3
 ```
 
 No hay SMS al arrancar: `PedidosDeEjemplo` vio que la tabla ya tenía pedidos. El pedido 3, creado en la ejecución anterior, sigue ahí.
+
+#### Comprueba que funciona
+
+1. Guarda `PedidoRepository`, el nuevo `PedidoService` y `PedidosDeEjemplo`, arranca con `dev` y crea el pedido de Marta Ruiz. Debes ver: `{"id":3,"cliente":"Marta Ruiz",…}`.
+2. Ejecuta `docker compose exec postgres psql -U reparto -c 'select id, cliente, valor, estado from pedidos'`. Debes ver: `(3 rows)` con Ana Gómez, Luis Peña y Marta Ruiz.
+3. Detén la aplicación, arráncala otra vez y ejecuta `curl -s localhost:8080/pedidos/3`. Debes ver: el pedido de `"Marta Ruiz"`, y ningún SMS al arrancar.
+
+**Si no ves eso:** después de reiniciar, `/pedidos/3` da `404` → el servicio todavía usa el mapa en memoria; reemplázalo completo por la versión que recibe `PedidoRepository`. Al arrancar salen otra vez los SMS de Ana y Luis → `PedidosDeEjemplo` no revisa si la tabla está vacía; usa la versión del Ejemplo 1.
 
 ### Tema 6: @Transactional y el rollback · Intermedio · 25 min
 
@@ -886,6 +923,14 @@ $ docker compose exec postgres psql -U reparto -c 'select id, cliente, valor fro
 
 Nora Vélez no está en la tabla: al fallar el segundo `insert`, Spring deshizo el primero. Fíjate en el log: su SMS sí salió («pedido 6»), porque el aviso no es parte de la base. Ese problema se resuelve con eventos en el capítulo 8.
 
+#### Comprueba que funciona
+
+1. Agrega `crearVarios` sin `@Transactional` y `POST /pedidos/lote`, reinicia y manda el lote de Pedro Gil y Sara Díaz. Debes ver: `HTTP/1.1 500`, y en `psql`, `4 | Pedro Gil  | 15000` en la tabla: el lote quedó a medias.
+2. Pon `@Transactional` en `crearVarios`, reinicia y manda el lote de Nora Vélez y Sara Díaz. Debes ver: `HTTP/1.1 500` otra vez.
+3. Repite la consulta `select id, cliente, valor from pedidos`. Debes ver: `(4 rows)` y ninguna fila de Nora Vélez: Spring deshizo su `insert`.
+
+**Si no ves eso:** Nora Vélez sí quedó guardada → falta el `import org.springframework.transaction.annotation.Transactional`, el método no es `public`, o lo llamaste desde otro método de la misma clase; llámalo desde el controlador como en el ejemplo. Responde `400` en vez de `500` → pusiste `@Valid` en el lote; quítalo para este ejemplo.
+
 ### Tema 7: El error más común: Flyway «checksum mismatch» · Básico · 15 min
 
 #### Explicación
@@ -970,3 +1015,11 @@ $ curl -s 'localhost:8080/pedidos?estado=CREADO'
 ```
 
 Flyway validó la versión 1 (otra vez coincide) y aplicó la 2. Regla de oro: una migración aplicada no se toca; cada cambio es una migración nueva. Este es el proyecto con el que empieza el capítulo 4. Si ejecutas `./gradlew test` ahora, la prueba `contextLoads` falla («Failed to determine a suitable driver class»): en las pruebas Docker Compose no se arranca. Lo resuelves en el capítulo 5.
+
+#### Comprueba que funciona
+
+1. Agrega el índice al final de `V1__crear_pedidos.sql` y arranca. Debes ver: `Migration checksum mismatch for migration version 1` y `BUILD FAILED`.
+2. Devuelve `V1__crear_pedidos.sql` a como estaba, guarda el índice en `V2__indice_estado.sql` y arranca. Debes ver: `Successfully validated 2 migrations` y `Migrating schema "public" to version "2 - indice estado"`.
+3. Consulta `flyway_schema_history` con el comando del Ejemplo 2. Debes ver: `1 | crear pedidos | t` y `2 | indice estado | t`.
+
+**Si no ves eso:** el error de checksum sigue después de devolver `V1` → el archivo no quedó idéntico (un espacio o una línea en blanco de más también cuenta); cópialo otra vez del tema 4. `V2` no se aplica → revisa los dos guiones bajos del nombre y que esté en la misma carpeta que `V1`.
