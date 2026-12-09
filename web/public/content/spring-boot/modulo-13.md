@@ -1,57 +1,270 @@
-# Módulo 13: Procesamiento por lotes con Spring Batch
+# Módulo 13: Spring Batch
+
+**Objetivo:** escribir un job de Spring Batch que lea un archivo CSV de pedidos, calcule la tarifa de cada uno, los guarde en la base de datos por chunks, se reinicie desde donde falló y entender por qué un job terminado no se vuelve a ejecutar con los mismos parámetros.
+
+**Fuente:** documentación oficial de Spring Batch 6.1 (docs.spring.io/spring-batch) y de Spring Boot 4.2 («Spring Batch»). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0, Spring Batch 6.1.0, H2 y Gradle 9.9.3: cada `./gradlew bootRun` de este capítulo, el job que falla en la línea 5 del archivo, su reinicio y el error `JobInstanceAlreadyCompleteException`, con sus salidas reales.
+
+**Para practicar:** un proyecto nuevo `reparto-api` (mismo nombre y paquete `co.reparto.api`) generado como dice el tema 1, para que el lote no se mezcle con la API web; guarda el del capítulo 12 en otra carpeta. En el capítulo 18 todo se junta. Las líneas del log son largas: aquí se muestran solo las que importan, copiadas tal cual.
 
 ## Aprende construyendo
 
-### Tema 1: Modelo Job, Step y Chunk Processing (Reader -> Processor -> Writer) · Intermedio · 50 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- dividir procesos masivos en lotes (*chunks*) transaccionales pequeños (ej. 100 filas por commit)
-- separar responsabilidades en `ItemReader`, `ItemProcessor` e `ItemWriter`
-- entender cómo `JobRepository` guarda el progreso para reanudar exactamente donde falló
-
-**Problema real:** Un cierre mensual falla en el registro 850,000 de 1,000,000; sin Spring Batch debes reiniciar desde el registro 1 duplicando los 850,000 previos.
-
-**Modelo mental:** Chunk Processing es mover una mudanza de 1,000 cajas en viajes de 50 cajas: cada viaje (`chunk(50)`) hace su propio commit; si se pincha una rueda en el viaje 18, `JobRepository` recuerda que los 17 viajes previos ya llegaron y reanuda desde el 18.
-
-#### Cómo funciona
+Hasta el capítulo 12, `reparto-api` atiende pedidos de uno en uno: llega una petición HTTP o un mensaje y se procesa. Pero cada noche una empresa aliada manda un archivo `pedidos.csv` con cientos de pedidos. Para eso existe **Spring Batch**: un job que lee el archivo, calcula la tarifa de cada pedido y lo guarda en la base de datos, por bloques y sin perder el avance si algo falla. Lo nuevo va resaltado.
 
 ```mermaid
 flowchart LR
-  Job["Job: cierreMensualJob"] --> Step["Step (chunk = 100)"]
-  Step --> R["ItemReader (lee 100)"]
-  R --> P["ItemProcessor (transforma)"]
-  P --> W["ItemWriter (1 batch commit)"]
+    csv["pedidos.csv"] --> job["Job importarPedidos<br/>(nuevo)"]
+    subgraph step["Step cargarPedidos (nuevo)"]
+        r["ItemReader"] --> p["ItemProcessor<br/>tarifa"] --> w["ItemWriter"]
+    end
+    job --> step
+    w --> db[("tabla pedido")]
+    job -.-> meta[("tablas BATCH_*<br/>el avance")]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class job,r,p,w nuevo
 ```
 
-1. **Configurar `StepBuilder` con `chunk(100, txManager)`:** Cada 100 elementos Spring Batch abre, ejecuta el `ItemWriter` y confirma la transacción.
-2. **Usar `ItemProcessor` puro:** Devuelve `null` si deseas filtrar un elemento sin escribirlo.
-3. **Persistir metadatos en `JobRepository`:** Registra `JobInstance`, `JobExecution` y progreso de cada `StepExecution`.
+#### Ejemplos
 
-#### Conceptos clave
-- **Chunk Processing:** Estrategia de Spring Batch que lee y procesa `N` elementos en memoria y los escribe en una sola transacción por lote.
-- **`JobRepository`:** Repositorio de tablas de metadatos donde Spring Batch registra estado, parámetros y puntos de reanudación de cada Job.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/batch
+```animacion
+sb13-donde-estamos
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/batch/CierreBatchConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Generar el proyecto con Spring Batch**
+
+Con la API de start.spring.io pides el proyecto con dos dependencias: `batch-jdbc` (Spring Batch que guarda su avance en una base de datos) y `h2` (una base de datos en memoria, para practicar sin instalar nada).
+
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d groupId=co.reparto -d artifactId=reparto-api -d name=reparto-api -d packageName=co.reparto.api -d javaVersion=25 -d dependencies=batch-jdbc,h2 -o reparto-api.zip && unzip -q reparto-api.zip -d reparto-api && cd reparto-api && find . -type f -not -path "./gradle/*" | sort
+./.gitattributes
+./.gitignore
+./HELP.md
+./build.gradle.kts
+./gradlew
+./gradlew.bat
+./settings.gradle.kts
+./src/main/java/co/reparto/api/RepartoApiApplication.java
+./src/main/resources/application.properties
+./src/test/java/co/reparto/api/RepartoApiApplicationTests.java
+```
+
+Este es el `build.gradle.kts` del capítulo (start.spring.io agrega también `spring-boot-h2console`, la consola web de H2; aquí se quitó porque no se usa):
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-batch-jdbc")
+	runtimeOnly("com.h2database:h2")
+	testImplementation("org.springframework.boot:spring-boot-starter-batch-jdbc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+**Ejemplo 2 · Arranca sin ningún job**
+
+Sin cambiar nada más, ejecuta la aplicación.
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:51:42.203-05:00  INFO 8913 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.098 seconds (process running for 1.369)
+2026-12-08T22:51:42.205-05:00  INFO 8913 --- [reparto-api] [           main] o.s.b.b.a.JobLauncherApplicationRunner   : Running default command line with: []
+BUILD SUCCESSFUL in 2s
+```
+
+Spring Boot arranca, crea la base H2 en memoria y el lanzador de jobs (`JobLauncherApplicationRunner`) busca jobs para ejecutar. Todavía no hay ninguno, así que la aplicación termina. En el tema 2 escribes el primero.
+
+### Tema 2: Job y Step · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** piensa en la lista de tareas del cierre del día en una bodega: primero contar paquetes, después cerrar la caja. La lista completa es un **Job** (trabajo por lotes) y cada tarea es un **Step** (paso). El step más simple es un **Tasklet**: un bloque de código que se ejecuta una vez.
+
+**Para qué sirve:** Reparto necesita procesos que nadie dispara desde una pantalla: importar el archivo de la noche, cerrar el día. Con Job y Step, Spring Batch los ejecuta en orden, registra cuándo empezó y terminó cada paso y si salió bien (`COMPLETED`) o mal (`FAILED`).
+
+**Cómo se hace:** creas un `@Bean` de tipo `Step` con `StepBuilder` y un tasklet, y un `@Bean` de tipo `Job` con `JobBuilder` que lo empieza con `start`. Al arrancar, Spring Boot ejecuta el job solo.
+
+#### Ejemplos
+
+```animacion
+sb13-job-step
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un job con un solo step**
+
+Crea la carpeta `lote` y, dentro, la clase de configuración del job.
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java`
 
 ```java
-package com.aurora.api.batch;
+package co.reparto.api.lote;
+
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+class ImportarPedidosConfig {
+
+    @Bean
+    Step saludar(JobRepository jobRepository) {
+        return new StepBuilder("saludar", jobRepository)
+                .tasklet((contribution, chunkContext) -> {
+                    System.out.println("Hola desde el step saludar");
+                    return RepeatStatus.FINISHED;
+                })
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step saludar) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(saludar)
+                .build();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T22:51:39.641-05:00  INFO 8832 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] launched with the following parameters: [{}]
+2026-12-08T22:51:39.666-05:00  INFO 8832 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [saludar]
+Hola desde el step saludar
+2026-12-08T22:51:39.674-05:00  INFO 8832 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Step: [saludar] executed in 8ms
+2026-12-08T22:51:39.681-05:00  INFO 8832 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] completed with the following parameters: [{}] and the following status: [COMPLETED] in 34ms
+BUILD SUCCESSFUL in 3s
+```
+
+El log cuenta la historia: el job `importarPedidos` arranca, ejecuta el step `saludar` (que imprime su línea) y termina con estado `COMPLETED`. `RepeatStatus.FINISHED` le dice al tasklet que ya terminó.
+
+**Ejemplo 2 · Dos steps en orden**
+
+Agrega un segundo step y encadénalo con `next`.
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-179 -->
+
+```java
+package co.reparto.api.lote;
+
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+class ImportarPedidosConfig {
+
+    @Bean
+    Step saludar(JobRepository jobRepository) {
+        return new StepBuilder("saludar", jobRepository)
+                .tasklet((contribution, chunkContext) -> {
+                    System.out.println("Hola desde el step saludar");
+                    return RepeatStatus.FINISHED;
+                })
+                .build();
+    }
+
+    @Bean
+    Step despedir(JobRepository jobRepository) {
+        return new StepBuilder("despedir", jobRepository)
+                .tasklet((contribution, chunkContext) -> {
+                    System.out.println("Chao desde el step despedir");
+                    return RepeatStatus.FINISHED;
+                })
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step saludar, Step despedir) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(saludar)
+                .next(despedir)
+                .build();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T22:46:53.249-05:00  INFO 2700 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] launched with the following parameters: [{}]
+2026-12-08T22:46:53.272-05:00  INFO 2700 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [saludar]
+Hola desde el step saludar
+2026-12-08T22:46:53.281-05:00  INFO 2700 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Step: [saludar] executed in 10ms
+2026-12-08T22:46:53.290-05:00  INFO 2700 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [despedir]
+Chao desde el step despedir
+2026-12-08T22:46:53.292-05:00  INFO 2700 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Step: [despedir] executed in 2ms
+2026-12-08T22:46:53.298-05:00  INFO 2700 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] completed with the following parameters: [{}] and the following status: [COMPLETED] in 44ms
+BUILD SUCCESSFUL in 4s
+```
+
+`despedir` empieza solo cuando `saludar` terminó bien. Si el primero fallara, el job se detendría ahí con estado `FAILED`.
+
+### Tema 3: Procesamiento por chunks (chunk-oriented processing) · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** cargar un camión de a 3 cajas por viaje, no de a una ni todas de golpe. Un **step por chunks** lee los datos uno por uno y, cuando junta un **chunk** (bloque) del tamaño que elegiste, los escribe todos juntos en una sola transacción.
+
+**Para qué sirve:** si Reparto importara 10.000 pedidos en una sola transacción, un error en el último borraría todo el trabajo; si los guardara de a uno, sería muy lento. Con chunks de 100, cada bloque queda guardado y un error solo deshace el bloque en el que ocurrió.
+
+**Cómo se hace:** en el `StepBuilder` pones `.chunk(tamaño)`, el `transactionManager`, un lector (`reader`) y un escritor (`writer`). El escritor recibe un `Chunk` con los elementos del bloque.
+
+#### Ejemplos
+
+```animacion
+sb13-chunks
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Cinco clientes en chunks de 2**
+
+Un `ListItemReader` lee de una lista en memoria; el escritor imprime cada chunk que recibe. Reemplaza la clase completa:
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-263 -->
+
+```java
+package co.reparto.api.lote;
 
 import java.util.List;
 import org.springframework.batch.core.job.Job;
@@ -59,259 +272,884 @@ import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.infrastructure.item.ItemProcessor;
-import org.springframework.batch.infrastructure.item.ItemWriter;
 import org.springframework.batch.infrastructure.item.support.ListItemReader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
-public class CierreBatchConfig {
+class ImportarPedidosConfig {
+
     @Bean
-    public Step cierreStep(JobRepository repo, PlatformTransactionManager tx) {
-        return new StepBuilder("cierreStep", repo)
-            .<String, String>chunk(2)
-            .transactionManager(tx)
-            .reader(new ListItemReader<>(List.of("PED-1", "PED-2", "PED-3")))
-            .processor((ItemProcessor<String, String>) id -> id + ":CERRADO")
-            .writer((ItemWriter<String>) chunk -> chunk.forEach(System.out::println))
-            .build();
+    Step leerClientes(JobRepository jobRepository, PlatformTransactionManager transactionManager) {
+        return new StepBuilder("leerClientes", jobRepository)
+                .<String, String>chunk(2)
+                .transactionManager(transactionManager)
+                .reader(new ListItemReader<>(List.of("Ana", "Luis", "Marta", "Pedro", "Sofía")))
+                .writer(chunk -> System.out.println("Escribiendo chunk: " + chunk.getItems()))
+                .build();
     }
 
     @Bean
-    public Job cierreJob(JobRepository repo, Step cierreStep) {
-        return new JobBuilder("cierreJob", repo).start(cierreStep).build();
+    Job importarPedidos(JobRepository jobRepository, Step leerClientes) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(leerClientes)
+                .build();
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ ./gradlew bootRun
+2026-12-08T22:47:25.174-05:00  INFO 3120 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [leerClientes]
+Escribiendo chunk: [Ana, Luis]
+Escribiendo chunk: [Marta, Pedro]
+Escribiendo chunk: [Sofía]
+2026-12-08T22:47:25.191-05:00  INFO 3120 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Step: [leerClientes] executed in 17ms
+BUILD SUCCESSFUL in 9s
 ```
 
-Spring Batch 5 usa `JobBuilder` y `StepBuilder` directamente con `JobRepository` y `PlatformTransactionManager` (sin las fábricas viejas `JobBuilderFactory` eliminadas en Boot 3).
+Cinco elementos en bloques de 2 dan tres chunks: dos llenos y uno con lo que sobró.
 
-**Salida esperada:**
+**Ejemplo 2 · Cambiar el tamaño del chunk a 3**
+
+En la línea del chunk, cambia `chunk(2)` por `chunk(3)`. Nada más cambia.
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T22:47:30.291-05:00  INFO 3237 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [leerClientes]
+Escribiendo chunk: [Ana, Luis, Marta]
+Escribiendo chunk: [Pedro, Sofía]
+2026-12-08T22:47:30.300-05:00  INFO 3237 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Step: [leerClientes] executed in 9ms
+BUILD SUCCESSFUL in 4s
+```
+
+Ahora son dos chunks: uno de 3 y otro de 2. El tamaño decide cuántos elementos se escriben (y se confirman en la base) en cada viaje.
+
+### Tema 4: ItemReader: leer un CSV con FlatFileItemReader · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el que abre las cajas que llegan y saca los paquetes de a uno. Un **ItemReader** entrega un elemento cada vez que se le pide y `null` cuando ya no hay más. **FlatFileItemReader** es el lector de Spring Batch para archivos de texto, como un CSV: convierte cada línea en un objeto.
+
+**Para qué sirve:** el archivo de la empresa aliada trae una línea por pedido. Sin el lector tendrías que abrir el archivo, saltar el encabezado, partir cada línea por comas y convertir números a mano. Además, el lector recuerda en qué línea va, y eso permite reiniciar (tema 7).
+
+**Cómo se hace:** escribes un record con los campos del CSV, armas el lector con `FlatFileItemReaderBuilder` (archivo, líneas a saltar, nombres de columnas, tipo destino) y lo pones como `reader` del step.
+
+#### Ejemplos
+
+```animacion
+sb13-item-reader
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El archivo pedidos.csv, línea por línea**
+
+Crea la carpeta `data` en la raíz del proyecto (junto a `build.gradle.kts`) con este archivo, y el record que representa una línea:
+
+`data/pedidos.csv`
+
 ```text
-BUILD SUCCESSFUL (procesa PED-1, PED-2 en chunk 1 y PED-3 en chunk 2)
+id,cliente,direccion,pesoKg
+1,Ana Gómez,Calle 80 # 15-20,2
+2,Luis Peña,Carrera 7 # 72-10,5
+3,Marta Ríos,Avenida 68 # 22-31,51
+4,Pedro Gil,Calle 26 # 40-11,1
+5,Sofía Lara,Calle 53 # 9-14,3
 ```
 
-> **Trampa común:** Anotar `@EnableBatchProcessing` en Spring Boot 3+ sin saber que desactiva la autoconfiguración automática de tablas y ejecución de jobs de Spring Boot.
-
-**Si algo falla:**
-- **`JobBuilderFactory cannot be resolved`:** En Spring Batch 5 / Boot 3 se construyen directamente `new JobBuilder(nombre, jobRepository)` y `new StepBuilder(nombre, jobRepository)`.
-
-#### Ejercicio verificable 1
-¿Qué tres componentes forman el ciclo de un Step orientado a chunks en Spring Batch?
-
-**Respuesta esperada:** ItemReader, ItemProcessor e ItemWriter
-
-</details>
-
-### Tema 2: Tolerancia a fallos: faultTolerant, skipLimit y retryLimit · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- configurar `.faultTolerant().skip(...).skipLimit(50)` para no abortar un lote de 100,000 filas por 1 fila mal formada
-- reintentar errores transitorios de red/BD con `.retry(TransientDataAccessException.class).retryLimit(3)`
-- auditar cada fila saltada mediante un `SkipListener`
-
-**Problema real:** La línea 48,312 tiene un precio `"N/A"` y el job nocturno muere completo sin procesar los 50,000 pedidos válidos restantes.
-
-**Modelo mental:** `skip` es el cesto de revisión lateral: si una fila trae formato inválido, el `SkipListener` anota el número de línea para soporte y el job continúa hasta el tope `skipLimit` (si fallan más del límite, sí aborta porque el archivo completo está roto).
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Item["Fila CSV"] --> Err{"¿Error de formato?"}
-  Err -->|"<= skipLimit"| Skip["SkipListener registra error y sigue"]
-  Err -->|"> skipLimit"| Abort["Job FAILED (archivo corrupto)"]
-```
-
-1. **Separar errores de datos vs transitorios:** Errores de parseo -> `skip`; timeouts de BD -> `retry`.
-2. **Fijar `skipLimit` realista:** Nunca pongas `Integer.MAX_VALUE`: si falla el 80 % del archivo debes enterarte y detener el proceso.
-3. **Registrar `SkipListener`:** Guarda el ID/línea fallida en una tabla o reporte para corrección posterior.
-
-#### Conceptos clave
-- **`skipLimit`:** Número máximo de elementos inválidos que un Step puede omitir antes de marcar el Job como fallido.
-- **`SkipListener`:** Escuchador invocado por Spring Batch cada vez que un registro es omitido en lectura, proceso o escritura.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/batch
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/batch/PoliticaTolerancia.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/lote/PedidoCsv.java`
 
 ```java
-package com.aurora.api.batch;
+package co.reparto.api.lote;
 
+/** Una línea del archivo pedidos.csv. */
+public record PedidoCsv(Long id, String cliente, String direccion, int pesoKg) {
+}
+```
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-371 -->
+
+```java
+package co.reparto.api.lote;
+
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.infrastructure.item.support.ListItemReader;
-import org.springframework.dao.TransientDataAccessException;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.transaction.PlatformTransactionManager;
-import java.util.List;
 
-public final class PoliticaTolerancia {
-    public static Step crearStepResiliente(JobRepository repo, PlatformTransactionManager tx) {
-        return new StepBuilder("importarCatalogo", repo)
-            .<String, Long>chunk(100)
-            .transactionManager(tx)
-            .reader(new ListItemReader<>(List.of("1490", "INVALIDO", "2990")))
-            .processor(Long::parseLong)
-            .writer(chunk -> {})
-            .faultTolerant()
-            .skip(NumberFormatException.class).skipLimit(10)
-            .retry(TransientDataAccessException.class).retryLimit(3)
-            .build();
+@Configuration
+class ImportarPedidosConfig {
+
+    @Bean
+    FlatFileItemReader<PedidoCsv> lectorPedidos() {
+        return new FlatFileItemReaderBuilder<PedidoCsv>()
+                .name("lectorPedidos")
+                .resource(new FileSystemResource("data/pedidos.csv"))
+                .linesToSkip(1)
+                .delimited()
+                .names("id", "cliente", "direccion", "pesoKg")
+                .targetType(PedidoCsv.class)
+                .build();
+    }
+
+    @Bean
+    Step cargarPedidos(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+            FlatFileItemReader<PedidoCsv> lectorPedidos) {
+        return new StepBuilder("cargarPedidos", jobRepository)
+                .<PedidoCsv, PedidoCsv>chunk(3)
+                .transactionManager(transactionManager)
+                .reader(lectorPedidos)
+                .writer(chunk -> chunk.getItems().forEach(p -> System.out.println("Leído: " + p)))
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step cargarPedidos) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(cargarPedidos)
+                .build();
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ ./gradlew bootRun
+2026-12-08T22:47:58.915-05:00  INFO 3369 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [cargarPedidos]
+Leído: PedidoCsv[id=1, cliente=Ana Gómez, direccion=Calle 80 # 15-20, pesoKg=2]
+Leído: PedidoCsv[id=2, cliente=Luis Peña, direccion=Carrera 7 # 72-10, pesoKg=5]
+Leído: PedidoCsv[id=3, cliente=Marta Ríos, direccion=Avenida 68 # 22-31, pesoKg=51]
+Leído: PedidoCsv[id=4, cliente=Pedro Gil, direccion=Calle 26 # 40-11, pesoKg=1]
+Leído: PedidoCsv[id=5, cliente=Sofía Lara, direccion=Calle 53 # 9-14, pesoKg=3]
+2026-12-08T22:47:58.938-05:00  INFO 3369 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Step: [cargarPedidos] executed in 24ms
+BUILD SUCCESSFUL in 3s
 ```
 
-`"INVALIDO"` dispara `NumberFormatException`, se contabiliza contra `skipLimit(10)`, y `"1490"` y `"2990"` se procesan sin problema.
+`linesToSkip(1)` salta el encabezado, `names` le pone nombre a cada columna y `targetType(PedidoCsv.class)` llena el record (el texto `"2"` se convierte en el número `2`).
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
-```
+**Ejemplo 2 · El archivo llega como parámetro del job**
 
-> **Trampa común:** Poner `skip(Exception.class)` genérico: oculta fallos graves como desconexión de base de datos o `NullPointerException` de programación.
+El archivo cambia cada noche, así que su ruta debe llegar al ejecutar el job. Un **parámetro del job** (job parameter) se pasa en la línea de comandos como `nombre=valor`, y `@StepScope` crea el lector en el momento en que corre el step, cuando ya existe ese valor.
 
-**Si algo falla:**
-- **Un chunk entero se repite al hacer skip:** Cuando ocurre un skip en el `ItemWriter`, Spring Batch escanea el chunk elemento por elemento (tamaño 1) para identificar exactamente la fila culpable.
-
-#### Ejercicio verificable 2
-¿Por qué es mala práctica configurar `.skip(Exception.class).skipLimit(Integer.MAX_VALUE)` en un Step de Spring Batch?
-
-**Respuesta esperada:** Porque oculta fallos sistémicos y permite que el job termine como COMPLETED habiendo descartado casi todos los datos
-
-</details>
-
-### Tema 3: Parámetros de ejecución (JobParameters) y pruebas con JobLauncherTestUtils · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- identificar cada corrida de negocio con `JobParameters` (por ejemplo `fechaCierre=2026-12-05`)
-- evitar ejecuciones duplicadas del mismo cierre mensual gracias a la unicidad de `JobInstance`
-- probar un Job completo en JUnit usando `spring-batch-test`
-
-**Problema real:** Un operador dispara dos veces el job de cobro mensual y factura dos veces a toda la base de clientes.
-
-**Modelo mental:** `JobParameters` es la llave única de la corrida (`fecha=2026-12`): si ya se completó con éxito, `JobRepository` bloquea cualquier re-ejecución accidental; si falló a medias, te permite reanudarla exactamente donde quedó.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Par["JobParameters(fecha='2026-12-05')"] --> Repo{"¿JobInstance ya COMPLETED?"}
-  Repo -->|"Sí"| Blk["JobInstanceAlreadyCompleteException (protege duplicados)"]
-  Repo -->|"FAILED previo"| Res["Reanuda desde último chunk confirmado"]
-```
-
-1. **Pasar parámetro de negocio significativo:** `new JobParametersBuilder().addLocalDate("fecha", fecha).toJobParameters()`
-2. **Desactivar auto-arranque en APIs web:** `spring.batch.job.enabled: false` evita correr el batch cada vez que reinicias la API.
-3. **Probar con `@SpringBatchTest`:** Verifica que `execution.getExitStatus()` sea `ExitStatus.COMPLETED`.
-
-#### Conceptos clave
-- **`JobInstance`:** Ejecución lógica única definida por el nombre del Job y sus `JobParameters` identificadores.
-- **`JobParameters`:** Mapa inmutable de parámetros tipados (`String`, `Long`, `LocalDate`) que distinguen cada ejecución del Job.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/batch
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/batch/LanzadorCierre.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-441 -->
 
 ```java
-package com.aurora.api.batch;
+package co.reparto.api.lote;
 
-import java.time.LocalDate;
-import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.job.parameters.JobParametersBuilder;
-import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.stereotype.Component;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.transaction.PlatformTransactionManager;
 
-@Component
-public class LanzadorCierre {
-    private final JobLauncher launcher;
-    private final Job cierreJob;
+@Configuration
+class ImportarPedidosConfig {
 
-    public LanzadorCierre(JobLauncher launcher, Job cierreJob) {
-        this.launcher = launcher;
-        this.cierreJob = cierreJob;
+    @Bean
+    @StepScope
+    FlatFileItemReader<PedidoCsv> lectorPedidos(@Value("#{jobParameters['archivo']}") String archivo) {
+        return new FlatFileItemReaderBuilder<PedidoCsv>()
+                .name("lectorPedidos")
+                .resource(new FileSystemResource(archivo))
+                .linesToSkip(1)
+                .delimited()
+                .names("id", "cliente", "direccion", "pesoKg")
+                .targetType(PedidoCsv.class)
+                .build();
     }
 
-    public BatchStatus ejecutarPara(LocalDate fecha) throws Exception {
-        JobParameters params = new JobParametersBuilder()
-            .addLocalDate("fechaCierre", fecha)
-            .toJobParameters();
-        return launcher.run(cierreJob, params).getStatus();
+    @Bean
+    Step cargarPedidos(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+            FlatFileItemReader<PedidoCsv> lectorPedidos) {
+        return new StepBuilder("cargarPedidos", jobRepository)
+                .<PedidoCsv, PedidoCsv>chunk(3)
+                .transactionManager(transactionManager)
+                .reader(lectorPedidos)
+                .writer(chunk -> chunk.getItems().forEach(p -> System.out.println("Leído: " + p)))
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step cargarPedidos) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(cargarPedidos)
+                .build();
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos.csv'
+2026-12-08T22:48:08.943-05:00  INFO 3585 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] launched with the following parameters: [{JobParameter{name='archivo', value=data/pedidos.csv, type=class java.lang.String, identifying=true}}]
+Leído: PedidoCsv[id=1, cliente=Ana Gómez, direccion=Calle 80 # 15-20, pesoKg=2]
+Leído: PedidoCsv[id=2, cliente=Luis Peña, direccion=Carrera 7 # 72-10, pesoKg=5]
+Leído: PedidoCsv[id=3, cliente=Marta Ríos, direccion=Avenida 68 # 22-31, pesoKg=51]
+Leído: PedidoCsv[id=4, cliente=Pedro Gil, direccion=Calle 26 # 40-11, pesoKg=1]
+Leído: PedidoCsv[id=5, cliente=Sofía Lara, direccion=Calle 53 # 9-14, pesoKg=3]
+BUILD SUCCESSFUL in 5s
 ```
 
-Llamar a `ejecutarPara(LocalDate.of(2026, 12, 5))` una segunda vez después de completar será rechazado automáticamente por `JobRepository`, protegiendo la idempotencia del cierre.
+La línea `launched with the following parameters` muestra el parámetro `archivo` y dice `identifying=true`: ese valor identifica esta ejecución. El tema 8 explica por qué importa.
 
-**Salida esperada:**
+### Tema 5: ItemProcessor: calcular la tarifa y filtrar · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** la persona de la mitad de la banda que revisa cada paquete y le pega la etiqueta del precio. Un **ItemProcessor** recibe un elemento leído y devuelve otro (transformado). Si devuelve `null`, ese elemento se **filtra**: no llega al escritor.
+
+**Para qué sirve:** el CSV trae el peso pero no la tarifa, y algunos pedidos pesan más de lo que un domiciliario puede llevar. El procesador calcula la tarifa (5.000 más 2.000 por kilo) y descarta los de más de 50 kg, sin mezclar esa regla con la lectura ni con la escritura.
+
+**Cómo se hace:** escribes una clase que implementa `ItemProcessor<Entrada, Salida>`, cambias los tipos del chunk a `<PedidoCsv, Pedido>` y la conectas con `.processor(...)`.
+
+#### Ejemplos
+
+```animacion
+sb13-item-processor
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · De PedidoCsv a Pedido con tarifa**
+
+`src/main/java/co/reparto/api/lote/Pedido.java`
+
+```java
+package co.reparto.api.lote;
+
+/** Un pedido listo para guardar: lo del archivo más la tarifa calculada. */
+public record Pedido(Long id, String cliente, String direccion, int pesoKg, int tarifa) {
+}
+```
+
+`src/main/java/co/reparto/api/lote/CalcularTarifa.java`
+
+```java
+package co.reparto.api.lote;
+
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+
+/** Convierte una línea del archivo en un Pedido: tarifa = 5.000 + 2.000 por kilo. */
+class CalcularTarifa implements ItemProcessor<PedidoCsv, Pedido> {
+
+    @Override
+    public Pedido process(PedidoCsv linea) {
+        int tarifa = 5_000 + 2_000 * linea.pesoKg();
+        return new Pedido(linea.id(), linea.cliente(), linea.direccion(), linea.pesoKg(), tarifa);
+    }
+}
+```
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-557 -->
+
+```java
+package co.reparto.api.lote;
+
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.transaction.PlatformTransactionManager;
+
+@Configuration
+class ImportarPedidosConfig {
+
+    @Bean
+    @StepScope
+    FlatFileItemReader<PedidoCsv> lectorPedidos(@Value("#{jobParameters['archivo']}") String archivo) {
+        return new FlatFileItemReaderBuilder<PedidoCsv>()
+                .name("lectorPedidos")
+                .resource(new FileSystemResource(archivo))
+                .linesToSkip(1)
+                .delimited()
+                .names("id", "cliente", "direccion", "pesoKg")
+                .targetType(PedidoCsv.class)
+                .build();
+    }
+
+    @Bean
+    Step cargarPedidos(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+            FlatFileItemReader<PedidoCsv> lectorPedidos) {
+        return new StepBuilder("cargarPedidos", jobRepository)
+                .<PedidoCsv, Pedido>chunk(3)
+                .transactionManager(transactionManager)
+                .reader(lectorPedidos)
+                .processor(new CalcularTarifa())
+                .writer(chunk -> chunk.getItems().forEach(p -> System.out.println("Procesado: " + p)))
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step cargarPedidos) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(cargarPedidos)
+                .build();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos.csv'
+Procesado: Pedido[id=1, cliente=Ana Gómez, direccion=Calle 80 # 15-20, pesoKg=2, tarifa=9000]
+Procesado: Pedido[id=2, cliente=Luis Peña, direccion=Carrera 7 # 72-10, pesoKg=5, tarifa=15000]
+Procesado: Pedido[id=3, cliente=Marta Ríos, direccion=Avenida 68 # 22-31, pesoKg=51, tarifa=107000]
+Procesado: Pedido[id=4, cliente=Pedro Gil, direccion=Calle 26 # 40-11, pesoKg=1, tarifa=7000]
+Procesado: Pedido[id=5, cliente=Sofía Lara, direccion=Calle 53 # 9-14, pesoKg=3, tarifa=11000]
+BUILD SUCCESSFUL in 3s
+```
+
+Cada pedido sale con su tarifa: 2 kg dan 5.000 + 4.000 = 9.000. Pero Marta Ríos pide 51 kg, más de lo permitido.
+
+**Ejemplo 2 · Filtrar los pedidos de más de 50 kg**
+
+Solo cambia el procesador: si el peso pasa de 50, avisa y devuelve `null`.
+
+`src/main/java/co/reparto/api/lote/CalcularTarifa.java` <!-- sb13-629 -->
+
+```java
+package co.reparto.api.lote;
+
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+
+/** Convierte una línea del archivo en un Pedido: tarifa = 5.000 + 2.000 por kilo. */
+class CalcularTarifa implements ItemProcessor<PedidoCsv, Pedido> {
+
+    @Override
+    public Pedido process(PedidoCsv linea) {
+        if (linea.pesoKg() > 50) {
+            System.out.println("Descartado: " + linea.cliente() + " (" + linea.pesoKg() + " kg)");
+            return null;
+        }
+        int tarifa = 5_000 + 2_000 * linea.pesoKg();
+        return new Pedido(linea.id(), linea.cliente(), linea.direccion(), linea.pesoKg(), tarifa);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos.csv'
+Descartado: Marta Ríos (51 kg)
+Procesado: Pedido[id=1, cliente=Ana Gómez, direccion=Calle 80 # 15-20, pesoKg=2, tarifa=9000]
+Procesado: Pedido[id=2, cliente=Luis Peña, direccion=Carrera 7 # 72-10, pesoKg=5, tarifa=15000]
+Procesado: Pedido[id=4, cliente=Pedro Gil, direccion=Calle 26 # 40-11, pesoKg=1, tarifa=7000]
+Procesado: Pedido[id=5, cliente=Sofía Lara, direccion=Calle 53 # 9-14, pesoKg=3, tarifa=11000]
+BUILD SUCCESSFUL in 3s
+```
+
+El pedido 3 no llega al escritor. Fíjate en el orden: Spring Batch primero lee y procesa todo el chunk, y después lo escribe completo; por eso «Descartado» sale antes que los «Procesado» del primer bloque.
+
+### Tema 6: ItemWriter: guardar en la base de datos con JdbcBatchItemWriter · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el que sube las cajas al camión de a un viaje. Un **ItemWriter** recibe el chunk completo y lo guarda. **JdbcBatchItemWriter** lo inserta en la base de datos con una sola orden SQL repetida en lote (batch update), mucho más rápido que una por pedido.
+
+**Para qué sirve:** imprimir en la consola no sirve para nada en Reparto: los pedidos deben quedar en la tabla `pedido` para poder asignarlos a un conductor. Además, Spring Batch guarda en sus tablas `BATCH_*` cuántos leyó, filtró y escribió, y así sabes qué pasó en cada ejecución.
+
+**Cómo se hace:** creas la tabla en `schema.sql`, armas el escritor con `JdbcBatchItemWriterBuilder` (SQL con `:nombres` de los campos del record) y lo pones en el step. Un segundo step lista lo guardado.
+
+#### Ejemplos
+
+```animacion
+sb13-item-writer
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Insertar en la tabla pedido**
+
+Spring Boot ejecuta solo el archivo `schema.sql` cuando la base es H2 en memoria. El step `listarPedidos` consulta la tabla con `JdbcClient`.
+
+`src/main/resources/schema.sql`
+
+```sql
+create table if not exists pedido (
+    id bigint primary key,
+    cliente varchar(100) not null,
+    direccion varchar(200) not null,
+    peso_kg int not null,
+    tarifa int not null
+);
+```
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-697 -->
+
+```java
+package co.reparto.api.lote;
+
+import javax.sql.DataSource;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
+import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchItemWriterBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.PlatformTransactionManager;
+
+@Configuration
+class ImportarPedidosConfig {
+
+    @Bean
+    @StepScope
+    FlatFileItemReader<PedidoCsv> lectorPedidos(@Value("#{jobParameters['archivo']}") String archivo) {
+        return new FlatFileItemReaderBuilder<PedidoCsv>()
+                .name("lectorPedidos")
+                .resource(new FileSystemResource(archivo))
+                .linesToSkip(1)
+                .delimited()
+                .names("id", "cliente", "direccion", "pesoKg")
+                .targetType(PedidoCsv.class)
+                .build();
+    }
+
+    @Bean
+    JdbcBatchItemWriter<Pedido> escritorPedidos(DataSource dataSource) {
+        return new JdbcBatchItemWriterBuilder<Pedido>()
+                .dataSource(dataSource)
+                .sql("insert into pedido (id, cliente, direccion, peso_kg, tarifa) "
+                        + "values (:id, :cliente, :direccion, :pesoKg, :tarifa)")
+                .beanMapped()
+                .build();
+    }
+
+    @Bean
+    Step cargarPedidos(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+            FlatFileItemReader<PedidoCsv> lectorPedidos, JdbcBatchItemWriter<Pedido> escritorPedidos) {
+        return new StepBuilder("cargarPedidos", jobRepository)
+                .<PedidoCsv, Pedido>chunk(3)
+                .transactionManager(transactionManager)
+                .reader(lectorPedidos)
+                .processor(new CalcularTarifa())
+                .writer(escritorPedidos)
+                .build();
+    }
+
+    @Bean
+    Step listarPedidos(JobRepository jobRepository, JdbcClient jdbc) {
+        return new StepBuilder("listarPedidos", jobRepository)
+                .tasklet((contribution, chunkContext) -> {
+                    jdbc.sql("select id, cliente, tarifa from pedido order by id")
+                            .query((fila, n) -> fila.getLong("id") + " " + fila.getString("cliente")
+                                    + " $" + fila.getInt("tarifa"))
+                            .list()
+                            .forEach(System.out::println);
+                    return RepeatStatus.FINISHED;
+                })
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step cargarPedidos, Step listarPedidos) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(cargarPedidos)
+                .next(listarPedidos)
+                .build();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos.csv'
+2026-12-08T22:48:52.017-05:00  INFO 4353 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [cargarPedidos]
+Descartado: Marta Ríos (51 kg)
+2026-12-08T22:48:52.077-05:00  INFO 4353 --- [reparto-api] [           main] o.s.batch.core.step.AbstractStep         : Executing step: [listarPedidos]
+1 Ana Gómez $9000
+2 Luis Peña $15000
+4 Pedro Gil $7000
+5 Sofía Lara $11000
+BUILD SUCCESSFUL in 3s
+```
+
+`beanMapped()` toma `:pesoKg` del método `pesoKg()` del record. Los cuatro pedidos válidos quedaron en la tabla; el de 51 kg no.
+
+**Ejemplo 2 · Lo que Spring Batch anotó de la ejecución**
+
+Agrega al tasklet de `listarPedidos` una consulta a la tabla `batch_step_execution`, donde Spring Batch guarda los contadores de cada step:
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-801 -->
+
+```java
+package co.reparto.api.lote;
+
+import javax.sql.DataSource;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
+import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchItemWriterBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.PlatformTransactionManager;
+
+@Configuration
+class ImportarPedidosConfig {
+
+    @Bean
+    @StepScope
+    FlatFileItemReader<PedidoCsv> lectorPedidos(@Value("#{jobParameters['archivo']}") String archivo) {
+        return new FlatFileItemReaderBuilder<PedidoCsv>()
+                .name("lectorPedidos")
+                .resource(new FileSystemResource(archivo))
+                .linesToSkip(1)
+                .delimited()
+                .names("id", "cliente", "direccion", "pesoKg")
+                .targetType(PedidoCsv.class)
+                .build();
+    }
+
+    @Bean
+    JdbcBatchItemWriter<Pedido> escritorPedidos(DataSource dataSource) {
+        return new JdbcBatchItemWriterBuilder<Pedido>()
+                .dataSource(dataSource)
+                .sql("insert into pedido (id, cliente, direccion, peso_kg, tarifa) "
+                        + "values (:id, :cliente, :direccion, :pesoKg, :tarifa)")
+                .beanMapped()
+                .build();
+    }
+
+    @Bean
+    Step cargarPedidos(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+            FlatFileItemReader<PedidoCsv> lectorPedidos, JdbcBatchItemWriter<Pedido> escritorPedidos) {
+        return new StepBuilder("cargarPedidos", jobRepository)
+                .<PedidoCsv, Pedido>chunk(3)
+                .transactionManager(transactionManager)
+                .reader(lectorPedidos)
+                .processor(new CalcularTarifa())
+                .writer(escritorPedidos)
+                .build();
+    }
+
+    @Bean
+    Step listarPedidos(JobRepository jobRepository, JdbcClient jdbc) {
+        return new StepBuilder("listarPedidos", jobRepository)
+                .tasklet((contribution, chunkContext) -> {
+                    jdbc.sql("select id, cliente, tarifa from pedido order by id")
+                            .query((fila, n) -> fila.getLong("id") + " " + fila.getString("cliente")
+                                    + " $" + fila.getInt("tarifa"))
+                            .list()
+                            .forEach(System.out::println);
+                    jdbc.sql("select step_name, read_count, filter_count, write_count, commit_count "
+                                    + "from batch_step_execution where step_name = 'cargarPedidos'")
+                            .query((fila, n) -> fila.getString(1) + ": leídos=" + fila.getInt(2)
+                                    + " filtrados=" + fila.getInt(3) + " escritos=" + fila.getInt(4)
+                                    + " commits=" + fila.getInt(5))
+                            .list()
+                            .forEach(System.out::println);
+                    return RepeatStatus.FINISHED;
+                })
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step cargarPedidos, Step listarPedidos) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(cargarPedidos)
+                .next(listarPedidos)
+                .build();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos.csv'
+1 Ana Gómez $9000
+2 Luis Peña $15000
+4 Pedro Gil $7000
+5 Sofía Lara $11000
+cargarPedidos: leídos=5 filtrados=1 escritos=4 commits=2
+BUILD SUCCESSFUL in 3s
+```
+
+5 leídos, 1 filtrado, 4 escritos y 2 commits: uno por cada chunk de 3 (el segundo chunk tenía 2). Esos datos son los que usa Spring Batch para reiniciar.
+
+### Tema 7: Reiniciar un job fallido · Avanzado · 20 min
+
+#### Explicación
+
+**Qué es:** si el camión se vara en el viaje 2, no vuelves a cargar el viaje 1: sigues desde el 2. Cuando un job termina `FAILED`, Spring Batch guarda en sus tablas hasta dónde llegó. **Reiniciar** (restart) es volver a ejecutarlo con los mismos parámetros: retoma desde el último chunk confirmado.
+
+**Para qué sirve:** si el archivo de la noche trae una línea dañada en el pedido 9.000, no quieres volver a insertar los 8.999 anteriores (se duplicarían). Corriges la línea, reinicias, y el job sigue donde iba.
+
+**Cómo se hace:** guardas la base en un archivo (para que el avance sobreviva a que la aplicación se apague), provocas el error con una línea mala, la corriges y ejecutas el job otra vez con el mismo parámetro `archivo`.
+
+#### Ejemplos
+
+```animacion
+sb13-reiniciar
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El job falla en la línea 5**
+
+Cambia la base a un archivo (`./data/reparto.mv.db`) y pide crear las tablas siempre. Crea un archivo nuevo con el peso del pedido 4 escrito en letras.
+
+`src/main/resources/application.properties`
+
+```properties
+spring.application.name=reparto-api
+spring.datasource.url=jdbc:h2:file:./data/reparto
+spring.batch.jdbc.initialize-schema=always
+spring.sql.init.mode=always
+```
+
+`data/pedidos-dic.csv`
+
 ```text
-BUILD SUCCESSFUL
+id,cliente,direccion,pesoKg
+1,Ana Gómez,Calle 80 # 15-20,2
+2,Luis Peña,Carrera 7 # 72-10,5
+3,Marta Ríos,Avenida 68 # 22-31,51
+4,Pedro Gil,Calle 26 # 40-11,uno
+5,Sofía Lara,Calle 53 # 9-14,3
 ```
 
-**Trampa común:** Añadir `System.currentTimeMillis()` como parámetro en cada llamada solo para «poder volver a correrlo»: destruyes la protección anti-duplicados de Spring Batch.
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos-dic.csv'
+2026-12-08T22:50:32.994-05:00  INFO 7060 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] launched with the following parameters: [{JobParameter{name='archivo', value=data/pedidos-dic.csv, type=class java.lang.String, identifying=true}}]
+Descartado: Marta Ríos (51 kg)
+2026-12-08T22:50:33.297-05:00 ERROR 7060 --- [reparto-api] [           main] o.s.b.core.step.item.ChunkOrientedStep   : Rolling back chunk transaction
+org.springframework.batch.infrastructure.item.file.FlatFileParseException: Parsing error at line: 5 in resource=[file [~/reparto-api/data/pedidos-dic.csv]], input=[4,Pedro Gil,Calle 26 # 40-11,uno]
+2026-12-08T22:50:33.358-05:00  INFO 7060 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] completed with the following parameters: [{JobParameter{name='archivo', value=data/pedidos-dic.csv, type=class java.lang.String, identifying=true}}] and the following status: [FAILED] in 341ms
+BUILD SUCCESSFUL in 6s
+```
 
-**Si algo falla:**
-- **El job arranca solo al correr `./gradlew bootRun`:** Añade `spring.batch.job.enabled: false` en `application.yml`.
+El primer chunk (pedidos 1, 2 y 3) se leyó, procesó y guardó. En el segundo, la línea 5 no se pudo convertir: ese chunk se deshizo (`Rolling back chunk transaction`) y el job terminó `FAILED`.
 
-#### Ejercicio verificable 3
-¿Qué protección automática rompe un desarrollador si agrega `timestamp=System.currentTimeMillis()` a `JobParameters` en un cierre diario?
+**Ejemplo 2 · Corregir el archivo y reiniciar**
 
-**Respuesta esperada:** Rompe la prevención de ejecuciones duplicadas de la misma JobInstance para esa fecha
+En `data/pedidos-dic.csv` cambia `uno` por `1` en la línea del pedido 4 y ejecuta el mismo comando, con el mismo parámetro.
 
-</details>
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos-dic.csv'
+2026-12-08T22:50:41.274-05:00  INFO 7277 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] launched with the following parameters: [{JobParameter{name='archivo', value=data/pedidos-dic.csv, type=class java.lang.String, identifying=true}}]
+1 Ana Gómez $9000
+2 Luis Peña $15000
+4 Pedro Gil $7000
+5 Sofía Lara $11000
+cargarPedidos: leídos=3 filtrados=1 escritos=2 commits=1
+cargarPedidos: leídos=2 filtrados=0 escritos=2 commits=1
+2026-12-08T22:50:41.531-05:00  INFO 7277 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] completed with the following parameters: [{JobParameter{name='archivo', value=data/pedidos-dic.csv, type=class java.lang.String, identifying=true}}] and the following status: [COMPLETED] in 236ms
+BUILD SUCCESSFUL in 8s
+```
 
-#### Detecta el error
-Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
+La primera ejecución leyó 3 y escribió 2; la segunda (el reinicio) leyó solo las 2 líneas que faltaban. Por eso no hay error de llave duplicada: los pedidos 1 y 2 no se volvieron a insertar.
 
+### Tema 8: El error más común: el job ya se completó con esos parámetros · Básico · 10 min
+
+#### Explicación
+
+**Qué es:** el sello de «pagado» en una factura: no se vuelve a cobrar. Un job con unos parámetros dados es una **JobInstance** (instancia del job). Si esa instancia ya terminó `COMPLETED`, Spring Batch no la deja correr otra vez y lanza **JobInstanceAlreadyCompleteException**.
+
+**Para qué sirve reconocerlo:** protege a Reparto de importar dos veces el mismo archivo. Pero sorprende cuando estás probando: ejecutas el mismo comando y la aplicación se cae en vez de importar.
+
+**Cómo se hace:** provocas el error repitiendo el comando del tema 7; lo arreglas importando otro archivo (otro valor de `archivo`) o, si de verdad quieres repetir el mismo, agregando un parámetro que distinga la ejecución y haciendo que el escritor no duplique.
+
+#### Ejemplos
+
+```animacion
+sb13-error-completo
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El mismo comando por tercera vez**
+
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos-dic.csv'
+2026-12-08T22:50:44.851-05:00 ERROR 7487 --- [reparto-api] [           main] o.s.boot.SpringApplication               : Application run failed
+Caused by: org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException: A job instance already exists and is complete for identifying parameters={JobParameter{name='archivo', value=data/pedidos-dic.csv, type=class java.lang.String, identifying=true}}.  If you want to run this job again, change the parameters.
+> Task :bootRun FAILED
+BUILD FAILED in 3s
+```
+
+El mensaje lo dice en inglés: ya existe una instancia completa con esos parámetros que la identifican; si quieres ejecutar el job otra vez, cambia los parámetros.
+
+**Ejemplo 2 · El arreglo normal: otro archivo, otra instancia**
+
+Cada noche llega un archivo distinto, así que el parámetro cambia solo. Crea el archivo del día siguiente:
+
+`data/pedidos-dic-2.csv`
+
+```text
+id,cliente,direccion,pesoKg
+6,Jorge Díaz,Calle 100 # 19-61,4
+7,Lucía Mora,Carrera 15 # 85-20,2
+```
+
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos-dic-2.csv'
+2026-12-08T22:50:47.870-05:00  INFO 7773 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] launched with the following parameters: [{JobParameter{name='archivo', value=data/pedidos-dic-2.csv, type=class java.lang.String, identifying=true}}]
+1 Ana Gómez $9000
+2 Luis Peña $15000
+4 Pedro Gil $7000
+5 Sofía Lara $11000
+6 Jorge Díaz $13000
+7 Lucía Mora $9000
+cargarPedidos: leídos=3 filtrados=1 escritos=2 commits=1
+cargarPedidos: leídos=2 filtrados=0 escritos=2 commits=1
+cargarPedidos: leídos=2 filtrados=0 escritos=2 commits=1
+2026-12-08T22:50:47.988-05:00  INFO 7773 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] completed with the following parameters: [{JobParameter{name='archivo', value=data/pedidos-dic-2.csv, type=class java.lang.String, identifying=true}}] and the following status: [COMPLETED] in 111ms
+BUILD SUCCESSFUL in 2s
+```
+
+Otro valor de `archivo` es otra instancia del job: corre normal y agrega los pedidos 6 y 7.
+
+**Ejemplo 3 · Repetir a propósito el mismo archivo**
+
+Si necesitas reprocesar `pedidos-dic.csv`, agrega un parámetro más, como `fecha`. Pero con `insert` eso falla, porque los pedidos ya existen (se probó: `DuplicateKeyException ... Unique index or primary key violation`). Cambia el escritor a `merge ... key (id)` de H2, que inserta o actualiza:
+
+`src/main/java/co/reparto/api/lote/ImportarPedidosConfig.java` <!-- sb13-1043 -->
+
+```java
+package co.reparto.api.lote;
+
+import javax.sql.DataSource;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
+import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchItemWriterBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.PlatformTransactionManager;
+
+@Configuration
+class ImportarPedidosConfig {
+
+    @Bean
+    @StepScope
+    FlatFileItemReader<PedidoCsv> lectorPedidos(@Value("#{jobParameters['archivo']}") String archivo) {
+        return new FlatFileItemReaderBuilder<PedidoCsv>()
+                .name("lectorPedidos")
+                .resource(new FileSystemResource(archivo))
+                .linesToSkip(1)
+                .delimited()
+                .names("id", "cliente", "direccion", "pesoKg")
+                .targetType(PedidoCsv.class)
+                .build();
+    }
+
+    @Bean
+    JdbcBatchItemWriter<Pedido> escritorPedidos(DataSource dataSource) {
+        return new JdbcBatchItemWriterBuilder<Pedido>()
+                .dataSource(dataSource)
+                .sql("merge into pedido (id, cliente, direccion, peso_kg, tarifa) key (id) "
+                        + "values (:id, :cliente, :direccion, :pesoKg, :tarifa)")
+                .beanMapped()
+                .build();
+    }
+
+    @Bean
+    Step cargarPedidos(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+            FlatFileItemReader<PedidoCsv> lectorPedidos, JdbcBatchItemWriter<Pedido> escritorPedidos) {
+        return new StepBuilder("cargarPedidos", jobRepository)
+                .<PedidoCsv, Pedido>chunk(3)
+                .transactionManager(transactionManager)
+                .reader(lectorPedidos)
+                .processor(new CalcularTarifa())
+                .writer(escritorPedidos)
+                .build();
+    }
+
+    @Bean
+    Step listarPedidos(JobRepository jobRepository, JdbcClient jdbc) {
+        return new StepBuilder("listarPedidos", jobRepository)
+                .tasklet((contribution, chunkContext) -> {
+                    jdbc.sql("select id, cliente, tarifa from pedido order by id")
+                            .query((fila, n) -> fila.getLong("id") + " " + fila.getString("cliente")
+                                    + " $" + fila.getInt("tarifa"))
+                            .list()
+                            .forEach(System.out::println);
+                    jdbc.sql("select step_name, read_count, filter_count, write_count, commit_count "
+                                    + "from batch_step_execution where step_name = 'cargarPedidos'")
+                            .query((fila, n) -> fila.getString(1) + ": leídos=" + fila.getInt(2)
+                                    + " filtrados=" + fila.getInt(3) + " escritos=" + fila.getInt(4)
+                                    + " commits=" + fila.getInt(5))
+                            .list()
+                            .forEach(System.out::println);
+                    return RepeatStatus.FINISHED;
+                })
+                .build();
+    }
+
+    @Bean
+    Job importarPedidos(JobRepository jobRepository, Step cargarPedidos, Step listarPedidos) {
+        return new JobBuilder("importarPedidos", jobRepository)
+                .start(cargarPedidos)
+                .next(listarPedidos)
+                .build();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='archivo=data/pedidos-dic.csv fecha=2026-12-09'
+2026-12-08T22:50:51.389-05:00  INFO 7856 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] launched with the following parameters: [{JobParameter{name='fecha', value=2026-12-09, type=class java.lang.String, identifying=true},JobParameter{name='archivo', value=data/pedidos-dic.csv, type=class java.lang.String, identifying=true}}]
+Descartado: Marta Ríos (51 kg)
+1 Ana Gómez $9000
+2 Luis Peña $15000
+4 Pedro Gil $7000
+5 Sofía Lara $11000
+6 Jorge Díaz $13000
+7 Lucía Mora $9000
+cargarPedidos: leídos=3 filtrados=1 escritos=2 commits=1
+cargarPedidos: leídos=2 filtrados=0 escritos=2 commits=1
+cargarPedidos: leídos=2 filtrados=0 escritos=2 commits=1
+cargarPedidos: leídos=5 filtrados=1 escritos=4 commits=2
+2026-12-08T22:50:51.574-05:00  INFO 7856 --- [reparto-api] [           main] o.s.b.c.l.s.TaskExecutorJobLauncher      : Job: [SimpleJob: [name=importarPedidos]] completed with the following parameters: [{JobParameter{name='fecha', value=2026-12-09, type=class java.lang.String, identifying=true},JobParameter{name='archivo', value=data/pedidos-dic.csv, type=class java.lang.String, identifying=true}}] and the following status: [COMPLETED] in 176ms
+BUILD SUCCESSFUL in 3s
+```
+
+La nueva instancia leyó las 5 líneas otra vez y la tabla sigue con 6 pedidos, sin duplicados. Un job que se puede repetir sin dañar los datos se llama **idempotente**: es la mejor defensa contra este error.

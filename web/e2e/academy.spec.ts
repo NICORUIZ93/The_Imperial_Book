@@ -193,20 +193,13 @@ test('diagramas: la vista ampliada muestra el diagrama completo sin encogerlo', 
   await expect(figure.locator('pre.mermaid svg')).toHaveCount(1);
 });
 
-test('diagramas Archify: muestra Java y Spring Boot dentro de la lección', async ({ page }) => {
+test('diagramas Archify: muestra el diagrama de Java dentro de la lección', async ({ page }) => {
   await page.goto('/curso/java/0', { waitUntil: 'domcontentloaded' });
   const javaFigure = page.locator('.lesson-markdown .archify-visual').first();
   await expect(javaFigure).toBeVisible();
   await expect(javaFigure.locator('iframe')).toHaveAttribute('src', /\/visuals\/temas\/.+\.html\?embed=1(?:&|$)/);
   await expect(javaFigure.getByRole('link')).toHaveAttribute('target', '_blank');
   await expect(javaFigure.frameLocator('iframe').locator('svg').first()).toBeVisible();
-
-  await page.goto('/curso/spring-boot/0', { waitUntil: 'domcontentloaded' });
-  const sbFigure = page.locator('.lesson-markdown .archify-visual').first();
-  await expect(sbFigure).toBeVisible();
-  await expect(sbFigure.locator('iframe')).toHaveAttribute('src', /\/visuals\/temas\/.+\.html\?embed=1(?:&|$)/);
-  await expect(sbFigure.getByRole('link')).toHaveAttribute('target', '_blank');
-  await expect(sbFigure.frameLocator('iframe').locator('html')).toHaveAttribute('data-embed', 'true');
 });
 
 test('accesibilidad y respaldo: exporta y restaura progreso desde controles etiquetados', async ({ page }) => {

@@ -1,300 +1,972 @@
-# Módulo 3: Persistencia SQL con JdbcClient, Flyway y @Transactional
+# Módulo 3: Persistencia SQL con JdbcClient
+
+**Objetivo:** guardar los pedidos de `reparto-api` en PostgreSQL: levantar la base con Docker Compose desde Spring Boot, conectarte con `DataSource` y `JdbcClient`, crear las tablas con migraciones de Flyway, escribir un repositorio con SQL y deshacer cambios con `@Transactional`.
+
+**Fuente:** documentación oficial de Spring Boot 4.2 («Docker Compose Support», «SQL Databases», «Database Initialization: Flyway») y de Spring Framework 7.1 («Data Access»: JdbcClient, Transaction Management), y documentación de Flyway 11. Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0, Gradle 9.9.3, Docker Compose 5.7 y PostgreSQL 17.12 (imagen `postgres:17-alpine`): cada ejemplo se arrancó con `./gradlew bootRun --args='--spring.profiles.active=dev'`, se consultó con `curl` y con `psql` dentro del contenedor, y el rollback y el error de checksum se provocaron de verdad.
+
+**Para practicar:** sigue en `~/reparto-api` (capítulo 2). Necesitas Docker: instala **Docker Desktop** (Windows y macOS) o Docker Engine con el plugin de Compose (Linux) y comprueba con `docker compose version`. Docker debe estar abierto cuando arranques la aplicación.
 
 ## Aprende construyendo
 
-### Tema 1: Migraciones versionadas e inmutables con Flyway · Básico · 45 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- versionar el esquema SQL en `src/main/resources/db/migration/V1__init.sql`
-- comprender por qué nunca debes editar una migración ya aplicada en producción (checksum de Flyway)
-- evolucionar tablas con scripts incrementales `V2__...sql` reproducibles en cualquier entorno
-
-**Problema real:** Un desarrollador añade una columna a mano en el servidor de pruebas, olvida avisar y el despliegue a producción falla porque la columna no existe.
-
-**Modelo mental:** Flyway es Git para tu base de datos: lleva un registro interno (`flyway_schema_history`) con el checksum de cada script `V1`, `V2`, `V3` y aplica únicamente los que faltan en orden estricto.
-
-#### Cómo funciona
+Hasta el capítulo 2, los pedidos vivían en un mapa en memoria: al detener la aplicación se perdían. Ahora `PedidoService` le pide los pedidos a `PedidoRepository`, que habla SQL con PostgreSQL por medio de `JdbcClient`. La base corre en un contenedor de Docker que Spring Boot arranca solo, y Flyway crea las tablas. Lo nuevo está resaltado.
 
 ```mermaid
 flowchart LR
-  App["Arranque Spring Boot"] --> Fly["Flyway lee db/migration/V1__init.sql"]
-  Fly --> Hist{"¿Ya en flyway_schema_history?"}
-  Hist -->|"No"| Exec["Ejecuta SQL + guarda checksum"]
-  Hist -->|"Sí"| Check["Valida checksum y continúa"]
+    ctrl["PedidoController"] --> serv["PedidoService<br/>@Transactional"]
+    serv --> repo["PedidoRepository<br/>JdbcClient"]
+    repo --> pg[("PostgreSQL 17<br/>compose.yaml")]
+    fly["Flyway<br/>V1, V2"] --> pg
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class repo,pg,fly nuevo
 ```
 
-1. **Añadir dependencias:** `spring-boot-starter-jdbc`, `flyway-core` y el driver (`h2` para pruebas rápidas o `postgresql`).
-2. **Seguir la convención de nombres:** `V1__crear_tabla_productos.sql` (con **doble guion bajo `__`** entre versión y descripción).
-3. **Tratar migraciones aplicadas como inmutables:** Para corregir un error en `V1` ya desplegado, crea siempre `V2__corregir_columna.sql`.
+#### Ejemplos
 
-#### Conceptos clave
-- **Migración Flyway:** Script SQL versionado (`V<num>__<desc>.sql`) ejecutado exactamente una vez en orden por Flyway.
-- **Checksum:** Huella criptográfica del archivo SQL que Flyway verifica para detectar ediciones indebidas a scripts históricos.
+```animacion
+sb03-donde-estamos
+```
 
-</details>
+Más ejemplos, de a un escalón:
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**Ejemplo 1 · A dónde vas a llegar**
 
-#### Implementación paso a paso
+Así queda al final del capítulo: los pedidos están en una tabla de PostgreSQL y siguen ahí después de reiniciar.
 
-**Paso 1 — Añade las dependencias JDBC, Flyway y drivers** en el bloque `dependencies { ... }` de `build.gradle.kts` y crea la carpeta de migraciones:
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:24:05.634-05:00  INFO 20353 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:24:07.230-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Starting 
+2026-12-08T23:24:07.552-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Started 
+2026-12-08T23:24:07.576-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Waiting 
+2026-12-08T23:24:08.078-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Healthy 
+2026-12-08T23:24:11.922-05:00  INFO 20353 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:24:11.929-05:00  INFO 20353 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 7.046 seconds (process running for 8.001)
+
+$ curl -s localhost:8080/pedidos/3
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:58"}
+```
+
+No hubo SMS al arrancar: los pedidos de ejemplo ya estaban guardados de una ejecución anterior, y el pedido 3 sigue en la base.
+
+### Tema 2: PostgreSQL con Docker Compose y spring-boot-docker-compose · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** en vez de instalar la base de datos en tu computador, la pides en una caja lista para usar. **Docker** corre programas en **contenedores** (cajas aisladas que traen todo lo que necesitan). **Docker Compose** lee un archivo `compose.yaml` que dice qué contenedores levantar. **`spring-boot-docker-compose`** hace que `bootRun` lo levante por ti y se conecte solo.
+
+**Para qué sirve:** cualquiera que clone `reparto-api` tiene el mismo PostgreSQL 17 con un comando, sin instalar ni configurar usuario y clave a mano. Spring Boot lee el usuario, la clave y el puerto del `compose.yaml`.
+
+**Cómo se hace:** agregas las dependencias de JDBC, el driver de PostgreSQL y el soporte de Compose; escribes `compose.yaml` y arrancas.
+
+#### Ejemplos
+
+```animacion
+sb03-docker-compose
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · compose.yaml y las dependencias**
+
+En `build.gradle.kts` se agregan tres líneas: `spring-boot-starter-jdbc` (para hablar con bases SQL), `spring-boot-docker-compose` como `developmentOnly` (solo en tu computador, nunca en el `.jar` final) y el driver `postgresql` como `runtimeOnly`. `compose.yaml` va en la raíz del proyecto.
+
+`build.gradle.kts`
 
 ```kotlin
-implementation("org.springframework.boot:spring-boot-starter-jdbc")
-implementation("org.springframework.boot:spring-boot-starter-flyway")
-runtimeOnly("com.h2database:h2")
-runtimeOnly("org.postgresql:postgresql")
-```
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
 
-```bash
-mkdir -p src/main/resources/db/migration
-```
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
 
-**Paso 2 — Escribe `src/main/resources/db/migration/V1__init.sql`** dentro de `~/labs/spring-boot/aurora-api`:
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
 
-```sql
-CREATE TABLE productos (
-    sku VARCHAR(32) PRIMARY KEY,
-    nombre VARCHAR(120) NOT NULL,
-    precio_centavos BIGINT NOT NULL CHECK (precio_centavos > 0),
-    stock INT NOT NULL CHECK (stock >= 0)
-);
+repositories {
+	mavenCentral()
+}
 
-INSERT INTO productos (sku, nombre, precio_centavos, stock)
-VALUES ('CAF-001', 'Café Aurora', 1490, 25);
-```
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew bootRun
-```
-
-Las restricciones `PRIMARY KEY` y `CHECK (stock >= 0)` protegen la integridad directamente dentro del motor SQL incluso si alguien accede fuera de la API.
-
-**Salida esperada:**
-```text
-Successfully applied 1 migration to schema "PUBLIC", now at version v1
-```
-
-> **Trampa común:** Poner un solo guion bajo (`V1_init.sql`) en vez de doble guion bajo (`V1__init.sql`): Flyway ignora el archivo silenciosamente.
-
-**Si algo falla:**
-- **`Validate failed: Migration checksum mismatch for migration version 1`:** Editaste `V1__init.sql` después de que ya se había aplicado; revierte `V1` y crea `V2__...sql`.
-
-#### Ejercicio verificable 1
-¿Qué carácter separador obligatorio exige Flyway entre el número de versión `V1` y la descripción en el nombre del archivo?
-
-**Respuesta esperada:** Doble guion bajo (__), por ejemplo V1__init.sql
-
-</details>
-
-### Tema 2: Consultas SQL fluidas y seguras con Spring JdbcClient · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- escribir consultas parametrizadas limpias con `JdbcClient` (Spring Boot 3.2+)
-- mapear filas directamente a `record` Java usando `.query(Producto.class).optional()`
-- reemplazar `JdbcTemplate` verboso manteniendo 100 % control del SQL ejecutado
-
-**Problema real:** Escribir `JdbcTemplate` clásico con `RowMapper` anónimos para cada tabla produce código denso y propenso a desajustes de índices.
-
-**Modelo mental:** `JdbcClient` combina la claridad de SQL puro con la ergonomía de Streams: `.sql(...).param(...).query(Producto.class).optional()`.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Cli["JdbcClient"] --> Sql[".sql('SELECT ... WHERE sku = :sku')"]
-  Sql --> Par[".param('sku', sku)"]
-  Par --> Map[".query(Producto.class).optional()"]
-```
-
-1. **Inyectar `JdbcClient` por constructor:** Spring Boot lo autoconfigura automáticamente al tener `spring-boot-starter-jdbc`.
-2. **Usar parámetros con nombre (`:sku`):** Más legible y seguro contra SQL Injection que `?` posicionales.
-3. **Mapear directo a `record`:** `query(Producto.class)` vincula `precio_centavos` con `precioCentavos` automáticamente.
-
-#### Conceptos clave
-- **`JdbcClient`:** Interfaz fluida de Spring Framework 6.1+ para ejecutar SQL parametrizado y mapear resultados a `record`s o POJOs.
-- **Parámetro nombrado (`:nombre`):** Marcador SQL vinculado por nombre con `.param("nombre", valor)` que evita confundir posiciones.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/catalogo
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/ProductoJdbcRepository.java`** dentro de `~/labs/spring-boot/aurora-api`:
-
-```java
-package com.aurora.api.catalogo;
-
-import java.util.Optional;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
-
-@Repository
-public class ProductoJdbcRepository {
-    public record Producto(String sku, String nombre, long precioCentavos, int stock) {}
-
-    private final JdbcClient jdbc;
-    public ProductoJdbcRepository(JdbcClient jdbc) { this.jdbc = jdbc; }
-
-    public Optional<Producto> buscarPorSku(String sku) {
-        return jdbc.sql("SELECT sku, nombre, precio_centavos, stock FROM productos WHERE sku = :sku")
-            .param("sku", sku)
-            .query(Producto.class)
-            .optional();
-    }
-
-    public int descontarStock(String sku, int unidades) {
-        return jdbc.sql("UPDATE productos SET stock = stock - :u WHERE sku = :sku AND stock >= :u")
-            .param("u", unidades)
-            .param("sku", sku)
-            .update();
-    }
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+`compose.yaml`
 
-```bash
-./gradlew compileJava
+```yaml
+services:
+  postgres:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=reparto'
+      - 'POSTGRES_USER=reparto'
+      - 'POSTGRES_PASSWORD=reparto'
+    ports:
+      - '5432'
 ```
 
-Observa el truco atómico en `descontarStock`: `WHERE sku = :sku AND stock >= :u` evita sobreventa incluso bajo concurrencia y devuelve `0` filas afectadas si no había suficiente stock.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:21:50.305-05:00  INFO 5963 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:21:50.682-05:00  INFO 5963 --- [reparto-api] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : Using Docker Compose file ~/reparto-api/compose.yaml
+2026-12-08T23:21:52.706-05:00  INFO 5963 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Creating 
+2026-12-08T23:21:52.771-05:00  INFO 5963 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Created 
+2026-12-08T23:21:52.772-05:00  INFO 5963 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Starting 
+2026-12-08T23:21:53.038-05:00  INFO 5963 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Started 
+2026-12-08T23:21:53.092-05:00  INFO 5963 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Waiting 
+2026-12-08T23:21:53.595-05:00  INFO 5963 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Healthy 
+2026-12-08T23:21:58.198-05:00  INFO 5963 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:21:58.215-05:00  INFO 5963 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 9.413 seconds (process running for 10.415)
+2026-12-08T23:21:58.220-05:00  INFO 5963 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:21:58.221-05:00  INFO 5963 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
 ```
 
-> **Trampa común:** Leer el stock con un `SELECT`, validarlo en Java y luego hacer `UPDATE SET stock = ?` sin condición `AND stock >= :u`: dos peticiones simultáneas pueden sobrevender.
+Spring Boot encontró `compose.yaml`, creó y arrancó el contenedor `reparto-api-postgres-1` y esperó a que estuviera listo (`Healthy`) antes de seguir. `ports: '5432'` deja que Docker elija un puerto libre del computador: aquí fue el `32856` (cambia en cada arranque), y Spring Boot lo descubre solo.
 
-**Si algo falla:**
-- **Columna no mapeada al `record`:** Asegúrate de que los alias SQL en *snake_case* coincidan con los nombres *camelCase* del `record`.
+**Ejemplo 2 · El contenedor se detiene con la aplicación**
 
-#### Ejercicio verificable 2
-¿Qué cláusula en el `UPDATE` de `descontarStock` impide que dos peticiones simultáneas dejen el stock negativo?
+Cuando detienes la aplicación con `Ctrl+C`, Spring Boot también detiene el contenedor (sin borrarlo: los datos se quedan). Mientras la aplicación corre, `docker compose ps` lo muestra:
 
-**Respuesta esperada:** AND stock >= :u (actualización condicional atómica en la BD)
-
-</details>
-
-### Tema 3: Transacciones declarativas con @Transactional y sus trampas reales · Intermedio · 50 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- agrupar múltiples escrituras en una transacción usando `@Transactional` sobre el `@Service`
-- marcar consultas de solo lectura con `@Transactional(readOnly = true)`
-- entender por qué las excepciones *checked* no hacen rollback por defecto y evitar la autoinvocación (`this.metodo()`)
-
-**Problema real:** Un método de servicio llama internamente a `this.guardarDetalle()` anotado con `@Transactional`; la transacción jamás se abre porque la llamada `this.` se salta el proxy de Spring.
-
-**Modelo mental:** `@Transactional` es un portero parado en la entrada del bean: solo actúa cuando alguien llama **desde fuera** del objeto pasando por el proxy; si te llamas a ti mismo por dentro (`this.`), el portero nunca se entera.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Ctrl["Controller"] --> Proxy["Proxy @Transactional (abre TX)"]
-  Proxy --> Svc["InventarioService.reservar()"]
-  Svc -->|"RuntimeException"| Rol["Proxy hace ROLLBACK"]
-  Svc -->|"Retorno normal"| Com["Proxy hace COMMIT"]
+```salida
+$ docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+SERVICE    IMAGE                STATUS         PORTS
+postgres   postgres:17-alpine   Up 6 seconds   0.0.0.0:32856->5432/tcp
 ```
 
-1. **Colocar `@Transactional` en métodos `public` del `@Service`:** Nunca en controladores ni en métodos `private`.
-2. **Lanzar `RuntimeException` para revertir:** Por defecto Spring hace rollback en `RuntimeException`/`Error`; si usas una excepción *checked* añade `rollbackFor = Exception.class`.
-3. **Mantener transacciones cortas:** Nunca hagas llamadas HTTP externas lentas dentro de `@Transactional` porque mantienes ocupada una conexión del pool HikariCP.
+El nombre del contenedor sale de la carpeta del proyecto (`reparto-api`) y del servicio (`postgres`). Si quieres mirar la base sin arrancar la aplicación, `docker compose up -d` la levanta y `docker compose stop` la detiene.
 
-#### Conceptos clave
-- **Proxy transaccional:** Objeto envoltorio generado por Spring alrededor de tu `@Service` para abrir, confirmar o revertir transacciones.
+### Tema 3: DataSource y JdbcClient · Básico · 20 min
 
-</details>
+#### Explicación
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**Qué es:** el teléfono y la llamada. Un **`DataSource`** es el objeto que entrega conexiones a la base de datos; Spring Boot crea uno con **HikariCP**, un **pool** que deja varias conexiones abiertas para reusarlas. **`JdbcClient`** es la forma moderna de Spring para mandar SQL y leer el resultado: `sql(...)`, `param(...)`, `query(...)`.
 
-#### Implementación paso a paso
+**Para qué sirve:** `reparto-api` necesita leer y escribir pedidos con SQL. Abrir una conexión nueva por cada petición sería lento; el pool las reutiliza. Con `JdbcClient` escribes la consulta y recibes objetos de Java, sin manejar `ResultSet` a mano.
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Cómo se hace:** pides el `DataSource` en un `CommandLineRunner` para ver a qué se conectó; después cambias a `JdbcClient` y haces dos consultas.
 
-```bash
-mkdir -p src/main/java/com/aurora/api/catalogo
+#### Ejemplos
+
+```animacion
+sb03-jdbcclient
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/InventarioService.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · ¿A dónde se conectó el DataSource?**
+
+`InfoBaseDeDatos` es una clase de prueba para este tema: pide el `DataSource`, abre una conexión y pregunta su URL. `try (...)` cierra la conexión al terminar.
+
+`src/main/java/co/reparto/api/config/InfoBaseDeDatos.java`
 
 ```java
-package com.aurora.api.catalogo;
+package co.reparto.api.config;
 
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import java.sql.Connection;
+import java.sql.SQLException;
+import javax.sql.DataSource;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
 
-@Service
-public class InventarioService {
-    private final ProductoJdbcRepository repo;
-    public InventarioService(ProductoJdbcRepository repo) { this.repo = repo; }
+@Component
+public class InfoBaseDeDatos implements CommandLineRunner {
 
-    @Transactional(readOnly = true)
-    public ProductoJdbcRepository.Producto consultar(String sku) {
-        return repo.buscarPorSku(sku)
-            .orElseThrow(() -> new IllegalArgumentException("SKU inexistente: " + sku));
+    private final DataSource dataSource;
+
+    public InfoBaseDeDatos(DataSource dataSource) {
+        this.dataSource = dataSource;
     }
 
-    @Transactional
-    public void reservar(String sku, int unidades) {
-        int actualizados = repo.descontarStock(sku, unidades);
-        if (actualizados == 0) {
-            throw new IllegalStateException("Stock insuficiente para " + sku);
+    @Override
+    public void run(String... args) throws SQLException {
+        IO.println("DataSource: " + dataSource.getClass().getName());
+        try (Connection conexion = dataSource.getConnection()) {
+            IO.println("Conectado a: " + conexion.getMetaData().getURL());
         }
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:22:17.131-05:00  INFO 9019 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:22:26.287-05:00  INFO 9019 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:22:26.307-05:00  INFO 9019 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 10.888 seconds (process running for 12.115)
+2026-12-08T23:22:26.321-05:00  INFO 9019 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:22:26.321-05:00  INFO 9019 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+DataSource: com.zaxxer.hikari.HikariDataSource
+2026-12-08T23:22:26.322-05:00  INFO 9019 --- [reparto-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-08T23:22:26.748-05:00  INFO 9019 --- [reparto-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+Conectado a: jdbc:postgresql://127.0.0.1:32858/reparto?ApplicationName=reparto-api
 ```
 
-Si `reservar` lanza `IllegalStateException` (una `RuntimeException`) después de otras escrituras previas en la misma transacción, Spring revierte todo automáticamente.
+El `DataSource` es un `HikariDataSource`. Al pedir la primera conexión, el pool arrancó (`HikariPool-1 - Start completed`). La URL dice el puerto que eligió Docker y la base `reparto` del `compose.yaml`.
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+**Ejemplo 2 · Consultas con JdbcClient**
+
+`InfoBaseDeDatos` cambia: ahora pide un `JdbcClient`. `:esquema` es un **parámetro con nombre**: el valor se pasa aparte con `param`, nunca pegado al texto del SQL.
+
+`src/main/java/co/reparto/api/config/InfoBaseDeDatos.java`
+
+```java
+package co.reparto.api.config;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+@Component
+public class InfoBaseDeDatos implements CommandLineRunner {
+
+    private final JdbcClient jdbc;
+
+    public InfoBaseDeDatos(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public void run(String... args) {
+        String version = jdbc.sql("select version()")
+                .query(String.class)
+                .single();
+        IO.println("Base de datos: " + version);
+
+        Integer tablas = jdbc.sql("select count(*) from information_schema.tables where table_schema = :esquema")
+                .param("esquema", "public")
+                .query(Integer.class)
+                .single();
+        IO.println("Tablas en el esquema public: " + tablas);
+    }
+}
 ```
 
-**Trampa común:** Llamar a un proveedor externo con `RestClient` dentro de un método `@Transactional`: si la red tarda 10 segundos, bloqueas una conexión valiosa de PostgreSQL durante 10 segundos.
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:22:44.121-05:00  INFO 11031 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:22:47.148-05:00  INFO 11031 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:22:47.153-05:00  INFO 11031 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.909 seconds (process running for 4.445)
+Base de datos: PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+Tablas en el esquema public: 0
+2026-12-08T23:22:47.334-05:00  INFO 11031 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:22:47.335-05:00  INFO 11031 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+```
 
-**Si algo falla:**
-- **`@Transactional` no hace rollback:** Revisa que el método sea `public`, llamado desde otro bean (sin `this.`), y que la excepción lanzada sea `RuntimeException` o esté en `rollbackFor`.
+`query(String.class).single()` convierte la única fila en un `String`. La base está vacía: cero tablas. La tabla de pedidos la crea Flyway en el tema 4. Borra `InfoBaseDeDatos.java` antes de seguir.
 
-#### Ejercicio verificable 3
-¿Por qué no se activa `@Transactional` cuando un método de un `@Service` llama a otro método de la misma clase usando `this.`?
+### Tema 4: Migraciones con Flyway · Intermedio · 20 min
 
-**Respuesta esperada:** Porque la llamada interna evita el proxy de Spring encargado de abrir y gestionar la transacción
+#### Explicación
 
-</details>
+**Qué es:** el historial de remodelaciones de una casa, con fecha y en orden. Una **migración** es un archivo SQL con un cambio a la base (crear una tabla, agregar un índice). **Flyway** ejecuta las migraciones en orden por su número (`V1__`, `V2__`) y anota en la tabla `flyway_schema_history` cuáles ya aplicó, para no repetirlas.
 
-#### Detecta el error
-Un método `@Transactional` captura una `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados en PostgreSQL. ¿Por qué ocurrió el `COMMIT`?
+**Para qué sirve:** la base de `reparto-api` en tu computador, en el de tu compañero y en producción debe tener las mismas tablas. Con Flyway, cada uno arranca la aplicación y su base queda al día sola.
 
+**Cómo se hace:** agregas el starter de Flyway y su módulo de PostgreSQL, escribes `V1__crear_pedidos.sql` en `src/main/resources/db/migration` y arrancas; luego miras la tabla con `psql`.
+
+#### Ejemplos
+
+```animacion
+sb03-flyway
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La primera migración**
+
+El nombre del archivo importa: `V` mayúscula, el número, **dos** guiones bajos y una descripción. `generated always as identity` hace que PostgreSQL ponga el `id`, y `check (valor > 0)` es una regla que la misma base hace cumplir.
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+`src/main/resources/db/migration/V1__crear_pedidos.sql`
+
+```sql
+create table pedidos (
+    id         bigint generated always as identity primary key,
+    cliente    varchar(100) not null,
+    direccion  varchar(200) not null,
+    valor      integer      not null check (valor > 0),
+    estado     varchar(20)  not null,
+    creado_en  timestamp    not null
+);
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:23:03.354-05:00  INFO 12690 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:23:11.863-05:00  INFO 12690 --- [reparto-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-08T23:23:11.871-05:00  INFO 12690 --- [reparto-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.025s)
+2026-12-08T23:23:11.896-05:00  INFO 12690 --- [reparto-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-08T23:23:12.051-05:00  INFO 12690 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-08T23:23:12.070-05:00  INFO 12690 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - crear pedidos"
+2026-12-08T23:23:12.154-05:00  INFO 12690 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.029s)
+2026-12-08T23:23:12.354-05:00  INFO 12690 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:23:12.373-05:00  INFO 12690 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 10.68 seconds (process running for 11.841)
+2026-12-08T23:23:12.381-05:00  INFO 12690 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:23:12.383-05:00  INFO 12690 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+
+$ docker compose exec postgres psql -U reparto -c '\d pedidos'
+                                    Table "public.pedidos"
+  Column   |            Type             | Collation | Nullable |           Default            
+-----------+-----------------------------+-----------+----------+------------------------------
+ id        | bigint                      |           | not null | generated always as identity
+ cliente   | character varying(100)      |           | not null | 
+ direccion | character varying(200)      |           | not null | 
+ valor     | integer                     |           | not null | 
+ estado    | character varying(20)       |           | not null | 
+ creado_en | timestamp without time zone |           | not null | 
+Indexes:
+    "pedidos_pkey" PRIMARY KEY, btree (id)
+Check constraints:
+    "pedidos_valor_check" CHECK (valor > 0)
+
+
+$ docker compose exec postgres psql -U reparto -c 'select version, description, success from flyway_schema_history'
+ version |  description  | success 
+---------+---------------+---------
+ 1       | crear pedidos | t
+(1 row)
+```
+
+Flyway vio la base vacía, creó su tabla de historial, aplicó la versión 1 y quedó «now at version v1». `\d pedidos` (un comando de `psql`) muestra la tabla con sus columnas y la regla del valor. Los pedidos de ejemplo aún van a la memoria: el servicio cambia en el tema 5.
+
+**Ejemplo 2 · Arrancar otra vez no repite nada**
+
+No cambia ningún archivo. En el siguiente arranque, Flyway compara los archivos con su historial:
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:23:26.472-05:00  INFO 15296 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:23:34.020-05:00  INFO 15296 --- [reparto-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.040s)
+2026-12-08T23:23:34.087-05:00  INFO 15296 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-12-08T23:23:34.096-05:00  INFO 15296 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-08T23:23:34.258-05:00  INFO 15296 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:23:34.288-05:00  INFO 15296 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 9.086 seconds (process running for 10.369)
+2026-12-08T23:23:34.302-05:00  INFO 15296 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:23:34.303-05:00  INFO 15296 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+```
+
+«Schema "public" is up to date. No migration necessary.»: la versión 1 ya estaba aplicada, así que no la ejecutó otra vez.
+
+### Tema 5: Consultas con JdbcClient: el repositorio de pedidos · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** el archivador de la oficina: solo él sabe en qué cajón va cada papel. Un **repositorio** es la clase que guarda y busca objetos en la base. **`@Repository`** es como `@Service`, pero dice que la clase habla con la base de datos, y Spring traduce sus errores de SQL a excepciones propias.
+
+**Para qué sirve:** `PedidoService` no debe saber SQL. `PedidoRepository` lo esconde: el servicio pide `guardar` o `buscar` y recibe un `Pedido`. Ahora los pedidos de Reparto sobreviven a un reinicio.
+
+**Cómo se hace:** escribes `PedidoRepository` con `JdbcClient`, cambias el servicio para usarlo en vez del mapa y compruebas que los datos siguen después de reiniciar.
+
+#### Ejemplos
+
+```animacion
+sb03-repositorio
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · PedidoRepository con JdbcClient**
+
+`query(Pedido.class)` convierte cada fila en un `Pedido`: la columna `creado_en` llena el campo `creadoEn` y el texto `CREADO` se vuelve el enum. `KeyHolder` recibe el `id` que generó PostgreSQL. `PedidosDeEjemplo` ahora solo crea pedidos si la tabla está vacía.
+
+`src/main/java/co/reparto/api/pedido/PedidoRepository.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import java.util.Optional;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class PedidoRepository {
+
+    private static final String COLUMNAS = "select id, cliente, direccion, valor, estado, creado_en from pedidos";
+
+    private final JdbcClient jdbc;
+
+    public PedidoRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public Pedido guardar(Pedido pedido) {
+        KeyHolder llave = new GeneratedKeyHolder();
+        jdbc.sql("""
+                insert into pedidos (cliente, direccion, valor, estado, creado_en)
+                values (:cliente, :direccion, :valor, :estado, :creadoEn)
+                """)
+                .param("cliente", pedido.cliente())
+                .param("direccion", pedido.direccion())
+                .param("valor", pedido.valor())
+                .param("estado", pedido.estado().name())
+                .param("creadoEn", pedido.creadoEn())
+                .update(llave, "id");
+        Long id = llave.getKeyAs(Long.class);
+        return new Pedido(id, pedido.cliente(), pedido.direccion(), pedido.valor(), pedido.estado(), pedido.creadoEn());
+    }
+
+    public List<Pedido> listar() {
+        return jdbc.sql(COLUMNAS + " order by id")
+                .query(Pedido.class)
+                .list();
+    }
+
+    public List<Pedido> listarPorEstado(EstadoPedido estado) {
+        return jdbc.sql(COLUMNAS + " where estado = :estado order by id")
+                .param("estado", estado.name())
+                .query(Pedido.class)
+                .list();
+    }
+
+    public Optional<Pedido> buscar(long id) {
+        return jdbc.sql(COLUMNAS + " where id = :id")
+                .param("id", id)
+                .query(Pedido.class)
+                .optional();
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private final PedidoRepository repositorio;
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(PedidoRepository repositorio, @Qualifier("notificadorSms") Notificador notificador,
+            Clock reloj) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public Pedido crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido nuevo = new Pedido(null, datos.cliente(), datos.direccion(), datos.valor(), EstadoPedido.CREADO, ahora);
+        Pedido pedido = repositorio.guardar(nuevo);
+        notificador.avisar(pedido.cliente(), "recibimos tu pedido " + pedido.id());
+        return pedido;
+    }
+
+    public List<Pedido> listar() {
+        return repositorio.listar();
+    }
+
+    public List<Pedido> listarPorEstado(EstadoPedido estado) {
+        return repositorio.listarPorEstado(estado);
+    }
+
+    public Pedido buscar(long id) {
+        return repositorio.buscar(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidosDeEjemplo.java`
+
+```java
+package co.reparto.api.pedido;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+
+@Component
+@Profile("dev")
+public class PedidosDeEjemplo implements CommandLineRunner {
+
+    private final PedidoService servicio;
+
+    public PedidosDeEjemplo(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @Override
+    public void run(String... args) {
+        if (!servicio.listar().isEmpty()) {
+            return;
+        }
+        servicio.crear(new CrearPedidoRequest("Ana Gómez", "Calle 80 # 15-20", 18000));
+        servicio.crear(new CrearPedidoRequest("Luis Peña", "Carrera 7 # 72-10", 25000));
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:23:51.734-05:00  INFO 17700 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:23:55.832-05:00  INFO 17700 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:23:55.838-05:00  INFO 17700 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 4.838 seconds (process running for 5.532)
+2026-12-08T23:23:55.896-05:00  INFO 17700 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:23:55.898-05:00  INFO 17700 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+2026-12-08T23:23:58.033-05:00  INFO 17700 --- [reparto-api] [nio-8080-exec-2] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Marta Ruiz: recibimos tu pedido 3
+
+$ curl -s localhost:8080/pedidos
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:55"},{"id":2,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:55"}]
+
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000}'
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:58"}
+
+$ docker compose exec postgres psql -U reparto -c 'select id, cliente, valor, estado from pedidos'
+ id |  cliente   | valor | estado 
+----+------------+-------+--------
+  1 | Ana Gómez  | 18000 | CREADO
+  2 | Luis Peña  | 25000 | CREADO
+  3 | Marta Ruiz | 32000 | CREADO
+(3 rows)
+```
+
+`psql` muestra los tres pedidos en la tabla. Las comillas triples (`"""`) son un **bloque de texto** de Java: el SQL se escribe en varias líneas, tal como se lee.
+
+**Ejemplo 2 · Los datos sobreviven al reinicio**
+
+Detén la aplicación con `Ctrl+C` y vuelve a arrancarla. No cambia ningún archivo.
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:24:05.634-05:00  INFO 20353 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:24:07.230-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Starting 
+2026-12-08T23:24:07.552-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Started 
+2026-12-08T23:24:07.576-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Waiting 
+2026-12-08T23:24:08.078-05:00  INFO 20353 --- [reparto-api] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container reparto-api-postgres-1 Healthy 
+2026-12-08T23:24:11.922-05:00  INFO 20353 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:24:11.929-05:00  INFO 20353 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 7.046 seconds (process running for 8.001)
+
+$ curl -s localhost:8080/pedidos/3
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:58"}
+```
+
+No hay SMS al arrancar: `PedidosDeEjemplo` vio que la tabla ya tenía pedidos. El pedido 3, creado en la ejecución anterior, sigue ahí.
+
+### Tema 6: @Transactional y el rollback · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** una transferencia bancaria: o se descuenta de una cuenta y se suma a la otra, o no pasa nada. Una **transacción** agrupa varias operaciones de la base para que se guarden todas o ninguna. **`@Transactional`** en un método hace que Spring abra una transacción al entrar y la confirme al salir; si sale una excepción, hace **rollback** (deshace todo).
+
+**Para qué sirve:** un restaurante manda un lote de pedidos a `reparto-api`. Si el segundo está mal, el primero no debe quedar guardado a medias: el restaurante reintentaría y lo duplicaría.
+
+**Cómo se hace:** agregas `POST /pedidos/lote` sin `@Transactional`, mandas un lote con un pedido malo y miras la tabla; luego pones `@Transactional` y repites.
+
+#### Ejemplos
+
+```animacion
+sb03-transactional
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Sin transacción: se guarda la mitad**
+
+El servicio agrega `crearVarios` y el controlador, `POST /pedidos/lote`. Este método no lleva `@Valid` a propósito: así el pedido de valor 0 llega hasta la base y la regla `check` lo rechaza.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private final PedidoRepository repositorio;
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(PedidoRepository repositorio, @Qualifier("notificadorSms") Notificador notificador,
+            Clock reloj) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public Pedido crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido nuevo = new Pedido(null, datos.cliente(), datos.direccion(), datos.valor(), EstadoPedido.CREADO, ahora);
+        Pedido pedido = repositorio.guardar(nuevo);
+        notificador.avisar(pedido.cliente(), "recibimos tu pedido " + pedido.id());
+        return pedido;
+    }
+
+    public List<Pedido> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(this::crear)
+                .toList();
+    }
+
+    public List<Pedido> listar() {
+        return repositorio.listar();
+    }
+
+    public List<Pedido> listarPorEstado(EstadoPedido estado) {
+        return repositorio.listarPorEstado(estado);
+    }
+
+    public Pedido buscar(long id) {
+        return repositorio.buscar(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public Pedido buscar(@PathVariable long id) {
+        return servicio.buscar(id);
+    }
+
+    @PostMapping
+    public ResponseEntity<Pedido> crear(@Valid @RequestBody CrearPedidoRequest datos) {
+        Pedido pedido = servicio.crear(datos);
+        return ResponseEntity.created(URI.create("/pedidos/" + pedido.id())).body(pedido);
+    }
+
+    @PostMapping("/lote")
+    public List<Pedido> crearVarios(@RequestBody List<CrearPedidoRequest> lote) {
+        return servicio.crearVarios(lote);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:24:24.279-05:00  INFO 21647 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:24:28.204-05:00  INFO 21647 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:24:28.211-05:00  INFO 21647 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 4.674 seconds (process running for 5.199)
+2026-12-08T23:24:29.816-05:00  INFO 21647 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Pedro Gil: recibimos tu pedido 4
+2026-12-08T23:24:29.826-05:00 ERROR 21647 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallback; SQL [insert into pedidos (cliente, direccion, valor, estado, creado_en)
+]; ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+org.postgresql.util.PSQLException: ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+
+$ curl -s -i -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Pedro Gil","direccion":"Calle 45 # 13-20","valor":15000},{"cliente":"Sara Díaz","direccion":"Calle 72 # 10-07","valor":0}]'
+HTTP/1.1 500 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:24:29 GMT
+Connection: close
+
+{"timestamp":"2026-12-09T04:24:29.837Z","status":500,"error":"Internal Server Error","path":"/pedidos/lote"}
+
+$ docker compose exec postgres psql -U reparto -c 'select id, cliente, valor from pedidos'
+ id |  cliente   | valor 
+----+------------+-------
+  1 | Ana Gómez  | 18000
+  2 | Luis Peña  | 25000
+  3 | Marta Ruiz | 32000
+  4 | Pedro Gil  | 15000
+(4 rows)
+```
+
+La respuesta es `500`, pero Pedro Gil quedó guardado (pedido 4): cada `insert` se confirmó apenas se ejecutó. El lote quedó a medias.
+
+**Ejemplo 2 · Con @Transactional: todo o nada**
+
+Solo cambia `crearVarios`: lleva `@Transactional`. Se manda otro lote con el mismo error.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class PedidoService {
+
+    private final PedidoRepository repositorio;
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(PedidoRepository repositorio, @Qualifier("notificadorSms") Notificador notificador,
+            Clock reloj) {
+        this.repositorio = repositorio;
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public Pedido crear(CrearPedidoRequest datos) {
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido nuevo = new Pedido(null, datos.cliente(), datos.direccion(), datos.valor(), EstadoPedido.CREADO, ahora);
+        Pedido pedido = repositorio.guardar(nuevo);
+        notificador.avisar(pedido.cliente(), "recibimos tu pedido " + pedido.id());
+        return pedido;
+    }
+
+    @Transactional
+    public List<Pedido> crearVarios(List<CrearPedidoRequest> lote) {
+        return lote.stream()
+                .map(this::crear)
+                .toList();
+    }
+
+    public List<Pedido> listar() {
+        return repositorio.listar();
+    }
+
+    public List<Pedido> listarPorEstado(EstadoPedido estado) {
+        return repositorio.listarPorEstado(estado);
+    }
+
+    public Pedido buscar(long id) {
+        return repositorio.buscar(id)
+                .orElseThrow(() -> new PedidoNoEncontradoException(id));
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:24:41.315-05:00  INFO 24195 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:24:45.558-05:00  INFO 24195 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:24:45.565-05:00  INFO 24195 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 4.964 seconds (process running for 5.615)
+2026-12-08T23:24:47.115-05:00  INFO 24195 --- [reparto-api] [nio-8080-exec-1] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Nora Vélez: recibimos tu pedido 6
+2026-12-08T23:24:47.129-05:00 ERROR 24195 --- [reparto-api] [nio-8080-exec-1] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallback; SQL [insert into pedidos (cliente, direccion, valor, estado, creado_en)
+]; ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+org.postgresql.util.PSQLException: ERROR: new row for relation "pedidos" violates check constraint "pedidos_valor_check"
+
+$ curl -s -i -X POST localhost:8080/pedidos/lote -H 'Content-Type: application/json' -d '[{"cliente":"Nora Vélez","direccion":"Calle 45 # 13-20","valor":15000},{"cliente":"Sara Díaz","direccion":"Calle 72 # 10-07","valor":0}]'
+HTTP/1.1 500 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:24:47 GMT
+Connection: close
+
+{"timestamp":"2026-12-09T04:24:47.144Z","status":500,"error":"Internal Server Error","path":"/pedidos/lote"}
+
+$ docker compose exec postgres psql -U reparto -c 'select id, cliente, valor from pedidos'
+ id |  cliente   | valor 
+----+------------+-------
+  1 | Ana Gómez  | 18000
+  2 | Luis Peña  | 25000
+  3 | Marta Ruiz | 32000
+  4 | Pedro Gil  | 15000
+(4 rows)
+```
+
+Nora Vélez no está en la tabla: al fallar el segundo `insert`, Spring deshizo el primero. Fíjate en el log: su SMS sí salió («pedido 6»), porque el aviso no es parte de la base. Ese problema se resuelve con eventos en el capítulo 8.
+
+### Tema 7: El error más común: Flyway «checksum mismatch» · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** reescribir a escondidas una página del historial de la remodelación. Flyway guarda un **checksum** (un número calculado con el contenido) de cada migración aplicada. Si cambias un archivo que ya se aplicó, el número no coincide y Flyway detiene el arranque con **Migration checksum mismatch**.
+
+**Para qué sirve reconocerlo:** en `reparto-api` pasa cuando agregas algo a `V1__crear_pedidos.sql` en vez de crear una migración nueva. Las bases que ya tenían la versión 1 nunca recibirían el cambio, por eso Flyway se niega a seguir.
+
+**Cómo se hace:** editas `V1`, lees el error, devuelves `V1` como estaba y pones el cambio en `V2__indice_estado.sql`.
+
+#### Ejemplos
+
+```animacion
+sb03-checksum
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Editar una migración ya aplicada**
+
+Se agrega un índice al final de `V1__crear_pedidos.sql` (un **índice** acelera las búsquedas por esa columna).
+
+`src/main/resources/db/migration/V1__crear_pedidos.sql`
+
+```sql
+create table pedidos (
+    id         bigint generated always as identity primary key,
+    cliente    varchar(100) not null,
+    direccion  varchar(200) not null,
+    valor      integer      not null check (valor > 0),
+    estado     varchar(20)  not null,
+    creado_en  timestamp    not null
+);
+
+create index pedidos_estado_idx on pedidos (estado);
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+2026-12-08T23:24:59.808-05:00 ERROR 25776 --- [reparto-api] [           main] o.s.boot.SpringApplication               : Application run failed
+Caused by: org.flywaydb.core.api.exception.FlywayValidateException: Validate failed: Migrations have failed validation
+Migration checksum mismatch for migration version 1
+-> Applied to database : 229376540
+-> Resolved locally    : -97438911
+Either revert the changes to the migration, or run repair to update the schema history.
+BUILD FAILED in 10s
+```
+
+El checksum guardado en la base (`Applied to database`) no es el del archivo (`Resolved locally`). La última línea da las dos salidas: devolver el archivo o `repair`. `repair` solo sirve si el cambio no importa: le dice a Flyway que acepte el archivo nuevo sin ejecutarlo.
+
+**Ejemplo 2 · El arreglo: una migración nueva**
+
+`V1__crear_pedidos.sql` vuelve a ser el del tema 4 y el índice va en un archivo nuevo:
+
+`src/main/resources/db/migration/V2__indice_estado.sql`
+
+```sql
+create index pedidos_estado_idx on pedidos (estado);
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:25:11.810-05:00  INFO 28437 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:25:18.800-05:00  INFO 28437 --- [reparto-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.071s)
+2026-12-08T23:25:18.873-05:00  INFO 28437 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-12-08T23:25:18.896-05:00  INFO 28437 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - indice estado"
+2026-12-08T23:25:18.943-05:00  INFO 28437 --- [reparto-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v2 (execution time 00:00.026s)
+2026-12-08T23:25:19.691-05:00  INFO 28437 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:25:19.700-05:00  INFO 28437 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 9.044 seconds (process running for 9.93)
+
+$ docker compose exec postgres psql -U reparto -c 'select version, description, success from flyway_schema_history order by installed_rank'
+ version |  description  | success 
+---------+---------------+---------
+ 1       | crear pedidos | t
+ 2       | indice estado | t
+(2 rows)
+
+
+$ curl -s 'localhost:8080/pedidos?estado=CREADO'
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:55"},{"id":2,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:55"},{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:23:58"},{"id":4,"cliente":"Pedro Gil","direccion":"Calle 45 # 13-20","valor":15000,"estado":"CREADO","creadoEn":"2026-12-08T23:24:29"}]
+```
+
+Flyway validó la versión 1 (otra vez coincide) y aplicó la 2. Regla de oro: una migración aplicada no se toca; cada cambio es una migración nueva. Este es el proyecto con el que empieza el capítulo 4. Si ejecutas `./gradlew test` ahora, la prueba `contextLoads` falla («Failed to determine a suitable driver class»): en las pruebas Docker Compose no se arranca. Lo resuelves en el capítulo 5.

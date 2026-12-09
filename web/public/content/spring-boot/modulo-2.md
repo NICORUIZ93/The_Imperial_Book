@@ -1,287 +1,1307 @@
-# Módulo 2: Spring Web MVC desde cero: rutas, DTOs, validación y errores RFC 9457
+# Módulo 2: Spring Web MVC
+
+**Objetivo:** construir la API de pedidos de `reparto-api` con Spring Web MVC: rutas con `@RequestMapping`, datos en la URL con `@PathVariable` y `@RequestParam`, pedidos nuevos con `@RequestBody` y records, códigos de estado con `ResponseEntity`, validación con `@Valid` y errores claros con `ProblemDetail`.
+
+**Fuente:** documentación oficial de Spring Framework 7.1 («Spring Web MVC»: Annotated Controllers, Request Mapping, Handler Methods, Exceptions, Error Responses) y de Spring Boot 4.2 («Servlet Web Applications», «Validation»), y el estándar RFC 9457 (Problem Details for HTTP APIs). Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0 y Gradle 9.9.3: cada respuesta se pidió con `curl` a `./gradlew bootRun` con el perfil `dev`, incluidos los errores 400, 404, 405, 415 y 500.
+
+**Para practicar:** sigue en `~/reparto-api` (capítulo 1). Arranca siempre con el perfil `dev` para tener los pedidos de ejemplo: `./gradlew bootRun --args='--spring.profiles.active=dev'`. Los `curl` van en otra terminal. En Windows (PowerShell), escribe `curl.exe` y cambia las comillas simples del JSON por comillas dobles escapadas, o usa Git Bash.
 
 ## Aprende construyendo
 
-### Tema 1: Controladores REST completos: @GetMapping, @PostMapping, @PathVariable y ResponseEntity · Básico · 50 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- mapear operaciones HTTP semánticas (`GET`, `POST`, `DELETE`) con códigos de estado exactos (`200`, `201 Created`, `204`)
-- extraer parámetros de ruta (`@PathVariable`), consulta (`@RequestParam`) y cuerpo JSON (`@RequestBody`)
-- incluir cabecera `Location` al crear recursos nuevos con `ResponseEntity.created(uri)`
-
-**Problema real:** Una API devuelve siempre `200 OK` incluso cuando falla una validación o crea un recurso, obligando a cada cliente móvil y web a adivinar leyendo cadenas de texto.
-
-#### Cómo funciona
+En el capítulo 1, `PedidoService` guardaba textos sueltos. Ahora guarda pedidos de verdad (con cliente, dirección, valor y estado) y `PedidoController` se vuelve una API completa: listar, filtrar, buscar por número y crear, con códigos de estado correctos y errores en un formato estándar. Lo nuevo está resaltado.
 
 ```mermaid
 flowchart LR
-  Post["POST /api/productos + JSON"] --> Ctrl["ProductoController"]
-  Ctrl --> Svc["ProductoService"]
-  Svc --> Res["201 Created + Location: /api/productos/CAF-001"]
+    curl["curl"] -->|"GET /pedidos?estado=<br/>GET /pedidos/{id}<br/>POST /pedidos"| ctrl["PedidoController"]
+    ctrl -->|"@Valid"| req["CrearPedidoRequest<br/>record"]
+    ctrl --> serv["PedidoService"]
+    serv --> ped["Pedido + EstadoPedido<br/>records"]
+    ctrl -.->|"excepciones"| adv["ManejadorDeErrores<br/>ProblemDetail"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class ctrl,req,ped,adv nuevo
 ```
 
-1. **Recibir JSON con `@RequestBody`:** Jackson deserializa el JSON directo a tu `record CrearProductoReq`.
-2. **Responder `201 Created` al crear:** `ResponseEntity.created(URI.create("/api/productos/" + creado.sku())).body(creado)`.
-3. **Mantener controladores delgados:** Cero lógica de negocio ni SQL dentro de `@RestController`.
+#### Ejemplos
 
-#### Conceptos clave
-- **`ResponseEntity<T>`:** Contenedor de Spring MVC que permite controlar código HTTP, cabeceras (`Location`) y cuerpo de respuesta.
-- **`@PathVariable`:** Anotación que vincula un segmento dinámico de la URL (`/api/productos/{sku}`) a un parámetro Java.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/web
+```animacion
+sb02-donde-estamos
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/web/ProductoController.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · A dónde vas a llegar**
+
+Así responde `reparto-api` al final del capítulo: un pedido nuevo se crea con `201`, y un pedido inválido recibe un `400` que dice qué campo falló.
+
+```salida
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000}'
+HTTP/1.1 201 
+Location: /pedidos/3
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:12:48 GMT
+
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:12:48"}
+
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"","direccion":"Calle 13 # 7-40","valor":0}'
+HTTP/1.1 400 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:12:35 GMT
+Connection: close
+
+{"detail":"Los datos del pedido no son válidos","status":400,"title":"Bad Request","errores":{"cliente":"el cliente es obligatorio","valor":"el valor debe ser mayor que cero"}}
+```
+
+### Tema 2: @RestController y @RequestMapping · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** en un edificio, la dirección dice la calle y después el apartamento. **`@RequestMapping("/pedidos")`** sobre la clase pone la parte común de la dirección a todos sus métodos, y `@GetMapping`, `@PostMapping` o `@DeleteMapping` en cada método dicen el resto y el **método HTTP** (GET para leer, POST para crear, DELETE para borrar).
+
+**Para qué sirve:** todo lo de pedidos en `reparto-api` vive bajo `/pedidos`. Si mañana cambia a `/api/pedidos`, se cambia en un solo lugar. Y si alguien usa un método que no existe, Spring responde `405` sin que escribas nada.
+
+**Cómo se hace:** creas el record `Pedido`, cambias el servicio para guardar pedidos y pones `@RequestMapping` en el controlador; luego pruebas un método que no está.
+
+#### Ejemplos
+
+```animacion
+sb02-request-mapping
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Una lista de pedidos de verdad**
+
+Un **record** es una clase de Java que solo guarda datos: declaras los campos entre paréntesis y Java crea el constructor y los métodos para leerlos (`pedido.cliente()`). Crea `EstadoPedido`, `Pedido` y `CrearPedidoRequest` (los datos para crear uno), y reemplaza el servicio, los pedidos de ejemplo y el controlador.
+
+`src/main/java/co/reparto/api/pedido/EstadoPedido.java`
 
 ```java
-package com.aurora.api.web;
+package co.reparto.api.pedido;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import java.net.URI;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+public enum EstadoPedido {
+    CREADO,
+    ASIGNADO,
+    ENTREGADO
+}
+```
 
-@RestController
-@RequestMapping("/api/productos")
-public class ProductoController {
-    public record CrearProductoReq(
-        @NotBlank String sku,
-        @NotBlank @Size(max = 80) String nombre,
-        @Positive long precioCentavos
-    ) {}
-    public record ProductoRes(String sku, String nombre, long precioCentavos) {}
+`src/main/java/co/reparto/api/pedido/Pedido.java`
 
-    private final Map<String, ProductoRes> store = new ConcurrentHashMap<>();
+```java
+package co.reparto.api.pedido;
 
-    @PostMapping
-    public ResponseEntity<ProductoRes> crear(@Valid @RequestBody CrearProductoReq req) {
-        String sku = req.sku().trim().toUpperCase();
-        ProductoRes res = new ProductoRes(sku, req.nombre().trim(), req.precioCentavos());
-        store.put(sku, res);
-        return ResponseEntity.created(URI.create("/api/productos/" + sku)).body(res);
+import java.time.LocalDateTime;
+
+public record Pedido(
+        Long id,
+        String cliente,
+        String direccion,
+        int valor,
+        EstadoPedido estado,
+        LocalDateTime creadoEn) {
+}
+```
+
+`src/main/java/co/reparto/api/pedido/CrearPedidoRequest.java`
+
+```java
+package co.reparto.api.pedido;
+
+public record CrearPedidoRequest(String cliente, String direccion, int valor) {
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private final Map<Long, Pedido> pedidos = new ConcurrentSkipListMap<>();
+    private final AtomicLong secuencia = new AtomicLong();
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(@Qualifier("notificadorSms") Notificador notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
     }
 
-    @GetMapping("/{sku}")
-    public ResponseEntity<ProductoRes> obtener(@PathVariable String sku) {
-        ProductoRes encontrado = store.get(sku.trim().toUpperCase());
-        return encontrado != null ? ResponseEntity.ok(encontrado) : ResponseEntity.notFound().build();
+    public Pedido crear(CrearPedidoRequest datos) {
+        long id = secuencia.incrementAndGet();
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = new Pedido(id, datos.cliente(), datos.direccion(), datos.valor(), EstadoPedido.CREADO, ahora);
+        pedidos.put(id, pedido);
+        notificador.avisar(pedido.cliente(), "recibimos tu pedido " + id);
+        return pedido;
+    }
+
+    public List<Pedido> listar() {
+        return List.copyOf(pedidos.values());
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-curl -i -X POST http://localhost:8080/api/productos -H "Content-Type: application/json" -d '{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}'
-```
-
-Al enviar el JSON válido, Spring devuelve `201 Created`, la cabecera `Location: /api/productos/CAF-001` y el objeto creado; al consultar un SKU inexistente devuelve `404 Not Found`.
-
-**Salida esperada:**
-```text
-HTTP/1.1 201
-Location: /api/productos/CAF-001
-{"sku":"CAF-001","nombre":"Café Aurora","precioCentavos":1490}
-```
-
-> **Trampa común:** Olvidar `@RequestBody` en el parámetro del `POST`: Spring intenta leer los campos desde query params y recibe todo en `null`.
-
-**Si algo falla:**
-- **`415 Unsupported Media Type`:** Añade `-H "Content-Type: application/json"` en tu petición `curl`.
-
-#### Ejercicio verificable 1
-¿Qué código HTTP y cabecera estándar conviene devolver al crear exitosamente un recurso con `POST /api/productos`?
-
-**Respuesta esperada:** 201 Created junto con la cabecera Location apuntando a la URI del nuevo recurso
-
-</details>
-
-### Tema 2: Validación declarativa en frontera con Bean Validation (@Valid) · Básico · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- validar entradas automáticamente con `@NotBlank`, `@Positive`, `@Size` y `@Email`
-- activar la validación colocando `@Valid` junto a `@RequestBody`
-- separar DTOs de entrada (`CrearProductoReq`) de DTOs de salida (`ProductoRes`) para evitar *mass assignment*
-
-**Problema real:** Un cliente envía `{"sku":"", "precioCentavos":-500}` saltándose el formulario del navegador y corrompe tu base de datos.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Req["JSON con precioCentavos = -10"] --> Val{"@Valid Bean Validation"}
-  Val -->|"Inválido"| Bad["400 Bad Request (MethodArgumentNotValidException)"]
-  Val -->|"Válido"| Svc["Entra al controlador y servicio"]
-```
-
-1. **Anotar el `record` de entrada:** Cada restricción vive declarada junto al campo (`@Positive long precioCentavos`).
-2. **Colocar `@Valid` en el controlador:** Sin `@Valid`, las anotaciones del DTO son ignoradas por completo.
-3. **Usar DTOs dedicados (nunca `@Entity`):** Impide que un atacante inyecte campos internos como `"rol":"ADMIN"` o `"id":1`.
-
-#### Conceptos clave
-- **Bean Validation (Jakarta Validation):** Estándar de anotaciones (`@NotBlank`, `@Positive`, `@Min`, `@Email`) que valida objetos automáticamente en la frontera HTTP.
-- **Mass Assignment:** Vulnerabilidad donde el cliente envía campos extra que se enlazan directamente a una entidad interna del servidor.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Asegúrate de tener `AuroraApiApplication` corriendo** (`./gradlew bootRun`) con el `ProductoController.java` del Tema 1:
-
-**Paso 2 — Envía un JSON inválido** desde otra terminal para comprobar que `@Valid` rechaza campos vacíos y precios negativos:
-
-```bash
-curl -i -X POST http://localhost:8080/api/productos \
-  -H "Content-Type: application/json" \
-  -d '{"sku":"","nombre":"Café","precioCentavos":-10}'
-```
-
-Spring intercepta la petición antes de entrar a `crear(...)` y responde `400 Bad Request` automáticamente.
-
-**Salida esperada:**
-```text
-HTTP/1.1 400 Bad Request (rechazado antes de tocar store)
-```
-
-> **Trampa común:** Usar `@NotNull` en un `String` esperando rechazar cadenas vacías `"   "`: `@NotNull` acepta `""` y espacios; para texto obligatorio usa siempre `@NotBlank`.
-
-**Si algo falla:**
-- **`@Valid` no valida nada:** Confirma que `spring-boot-starter-validation` está en `build.gradle.kts` y que importaste `jakarta.validation.Valid`.
-
-#### Ejercicio verificable 2
-¿Qué anotación de Jakarta Validation debes usar sobre un `String` para rechazar `null`, `""` y `"   "`?
-
-**Respuesta esperada:** @NotBlank
-
-</details>
-
-### Tema 3: Errores estandarizados RFC 9457 con @RestControllerAdvice y ProblemDetail · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- centralizar el manejo de excepciones HTTP en una sola clase `@RestControllerAdvice`
-- devolver respuestas estructuradas estándar RFC 9457 con `ProblemDetail` (Spring 6 / Boot 3+)
-- no filtrar nunca stack traces internos hacia el cliente en producción
-
-**Problema real:** Un endpoint devuelve `{"error":"mal"}`, otro devuelve texto plano y otro filtra el stack trace de SQL al navegador.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Ex["MethodArgumentNotValidException / Excepción dominio"] --> Adv["@RestControllerAdvice"]
-  Adv --> PD["ProblemDetail RFC 9457 (status, title, detail, fields)"]
-```
-
-1. **Crear clase `@RestControllerAdvice`:** Intercepta excepciones de todos los controladores automáticamente.
-2. **Construir `ProblemDetail.forStatusAndDetail(...)`:** Cumple el estándar `application/problem+json` (RFC 9457).
-3. **Adjuntar mapa de campos inválidos:** Extrae `fieldError.getField() -> fieldError.getDefaultMessage()` para que el frontend muestre exactamente qué input falló.
-
-#### Conceptos clave
-- **`ProblemDetail` (RFC 9457):** Formato estándar JSON (`type`, `title`, `status`, `detail`) soportado nativamente por Spring Boot 3+ para reportar errores HTTP.
-- **`@RestControllerAdvice`:** Interceptor global de controladores que traduce excepciones en respuestas HTTP uniformes.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/web
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/web/GlobalExceptionHandler.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/pedido/PedidosDeEjemplo.java`
 
 ```java
-package com.aurora.api.web;
+package co.reparto.api.pedido;
 
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+
+@Component
+@Profile("dev")
+public class PedidosDeEjemplo implements CommandLineRunner {
+
+    private final PedidoService servicio;
+
+    public PedidosDeEjemplo(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @Override
+    public void run(String... args) {
+        servicio.crear(new CrearPedidoRequest("Ana Gómez", "Calle 80 # 15-20", 18000));
+        servicio.crear(new CrearPedidoRequest("Luis Peña", "Carrera 7 # 72-10", 25000));
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar() {
+        return servicio.listar();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:08:30.098-05:00  INFO 22227 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:08:31.256-05:00  INFO 22227 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:08:31.262-05:00  INFO 22227 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.584 seconds (process running for 1.985)
+2026-12-08T23:08:31.280-05:00  INFO 22227 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:08:31.280-05:00  INFO 22227 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+
+$ curl -s localhost:8080/pedidos
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-08T23:08:31"},{"id":2,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"CREADO","creadoEn":"2026-12-08T23:08:31"}]
+```
+
+Jackson convirtió cada record en un objeto JSON con sus campos, el enum en texto (`"CREADO"`) y la fecha en formato ISO. `ConcurrentSkipListMap` guarda los pedidos ordenados por número; `AtomicLong` entrega el siguiente número sin repetir aunque lleguen dos peticiones a la vez.
+
+**Ejemplo 2 · Un método HTTP que no existe**
+
+No cambia ningún archivo. `-X DELETE` le pide a `curl` usar el método DELETE.
+
+```salida
+$ curl -s -i -X DELETE localhost:8080/pedidos
+HTTP/1.1 405 
+Allow: GET
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:08:33 GMT
+
+{"timestamp":"2026-12-09T04:08:33.078Z","status":405,"error":"Method Not Allowed","path":"/pedidos"}
+```
+
+`405 Method Not Allowed`: la dirección existe, pero el controlador no tiene un método para DELETE. La cabecera `Allow: GET` dice cuáles sí acepta.
+
+### Tema 3: @PathVariable y @RequestParam · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** pedir «el pedido 3» o «los pedidos entregados». **`@PathVariable`** toma un valor que va dentro de la ruta (`/pedidos/3`, la ruta se declara como `/pedidos/{id}`). **`@RequestParam`** toma un valor de la **query string**, lo que va después del `?` (`/pedidos?estado=ENTREGADO`).
+
+**Para qué sirve:** la app de Reparto necesita ver un pedido por su número y filtrar la lista por estado. Spring convierte el texto de la URL al tipo del parámetro (`long`, `EstadoPedido`) y, si no puede, responde `400` por ti.
+
+**Cómo se hace:** agregas `buscar` al servicio y `@GetMapping("/{id}")` al controlador; después agregas el filtro opcional `estado` a la lista.
+
+#### Ejemplos
+
+```animacion
+sb02-path-param
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un pedido por su número**
+
+En `PedidoService` se agrega `buscar`, que devuelve un **`Optional`** (una caja que puede venir vacía). En el controlador, `orElseThrow()` saca el pedido o lanza una excepción si la caja está vacía.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private final Map<Long, Pedido> pedidos = new ConcurrentSkipListMap<>();
+    private final AtomicLong secuencia = new AtomicLong();
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(@Qualifier("notificadorSms") Notificador notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public Pedido crear(CrearPedidoRequest datos) {
+        long id = secuencia.incrementAndGet();
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = new Pedido(id, datos.cliente(), datos.direccion(), datos.valor(), EstadoPedido.CREADO, ahora);
+        pedidos.put(id, pedido);
+        notificador.avisar(pedido.cliente(), "recibimos tu pedido " + id);
+        return pedido;
+    }
+
+    public List<Pedido> listar() {
+        return List.copyOf(pedidos.values());
+    }
+
+    public Optional<Pedido> buscar(long id) {
+        return Optional.ofNullable(pedidos.get(id));
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar() {
+        return servicio.listar();
+    }
+
+    @GetMapping("/{id}")
+    public Pedido buscar(@PathVariable long id) {
+        return servicio.buscar(id).orElseThrow();
+    }
+}
+```
+
+```salida
+$ curl -s localhost:8080/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-08T23:08:53"}
+
+$ curl -s -i localhost:8080/pedidos/9
+HTTP/1.1 500 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:08:54 GMT
+Connection: close
+
+{"timestamp":"2026-12-09T04:08:54.790Z","status":500,"error":"Internal Server Error","path":"/pedidos/9"}
+```
+
+El pedido 1 llega bien. El 9 no existe: `orElseThrow()` lanzó `NoSuchElementException` y, como nadie la atrapó, el cliente recibe un `500` (error del servidor) que no explica nada. En el tema 5 se vuelve un `404`.
+
+**Ejemplo 2 · Filtrar por estado con @RequestParam**
+
+`required = false` hace que el parámetro sea opcional: si no viene, `estado` es `null` y se lista todo. El servicio agrega `listarPorEstado`.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private final Map<Long, Pedido> pedidos = new ConcurrentSkipListMap<>();
+    private final AtomicLong secuencia = new AtomicLong();
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(@Qualifier("notificadorSms") Notificador notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public Pedido crear(CrearPedidoRequest datos) {
+        long id = secuencia.incrementAndGet();
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = new Pedido(id, datos.cliente(), datos.direccion(), datos.valor(), EstadoPedido.CREADO, ahora);
+        pedidos.put(id, pedido);
+        notificador.avisar(pedido.cliente(), "recibimos tu pedido " + id);
+        return pedido;
+    }
+
+    public List<Pedido> listar() {
+        return List.copyOf(pedidos.values());
+    }
+
+    public List<Pedido> listarPorEstado(EstadoPedido estado) {
+        return pedidos.values().stream()
+                .filter(pedido -> pedido.estado() == estado)
+                .toList();
+    }
+
+    public Optional<Pedido> buscar(long id) {
+        return Optional.ofNullable(pedidos.get(id));
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public Pedido buscar(@PathVariable long id) {
+        return servicio.buscar(id).orElseThrow();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:09:06.032-05:00  INFO 24536 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:09:07.216-05:00  INFO 24536 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:09:07.220-05:00  INFO 24536 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.743 seconds (process running for 2.288)
+2026-12-08T23:09:07.236-05:00  INFO 24536 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:09:07.236-05:00  INFO 24536 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+2026-12-08T23:09:09.534-05:00  WARN 24536 --- [reparto-api] [nio-8080-exec-3] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Method parameter 'estado': Failed to convert value of type 'java.lang.String' to required type 'co.reparto.api.pedido.EstadoPedido'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.RequestParam co.reparto.api.pedido.EstadoPedido] for value [PERDIDO]]
+
+$ curl -s 'localhost:8080/pedidos?estado=CREADO'
+[{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-08T23:09:07"},{"id":2,"cliente":"Luis Peña","direccion":"Carrera 7 # 72-10","valor":25000,"estado":"CREADO","creadoEn":"2026-12-08T23:09:07"}]
+
+$ curl -s 'localhost:8080/pedidos?estado=ENTREGADO'
+[]
+
+$ curl -s -i 'localhost:8080/pedidos?estado=PERDIDO'
+HTTP/1.1 400 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:09:09 GMT
+Connection: close
+
+{"timestamp":"2026-12-09T04:09:09.544Z","status":400,"error":"Bad Request","path":"/pedidos"}
+```
+
+`CREADO` devuelve los dos pedidos y `ENTREGADO`, una lista vacía. `PERDIDO` no es un valor de `EstadoPedido`: Spring no pudo convertirlo y respondió `400` antes de llamar al método. La URL va entre comillas simples para que la terminal no interprete el `?`.
+
+### Tema 4: @RequestBody con records · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** el formulario que llenas en la ventanilla. **`@RequestBody`** le dice a Spring que convierta el **cuerpo** de la petición (el JSON que manda el cliente) en un objeto de Java. Con un **record** como `CrearPedidoRequest`, cada campo del JSON llena el campo del mismo nombre.
+
+**Para qué sirve:** para crear un pedido, la app manda cliente, dirección y valor. El record dice exactamente qué datos se aceptan: el cliente no puede mandar el `id` ni el `estado`, que los pone el servidor.
+
+**Cómo se hace:** agregas un método con `@PostMapping` que recibe `@RequestBody CrearPedidoRequest`, y lo pruebas con `curl -X POST`, la cabecera `Content-Type: application/json` y el JSON en `-d`.
+
+#### Ejemplos
+
+```animacion
+sb02-request-body
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Crear un pedido con POST**
+
+Solo cambia el controlador: se agrega `crear`.
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public Pedido buscar(@PathVariable long id) {
+        return servicio.buscar(id).orElseThrow();
+    }
+
+    @PostMapping
+    public Pedido crear(@RequestBody CrearPedidoRequest datos) {
+        return servicio.crear(datos);
+    }
+}
+```
+
+```salida
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000}'
+HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 127
+Date: Wed, 09 Dec 2026 04:09:37 GMT
+
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:09:37"}
+```
+
+El JSON se volvió un `CrearPedidoRequest`, el servicio le puso número 3, estado y fecha, y la respuesta trae el pedido completo. El código es `200`, aunque lo correcto para «creé algo» es `201`: lo arreglas en el tema 5.
+
+**Ejemplo 2 · Un pedido sin cliente también entra**
+
+No cambia ningún archivo. Se manda un cliente vacío y un valor de cero:
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"","direccion":"Calle 13 # 7-40","valor":0}'
+{"id":4,"cliente":"","direccion":"Calle 13 # 7-40","valor":0,"estado":"CREADO","creadoEn":"2026-12-08T23:09:37"}
+```
+
+Se creó el pedido 4 sin cliente y gratis. Java solo revisa que los tipos coincidan, no que los datos tengan sentido: eso es la validación del tema 6.
+
+### Tema 5: ResponseEntity y códigos de estado · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el sobre de la respuesta, no solo la carta. **`ResponseEntity`** te deja elegir el **código de estado** y las **cabeceras**, además del cuerpo. Los más usados: `200 OK`, `201 Created` (se creó algo), `404 Not Found` (no existe) y `400 Bad Request` (la petición está mal).
+
+**Para qué sirve:** la app de Reparto decide qué hacer según el código: con `201` lee la cabecera `Location` para saber dónde quedó el pedido nuevo, y con `404` muestra «ese pedido no existe» en vez de un error del servidor.
+
+**Cómo se hace:** `crear` devuelve `ResponseEntity.created(uri).body(pedido)`; después `buscar` devuelve `ResponseEntity.ok(...)` o `ResponseEntity.notFound()`.
+
+#### Ejemplos
+
+```animacion
+sb02-response-entity
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · 201 Created con la cabecera Location**
+
+Solo cambia `crear` en el controlador.
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public Pedido buscar(@PathVariable long id) {
+        return servicio.buscar(id).orElseThrow();
+    }
+
+    @PostMapping
+    public ResponseEntity<Pedido> crear(@RequestBody CrearPedidoRequest datos) {
+        Pedido pedido = servicio.crear(datos);
+        return ResponseEntity.created(URI.create("/pedidos/" + pedido.id())).body(pedido);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:09:49.908-05:00  INFO 28195 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:09:50.941-05:00  INFO 28195 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:09:50.947-05:00  INFO 28195 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.495 seconds (process running for 1.733)
+2026-12-08T23:09:50.950-05:00  INFO 28195 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:09:50.951-05:00  INFO 28195 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+2026-12-08T23:09:52.746-05:00  INFO 28195 --- [reparto-api] [nio-8080-exec-2] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Marta Ruiz: recibimos tu pedido 3
+
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000}'
+HTTP/1.1 201 
+Location: /pedidos/3
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:09:52 GMT
+
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:09:52"}
+
+$ curl -s localhost:8080/pedidos/3
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:09:52"}
+```
+
+`201` y `Location: /pedidos/3`: el segundo `curl` usa esa dirección para leer el pedido recién creado.
+
+**Ejemplo 2 · 404 cuando el pedido no existe**
+
+Ahora cambia `buscar`: `map(ResponseEntity::ok)` envuelve el pedido en un `200` si la caja tiene algo, y `orElse` da el `404` si está vacía.
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Pedido> buscar(@PathVariable long id) {
+        return servicio.buscar(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Pedido> crear(@RequestBody CrearPedidoRequest datos) {
+        Pedido pedido = servicio.crear(datos);
+        return ResponseEntity.created(URI.create("/pedidos/" + pedido.id())).body(pedido);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:09:59.226-05:00  INFO 29109 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:10:00.906-05:00  INFO 29109 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:10:00.910-05:00  INFO 29109 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 2.317 seconds (process running for 3.02)
+2026-12-08T23:10:00.912-05:00  INFO 29109 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:10:00.913-05:00  INFO 29109 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+
+$ curl -s -i localhost:8080/pedidos/1
+HTTP/1.1 200 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:10:02 GMT
+
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","creadoEn":"2026-12-08T23:10:00"}
+
+$ curl -s -i localhost:8080/pedidos/9
+HTTP/1.1 404 
+Content-Length: 0
+Date: Wed, 09 Dec 2026 04:10:02 GMT
+```
+
+El pedido 9 ya no es un `500`: es un `404` sin cuerpo (`Content-Length: 0`). El cliente sabe que el pedido no existe, aunque todavía sin explicación: llega en el tema 7.
+
+### Tema 6: Bean Validation con @Valid · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el portero que revisa la boleta antes de dejar entrar. **Bean Validation** es el estándar de Java para escribir reglas sobre los campos con anotaciones: **`@NotBlank`** (texto no vacío), **`@Positive`** (número mayor que cero). **`@Valid`** delante de `@RequestBody` le pide a Spring revisar esas reglas antes de llamar a tu método.
+
+**Para qué sirve:** en el tema 4 entró un pedido sin cliente y gratis. Con las reglas en `CrearPedidoRequest`, un pedido así se rechaza con `400` y nunca llega a `PedidoService`.
+
+**Cómo se hace:** agregas el starter de validación a `build.gradle.kts`, anotas los campos del record, pones `@Valid` en el controlador y escribes los mensajes en español.
+
+#### Ejemplos
+
+```animacion
+sb02-valid
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Las reglas y @Valid**
+
+Se agrega `spring-boot-starter-validation` en `dependencies`. El record lleva las reglas y el controlador, `@Valid`.
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+`src/main/java/co/reparto/api/pedido/CrearPedidoRequest.java` <!-- c2-valid -->
+
+```java
+package co.reparto.api.pedido;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+
+public record CrearPedidoRequest(
+        @NotBlank String cliente,
+        @NotBlank String direccion,
+        @Positive int valor) {
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Pedido> buscar(@PathVariable long id) {
+        return servicio.buscar(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Pedido> crear(@Valid @RequestBody CrearPedidoRequest datos) {
+        Pedido pedido = servicio.crear(datos);
+        return ResponseEntity.created(URI.create("/pedidos/" + pedido.id())).body(pedido);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:10:21.892-05:00  INFO 30668 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:10:23.519-05:00  INFO 30668 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:10:23.524-05:00  INFO 30668 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 2.206 seconds (process running for 3.488)
+2026-12-08T23:10:23.527-05:00  INFO 30668 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:10:23.527-05:00  INFO 30668 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+2026-12-08T23:10:24.823-05:00  WARN 30668 --- [reparto-api] [nio-8080-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [0] in public org.springframework.http.ResponseEntity<co.reparto.api.pedido.Pedido> co.reparto.api.pedido.PedidoController.crear(co.reparto.api.pedido.CrearPedidoRequest) with 2 errors: [Field error in object 'crearPedidoRequest' on field 'cliente': rejected value []; codes [NotBlank.crearPedidoRequest.cliente,NotBlank.cliente,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [crearPedidoRequest.cliente,cliente]; arguments []; default message [cliente]]; default message [must not be blank]] [Field error in object 'crearPedidoRequest' on field 'valor': rejected value [0]; codes [Positive.crearPedidoRequest.valor,Positive.valor,Positive.int,Positive]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [crearPedidoRequest.valor,valor]; arguments []; default message [valor]]; default message [must be greater than 0]] ]
+
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"","direccion":"Calle 13 # 7-40","valor":0}'
+HTTP/1.1 400 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:10:24 GMT
+Connection: close
+
+{"timestamp":"2026-12-09T04:10:24.831Z","status":400,"error":"Bad Request","path":"/pedidos"}
+```
+
+El pedido inválido recibe `400` y el servicio no lo crea (no hay SMS para él). La línea `WARN` del log dice qué falló: «with 2 errors», el campo `cliente` («must not be blank») y el campo `valor` («must be greater than 0»).
+
+**Ejemplo 2 · Mensajes en español**
+
+Solo cambia el record: cada regla lleva su `message`. Se manda el mismo pedido inválido y luego uno bueno (`-w '%{http_code}'` imprime solo el código).
+
+`src/main/java/co/reparto/api/pedido/CrearPedidoRequest.java` <!-- c2-mensajes -->
+
+```java
+package co.reparto.api.pedido;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+
+public record CrearPedidoRequest(
+        @NotBlank(message = "el cliente es obligatorio") String cliente,
+        @NotBlank(message = "la dirección es obligatoria") String direccion,
+        @Positive(message = "el valor debe ser mayor que cero") int valor) {
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:11:17.015-05:00  INFO 1494 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:11:18.428-05:00  INFO 1494 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:11:18.433-05:00  INFO 1494 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.907 seconds (process running for 2.275)
+2026-12-08T23:11:18.437-05:00  INFO 1494 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:11:18.437-05:00  INFO 1494 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+2026-12-08T23:11:20.282-05:00  WARN 1494 --- [reparto-api] [nio-8080-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [0] in public org.springframework.http.ResponseEntity<co.reparto.api.pedido.Pedido> co.reparto.api.pedido.PedidoController.crear(co.reparto.api.pedido.CrearPedidoRequest) with 2 errors: [Field error in object 'crearPedidoRequest' on field 'valor': rejected value [0]; codes [Positive.crearPedidoRequest.valor,Positive.valor,Positive.int,Positive]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [crearPedidoRequest.valor,valor]; arguments []; default message [valor]]; default message [el valor debe ser mayor que cero]] [Field error in object 'crearPedidoRequest' on field 'cliente': rejected value []; codes [NotBlank.crearPedidoRequest.cliente,NotBlank.cliente,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [crearPedidoRequest.cliente,cliente]; arguments []; default message [cliente]]; default message [el cliente es obligatorio]] ]
+2026-12-08T23:11:20.356-05:00  INFO 1494 --- [reparto-api] [nio-8080-exec-2] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Marta Ruiz: recibimos tu pedido 3
+
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"","direccion":"Calle 13 # 7-40","valor":0}'
+{"timestamp":"2026-12-09T04:11:20.292Z","status":400,"error":"Bad Request","path":"/pedidos"}
+
+$ curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000}'
+201
+```
+
+Los mensajes en español están en el log (en la parte `default message`), pero el cliente sigue recibiendo un `400` genérico que no dice qué campo corregir. Eso se arregla en el tema 7. El pedido bueno sí pasa: `201`.
+
+### Tema 7: @RestControllerAdvice y ProblemDetail (RFC 9457) · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** una oficina de quejas con un formulario único. **`ProblemDetail`** es el formato estándar para errores de una API (el RFC 9457): un JSON con `status`, `title` y `detail`, con el tipo `application/problem+json`. Un **`@RestControllerAdvice`** es una clase que atrapa las excepciones de todos los controladores, con un método **`@ExceptionHandler`** por cada tipo.
+
+**Para qué sirve:** la app de Reparto lee los errores siempre igual: `404` con «No existe el pedido 9», `400` con la lista de campos que fallaron. El controlador queda limpio, sin `if` para cada error.
+
+**Cómo se hace:** activas el formato con una propiedad, creas `PedidoNoEncontradoException` con su manejador y, al final, agregas los errores de validación por campo.
+
+#### Ejemplos
+
+```animacion
+sb02-problem-detail
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Activar ProblemDetail en los errores de Spring**
+
+Solo cambia `application.yml`: `spring.mvc.problemdetails.enabled: true`.
+
+`src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+
+reparto:
+  sms:
+    remitente: "85432"
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:11:48.932-05:00  INFO 3098 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:11:52.125-05:00  INFO 3098 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:11:52.132-05:00  INFO 3098 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.665 seconds (process running for 4.521)
+2026-12-08T23:11:52.138-05:00  INFO 3098 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:11:52.139-05:00  INFO 3098 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"","direccion":"Calle 13 # 7-40","valor":0}'
+HTTP/1.1 400 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:11:57 GMT
+Connection: close
+
+{"detail":"Invalid request content.","status":400,"title":"Bad Request"}
+```
+
+El `400` de la validación ya llega en el formato estándar: `Content-Type: application/problem+json`, con `title` y `detail`. Todavía no dice qué campos fallaron.
+
+**Ejemplo 2 · Un error propio: el pedido no existe**
+
+`PedidoService.buscar` ya no devuelve un `Optional`: lanza `PedidoNoEncontradoException`. El controlador vuelve a ser de una línea, y `ManejadorDeErrores` convierte la excepción en un `404`.
+
+`src/main/java/co/reparto/api/pedido/PedidoNoEncontradoException.java`
+
+```java
+package co.reparto.api.pedido;
+
+public class PedidoNoEncontradoException extends RuntimeException {
+
+    public PedidoNoEncontradoException(long id) {
+        super("No existe el pedido " + id);
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private final Map<Long, Pedido> pedidos = new ConcurrentSkipListMap<>();
+    private final AtomicLong secuencia = new AtomicLong();
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(@Qualifier("notificadorSms") Notificador notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public Pedido crear(CrearPedidoRequest datos) {
+        long id = secuencia.incrementAndGet();
+        LocalDateTime ahora = LocalDateTime.now(reloj).truncatedTo(ChronoUnit.SECONDS);
+        Pedido pedido = new Pedido(id, datos.cliente(), datos.direccion(), datos.valor(), EstadoPedido.CREADO, ahora);
+        pedidos.put(id, pedido);
+        notificador.avisar(pedido.cliente(), "recibimos tu pedido " + id);
+        return pedido;
+    }
+
+    public List<Pedido> listar() {
+        return List.copyOf(pedidos.values());
+    }
+
+    public List<Pedido> listarPorEstado(EstadoPedido estado) {
+        return pedidos.values().stream()
+                .filter(pedido -> pedido.estado() == estado)
+                .toList();
+    }
+
+    public Pedido buscar(long id) {
+        Pedido pedido = pedidos.get(id);
+        if (pedido == null) {
+            throw new PedidoNoEncontradoException(id);
+        }
+        return pedido;
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping
+    public List<Pedido> listar(@RequestParam(required = false) EstadoPedido estado) {
+        if (estado == null) {
+            return servicio.listar();
+        }
+        return servicio.listarPorEstado(estado);
+    }
+
+    @GetMapping("/{id}")
+    public Pedido buscar(@PathVariable long id) {
+        return servicio.buscar(id);
+    }
+
+    @PostMapping
+    public ResponseEntity<Pedido> crear(@Valid @RequestBody CrearPedidoRequest datos) {
+        Pedido pedido = servicio.crear(datos);
+        return ResponseEntity.created(URI.create("/pedidos/" + pedido.id())).body(pedido);
+    }
+}
+```
+
+`src/main/java/co/reparto/api/error/ManejadorDeErrores.java`
+
+```java
+package co.reparto.api.error;
+
+import co.reparto.api.pedido.PedidoNoEncontradoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler {
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
-            HttpStatus.BAD_REQUEST, "Revisa los campos enviados en la solicitud."
-        );
-        pd.setTitle("Validación fallida");
-        Map<String, String> campos = ex.getBindingResult().getFieldErrors().stream()
-            .collect(Collectors.toMap(e -> e.getField(), e -> String.valueOf(e.getDefaultMessage()), (a, b) -> a));
-        pd.setProperty("campos", campos);
-        return pd;
-    }
+public class ManejadorDeErrores {
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ProblemDetail handleNotFoundOrBadArg(IllegalArgumentException ex) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-        pd.setTitle("Regla de negocio");
-        return pd;
+    @ExceptionHandler(PedidoNoEncontradoException.class)
+    public ProblemDetail pedidoNoEncontrado(PedidoNoEncontradoException error) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, error.getMessage());
+        problema.setTitle("Pedido no encontrado");
+        return problema;
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:12:12.425-05:00  INFO 4580 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:12:14.152-05:00  INFO 4580 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:12:14.163-05:00  INFO 4580 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 2.066 seconds (process running for 2.388)
+2026-12-08T23:12:14.168-05:00  INFO 4580 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:12:14.169-05:00  INFO 4580 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
 
-```bash
-./gradlew compileJava
+$ curl -s -i localhost:8080/pedidos/9
+HTTP/1.1 404 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:12:15 GMT
+
+{"detail":"No existe el pedido 9","status":404,"title":"Pedido no encontrado"}
 ```
 
-Si ahora repites el `curl` con `sku: ""` y `precioCentavos: -10`, recibirás un JSON estándar con `title`, `status: 400` y el mapa `campos` indicando exactamente qué falló.
+`@RestControllerAdvice` atrapó la excepción que salió del controlador. `forStatusAndDetail` arma el `ProblemDetail` con el estado y el mensaje, y `setTitle` le pone un título propio.
 
-**Salida esperada:**
-```text
-{"title":"Validación fallida","status":400,"detail":"Revisa los campos...","campos":{"sku":"...","precioCentavos":"..."}}
+**Ejemplo 3 · Los errores de validación, campo por campo**
+
+`ManejadorDeErrores` ahora extiende **`ResponseEntityExceptionHandler`**, la clase de Spring que convierte sus excepciones en `ProblemDetail`. Se reemplaza su método para la validación: arma un mapa campo → mensaje y lo agrega como la propiedad `errores`.
+
+`src/main/java/co/reparto/api/error/ManejadorDeErrores.java`
+
+```java
+package co.reparto.api.error;
+
+import co.reparto.api.pedido.PedidoNoEncontradoException;
+import java.util.Map;
+import java.util.TreeMap;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+@RestControllerAdvice
+public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(PedidoNoEncontradoException.class)
+    public ProblemDetail pedidoNoEncontrado(PedidoNoEncontradoException error) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, error.getMessage());
+        problema.setTitle("Pedido no encontrado");
+        return problema;
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException error,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        Map<String, String> errores = new TreeMap<>();
+        error.getFieldErrors().forEach(campo -> errores.put(campo.getField(), campo.getDefaultMessage()));
+        ProblemDetail problema = error.getBody();
+        problema.setDetail("Los datos del pedido no son válidos");
+        problema.setProperty("errores", errores);
+        return handleExceptionInternal(error, problema, headers, status, request);
+    }
+}
 ```
 
-**Trampa común:** Devolver `ex.getMessage()` en un `@ExceptionHandler(Exception.class)` genérico para errores `500`: puede exponer nombres de tablas SQL o rutas internas al atacante.
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:12:30.620-05:00  INFO 5904 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:12:33.041-05:00  INFO 5904 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:12:33.049-05:00  INFO 5904 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.425 seconds (process running for 4.042)
+2026-12-08T23:12:33.055-05:00  INFO 5904 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T23:12:33.056-05:00  INFO 5904 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
 
-**Si algo falla:**
-- **El handler no captura una excepción:** Verifica que la clase esté anotada con `@RestControllerAdvice` dentro de `com.aurora.api`.
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"","direccion":"Calle 13 # 7-40","valor":0}'
+HTTP/1.1 400 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:12:35 GMT
+Connection: close
 
-#### Ejercicio verificable 3
-¿Qué estándar RFC implementa la clase `ProblemDetail` de Spring Boot 3+ para estructurar respuestas de error HTTP?
+{"detail":"Los datos del pedido no son válidos","status":400,"title":"Bad Request","errores":{"cliente":"el cliente es obligatorio","valor":"el valor debe ser mayor que cero"}}
 
-**Respuesta esperada:** RFC 9457 (antes RFC 7807)
+$ curl -s localhost:8080/pedidos/9
+{"detail":"No existe el pedido 9","status":404,"title":"Pedido no encontrado"}
+```
 
-</details>
+El cliente ya sabe qué corregir: `cliente` y `valor`, con los mensajes en español. `TreeMap` ordena los campos por nombre para que la respuesta salga siempre igual. Como esta clase ya convierte todos los errores de Spring, la propiedad del ejemplo 1 sobra, pero no estorba.
 
-#### Detecta el error
-Un `@RestController` recibe un DTO sin `@Valid` y guarda registros con campos vacíos en base de datos. ¿Qué anotación activa la validación automática?
+### Tema 8: El error más común: 400 por JSON mal formado · Básico · 15 min
 
+#### Explicación
+
+**Qué es:** entregar el formulario con un renglón tachado: el portero no lo puede ni leer. Si el cuerpo no es un JSON válido (una coma de más, una comilla sin cerrar), Jackson no puede convertirlo y Spring responde **400** con «Failed to read request», antes de revisar ninguna regla. Si falta la cabecera `Content-Type: application/json`, la respuesta es **415**.
+
+**Para qué sirve reconocerlo:** en `reparto-api` es el error más frecuente al probar con `curl` o Postman. El código del controlador está bien: el problema es lo que se mandó.
+
+**Cómo se hace:** mandas un JSON con una coma de más, luego uno bueno sin la cabecera, y al final la petición correcta.
+
+#### Ejemplos
+
+```animacion
+sb02-json-mal-formado
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Una coma de más**
+
+No cambia ningún archivo. Mira el final del JSON: `32000,}`.
+
+```salida
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,}'
+HTTP/1.1 400 
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:12:48 GMT
+Connection: close
+
+{"detail":"Failed to read request","status":400,"title":"Bad Request"}
+```
+
+`Failed to read request`: Jackson encontró `}` donde esperaba otro campo. Ni la validación ni el controlador llegaron a ejecutarse. Revisa comas, comillas y llaves.
+
+**Ejemplo 2 · Falta la cabecera Content-Type**
+
+El JSON está bien, pero falta `-H 'Content-Type: application/json'`. Sin ella, `curl -d` dice que manda un formulario web.
+
+```salida
+$ curl -s -i -X POST localhost:8080/pedidos -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000}'
+HTTP/1.1 415 
+Accept: application/json, application/*+json
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:12:48 GMT
+
+{"detail":"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.","status":415,"title":"Unsupported Media Type"}
+```
+
+`415 Unsupported Media Type`: el controlador solo acepta JSON. La cabecera `Accept` de la respuesta dice qué tipos sí recibe.
+
+**Ejemplo 3 · La petición correcta**
+
+JSON válido y con su cabecera. Al final, las pruebas siguen en verde.
+
+```salida
+$ curl -s -i -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000}'
+HTTP/1.1 201 
+Location: /pedidos/3
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:12:48 GMT
+
+{"id":3,"cliente":"Marta Ruiz","direccion":"Calle 26 # 68-35","valor":32000,"estado":"CREADO","creadoEn":"2026-12-08T23:12:48"}
+
+$ ./gradlew test
+RepartoApiApplicationTests > contextLoads() PASSED
+
+BUILD SUCCESSFUL in 11s
+```
+
+`201` con el pedido creado. Este es el proyecto con el que empieza el capítulo 3, donde los pedidos dejan la memoria y pasan a PostgreSQL.

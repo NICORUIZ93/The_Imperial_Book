@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1386,
+  "currentTopics": 1448,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1386,
+  "provisionalTopics": 1448,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -2196,11 +2196,11 @@
    "id": "spring-boot",
    "asset": "content/curriculum-stacks/spring-boot.json",
    "hasCurrentTrack": true,
-   "currentTopicCount": 57,
+   "currentTopicCount": 119,
    "exactBookEvidenceTopicCount": 0,
    "bookCandidateCount": 0,
    "courseCandidateCount": 0,
-   "topicCount": 57,
+   "topicCount": 119,
    "moduleCount": 19,
    "bookCount": 0,
    "courseCount": 0,
@@ -2210,55 +2210,55 @@
      "id": "0",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "1",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "2",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "3",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "4",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "5",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "6",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "7",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "8",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "9",
@@ -2288,31 +2288,31 @@
      "id": "13",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 8
     },
     {
      "id": "14",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 6
     },
     {
      "id": "15",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "16",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "17",
      "kind": "current",
      "title": null,
-     "topicCount": 3
+     "topicCount": 7
     },
     {
      "id": "18",

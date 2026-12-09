@@ -1,279 +1,986 @@
-# Módulo 7: Configuración tipada (@ConfigurationProperties), Actuator y observabilidad
+# Módulo 7: Configuración tipada y observabilidad
+
+**Objetivo:** leer la configuración de `reparto-api` en un record tipado y validado, y ver por dentro la aplicación encendida: su salud y su información con Actuator, sus métricas con Micrometer (incluido un contador propio) y sus logs en formato JSON.
+
+**Fuente:** documentación oficial de Spring Boot 4.2 («Externalized Configuration: Type-safe Configuration Properties», «Production-ready Features: Endpoints, Metrics» y «Logging: Structured Logging»). Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.9.3: cada `./gradlew bootRun`, cada `curl` y cada error de arranque de este capítulo, con sus respuestas reales.
+
+**Para practicar:** el proyecto `reparto-api` tal como quedó en el capítulo 6. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa, detén la aplicación con Ctrl+C, vuelve a ejecutar `./gradlew bootRun` y, en otra terminal, los `curl` del ejemplo. Los números de pedido y las horas serán otros en tu equipo.
 
 ## Aprende construyendo
 
-### Tema 1: Configuración tipada y validación fail-fast con @ConfigurationProperties · Intermedio · 45 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- reemplazar múltiples `@Value("${...}")` dispersos por un `record` `@ConfigurationProperties` tipado
-- anotar el `record` con `@Validated` + `@Min`/`@NotBlank` para fallar al instante si falta una propiedad en producción
-- inyectar la configuración inmutable directamente en cualquier `@Service`
-
-**Problema real:** Falta `aurora.iva-porcentaje` en producción y la aplicación arranca con `0`, facturando toda la noche sin impuestos.
-
-**Modelo mental:** `@ConfigurationProperties` + `@Validated` es la inspección previa al despegue: si falta una propiedad o está fuera de rango (`-5`), el avión ni siquiera enciende motores y te dice exactamente qué clave corregir.
-
-#### Cómo funciona
+Hasta el capítulo 6, `reparto-api` guarda pedidos en PostgreSQL, valida lo que recibe, tiene pruebas y está protegida. Pero los valores del negocio están metidos en el código y, cuando la aplicación está encendida, no sabes si está sana ni cuántos pedidos ha creado. En este capítulo agregas tres cosas: un record con la configuración, los endpoints de Actuator y logs que una máquina puede leer.
 
 ```mermaid
 flowchart LR
-  Yml["application.yml (aurora.*)"] --> Bind["AuroraProps (@ConfigurationProperties + @Validated)"]
-  Bind -->|"Válido"| Ok["Bean inmutable inyectable"]
-  Bind -->|"Falta o inválido"| Fail["Fail-fast al arrancar"]
+    yml["application.yml"] -->|"reparto.*"| props["RepartoProperties<br/>(nuevo)"]
+    props --> tarifa["TarifaController<br/>(nuevo)"]
+    app["reparto-api"] --> act["/actuator/health · info · metrics<br/>(nuevo)"]
+    app --> logs["logs en JSON<br/>(nuevo)"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class props,tarifa,act,logs nuevo
 ```
 
-1. **Declarar el `record` de propiedades:** `@ConfigurationProperties(prefix = "aurora")` + `@Validated`.
-2. **Activar escaneo:** `@ConfigurationPropertiesScan` sobre `AuroraApiApplication`.
-3. **Probar el fallo rápido:** Si pones `iva-porcentaje: 150`, Spring detiene el arranque listando la violación `@Max(50)`.
+#### Ejemplos
 
-#### Conceptos clave
-- **Fail-fast:** Principio de detectar y detener errores de configuración inmediatamente en el arranque en lugar de fallar silenciosamente horas después.
-- **`@ConfigurationProperties`:** Anotación de Spring Boot que enlaza un prefijo de `application.yml` a un objeto/record fuertemente tipado.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/config
+```animacion
+sb07-donde-estamos
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/config/AuroraProps.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El punto de partida**
+
+Arranca el proyecto del capítulo 6 sin cambiar nada y crea un pedido. Este es su `application.yml`:
+
+`src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
+{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":8}
+```
+
+La aplicación responde, pero si preguntas por su estado no hay nadie que conteste:
+
+```salida
+$ curl -si localhost:8080/actuator | head -1
+HTTP/1.1 404
+```
+
+`404`: todavía no existe `/actuator`. Lo agregas en el tema 4.
+
+### Tema 2: @ConfigurationProperties con records · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** en una empresa de domicilios, la tabla de precios está pegada en la pared, no escrita en cada factura. Las **propiedades de configuración tipadas** (`@ConfigurationProperties`) son esa tabla: un record de Java cuyos campos Spring llena con los valores de `application.yml` que empiezan por un prefijo, como `reparto.`.
+
+**Para qué sirve:** si la tarifa base (5000) y el valor por kilómetro (800) están escritos en el código, subirlos exige compilar y desplegar otra vez. En el record, cambias `application.yml` (o una variable de entorno) y reinicias.
+
+**Cómo se hace:** creas el record `RepartoProperties` con `@ConfigurationProperties(prefix = "reparto")`, pones `@ConfigurationPropertiesScan` en la clase principal, escribes los valores en `application.yml` y pides el record por constructor donde lo necesites.
+
+#### Ejemplos
+
+```animacion
+sb07-config-props
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La tarifa sale de application.yml**
+
+Un record con dos valores, la clase principal que lo busca y un controlador que calcula la tarifa de un envío: tarifa base más kilómetros por valor del kilómetro.
+
+`src/main/java/co/reparto/api/config/RepartoProperties.java`
 
 ```java
-package com.aurora.api.config;
+package co.reparto.api.config;
 
-import jakarta.validation.constraints.*;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties(prefix = "reparto")
+public record RepartoProperties(long tarifaBase, long valorKm) {
+}
+```
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
+
+```java
+package co.reparto.api;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RepartoApiApplication.class, args);
+	}
+
+}
+```
+
+`src/main/java/co/reparto/api/tarifa/TarifaController.java`
+
+```java
+package co.reparto.api.tarifa;
+
+import co.reparto.api.config.RepartoProperties;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class TarifaController {
+
+    private final RepartoProperties propiedades;
+
+    public TarifaController(RepartoProperties propiedades) {
+        this.propiedades = propiedades;
+    }
+
+    public record Tarifa(int km, long valor) {
+    }
+
+    @GetMapping("/tarifas")
+    Tarifa calcular(@RequestParam int km) {
+        long valor = propiedades.tarifaBase() + km * propiedades.valorKm();
+        return new Tarifa(km, valor);
+    }
+}
+```
+
+`src/main/resources/application.yml` <!-- v2 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+```
+
+```salida
+$ curl -s "localhost:8080/tarifas?km=5"
+{"km":5,"valor":9000}
+```
+
+5000 + 5 × 800 = 9000. En el YAML las claves van con guiones (`tarifa-base`) y en Java en camelCase (`tarifaBase`): Spring las une solo, y a eso le llama **relaxed binding**.
+
+**Ejemplo 2 · Un valor por defecto con @DefaultValue**
+
+Se agrega un tercer campo, `tiempoMaximo`, de tipo `Duration`, sin escribirlo en `application.yml`. Cambian el record y el controlador.
+
+`src/main/java/co/reparto/api/config/RepartoProperties.java` <!-- v2 -->
+
+```java
+package co.reparto.api.config;
+
+import java.time.Duration;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+
+@ConfigurationProperties(prefix = "reparto")
+public record RepartoProperties(long tarifaBase, long valorKm,
+                                @DefaultValue("45m") Duration tiempoMaximo) {
+}
+```
+
+`src/main/java/co/reparto/api/tarifa/TarifaController.java` <!-- v2 -->
+
+```java
+package co.reparto.api.tarifa;
+
+import co.reparto.api.config.RepartoProperties;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class TarifaController {
+
+    private final RepartoProperties propiedades;
+
+    public TarifaController(RepartoProperties propiedades) {
+        this.propiedades = propiedades;
+    }
+
+    public record Tarifa(int km, long valor, long minutosMaximos) {
+    }
+
+    @GetMapping("/tarifas")
+    Tarifa calcular(@RequestParam int km) {
+        long valor = propiedades.tarifaBase() + km * propiedades.valorKm();
+        return new Tarifa(km, valor, propiedades.tiempoMaximo().toMinutes());
+    }
+}
+```
+
+```salida
+$ curl -s "localhost:8080/tarifas?km=5"
+{"km":5,"valor":9000,"minutosMaximos":45}
+```
+
+Como `application.yml` no dice nada de `tiempo-maximo`, Spring usó `@DefaultValue("45m")` y convirtió el texto `45m` en 45 minutos.
+
+**Ejemplo 3 · El YAML manda sobre el valor por defecto**
+
+Solo cambia `application.yml`: agrega `tiempo-maximo: 1h`.
+
+`src/main/resources/application.yml` <!-- v3 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+```
+
+```salida
+$ curl -s "localhost:8080/tarifas?km=5"
+{"km":5,"valor":9000,"minutosMaximos":60}
+```
+
+Ahora el tiempo máximo es 60 minutos. No compilaste nada distinto: cambió la configuración. Lo mismo lograrías sin tocar el archivo, con la variable de entorno `REPARTO_TIEMPOMAXIMO=1h`.
+
+### Tema 3: Validar la configuración con @Validated · Básico · 10 min
+
+#### Explicación
+
+**Qué es:** antes de abrir el local, el administrador revisa que la tabla de precios no tenga un error de digitación. **`@Validated`** sobre el record de propiedades hace esa revisión al arrancar: aplica las mismas anotaciones de Bean Validation del capítulo 2 (`@Min`, `@NotBlank`…) a los valores de la configuración.
+
+**Para qué sirve:** si alguien escribe `tarifa-base: 500` en vez de `5000`, sin validación Reparto cobraría mal cada envío hasta que alguien se diera cuenta. Con validación, la aplicación **no arranca** y te dice qué propiedad está mal, con su línea.
+
+**Cómo se hace:** pones `@Validated` en el record y una anotación en cada campo (`@Min(1000)`, `@Min(1)`), arrancas con un valor malo para ver el error y lo corriges.
+
+#### Ejemplos
+
+```animacion
+sb07-validated
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Una tarifa base de 500 no deja arrancar**
+
+El record gana `@Validated` y dos reglas. En `application.yml`, alguien escribió `500`.
+
+`src/main/java/co/reparto/api/config/RepartoProperties.java` <!-- v3 -->
+
+```java
+package co.reparto.api.config;
+
+import jakarta.validation.constraints.Min;
+import java.time.Duration;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 @Validated
-@ConfigurationProperties(prefix = "aurora")
-public record AuroraProps(
-    @Min(0) @Max(50) int ivaPorcentaje,
-    @NotBlank String monedaPorDefecto
-) {}
-```
-
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
-```
-
-Añade `aurora.moneda-por-defecto: USD` en `application.yml` y `@ConfigurationPropertiesScan` en `AuroraApiApplication`: Spring convierte automáticamente `kebab-case` (`moneda-por-defecto`) a `camelCase` (`monedaPorDefecto`).
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
-```
-
-> **Trampa común:** Olvidar `@Validated` en el `record` o no incluir `spring-boot-starter-validation`: las restricciones `@Min`/`@NotBlank` no se ejecutan.
-
-**Si algo falla:**
-- **`Binding to target failed: aurora.monedaPorDefecto must not be blank`:** ¡Tu validación fail-fast funcionó! Define `aurora.moneda-por-defecto` en `application.yml` o variable `AURORA_MONEDA_POR_DEFECTO`.
-
-#### Ejercicio verificable 1
-¿Qué ventaja clave tiene `@ConfigurationProperties` + `@Validated` frente a usar `@Value` sueltos?
-
-**Respuesta esperada:** Agrupa propiedades tipadas e inmutables y valida todo en el arranque (fail-fast) antes de recibir tráfico
-
-</details>
-
-### Tema 2: Spring Boot Actuator: probes /health/liveness, /readiness y exposición segura · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- exponer únicamente los endpoints seguros de Actuator (`health`, `metrics`, `prometheus`)
-- distinguir *liveness* (¿el proceso sigue vivo?) de *readiness* (¿está listo para recibir tráfico?)
-- escribir un `HealthIndicator` personalizado para verificar una dependencia propia
-
-**Problema real:** Un equipo expone `management.endpoints.web.exposure.include: "*"` en internet y publica `/actuator/env` y `/actuator/heapdump` filtrando secretos y memoria.
-
-**Modelo mental:** Actuator es el tablero de instrumentos del avión: dejas visibles solo los indicadores operativos seguros (`health`, `prometheus`) y bloqueas o aíslas en red interna todo lo sensible.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  K8s["Kubernetes / Balanceador"] --> Live["/actuator/health/liveness (¿proceso vivo?)"]
-  K8s --> Ready["/actuator/health/readiness (¿BD lista?)"]
-```
-
-1. **Exponer lista mínima en `application.yml`:** `management.endpoints.web.exposure.include: health,info,metrics,prometheus`.
-2. **Habilitar probes de Kubernetes:** `management.endpoint.health.probes.enabled: true`.
-3. **Implementar `HealthIndicator` propio:** Reporta `Health.up().withDetail(...)` o `Health.down()` con información concreta.
-
-#### Conceptos clave
-- **Liveness probe:** Comprobación que indica al orquestador si el proceso está bloqueado y requiere reinicio.
-- **Readiness probe:** Comprobación que indica si la instancia puede recibir tráfico HTTP nuevo (por ejemplo, si la BD está disponible).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/observabilidad
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/observabilidad/CatalogoHealthIndicator.java`** dentro de `~/labs/spring-boot/aurora-api`:
-
-```java
-package com.aurora.api.observabilidad;
-
-import org.springframework.boot.health.contributor.Health;
-import org.springframework.boot.health.contributor.HealthIndicator;
-import org.springframework.stereotype.Component;
-
-@Component
-public class CatalogoHealthIndicator implements HealthIndicator {
-    @Override
-    public Health health() {
-        return Health.up().withDetail("catalogo", "disponible").build();
-    }
+@ConfigurationProperties(prefix = "reparto")
+public record RepartoProperties(@Min(1000) long tarifaBase, @Min(1) long valorKm,
+                                @DefaultValue("45m") Duration tiempoMaximo) {
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/resources/application.yml` <!-- v4 -->
 
-```bash
-curl -s http://localhost:8080/actuator/health
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 500
+  valor-km: 800
+  tiempo-maximo: 1h
 ```
 
-Spring Boot descubre cualquier `@Component` que implemente `HealthIndicator` y lo integra automáticamente en `/actuator/health` (bajo la clave `catalogo`).
+```salida
+$ ./gradlew bootRun
+APPLICATION FAILED TO START
+***************************
 
-**Salida esperada:**
-```text
-{"status":"UP"}
+Description:
+
+Binding to target co.reparto.api.config.RepartoProperties failed:
+
+    Property: reparto.tarifaBase
+    Value: "500"
+    Origin: class path resource [application.yml] - 6:16
+    Reason: must be greater than or equal to 1000
+
+
+Action:
+
+Update your application's configuration
 ```
 
-> **Trampa común:** Poner `management.endpoints.web.exposure.include: "*"` en producción sin proteger `/actuator/**` con red interna o rol `OPS`.
+El mensaje dice la propiedad (`reparto.tarifaBase`), el valor (`"500"`), el archivo y la línea (`6:16`) y la regla rota. El texto de la regla sale en inglés porque viene de Hibernate Validator.
 
-**Si algo falla:**
-- **`/actuator/health` no muestra detalles:** En local añade `management.endpoint.health.show-details: when-authorized` (o `always` solo en `dev`).
+**Ejemplo 2 · Una propiedad que falta**
 
-#### Ejercicio verificable 2
-¿Por qué es peligroso configurar `management.endpoints.web.exposure.include: "*"` en una API expuesta a internet?
+Ahora `application.yml` tiene la tarifa bien, pero se borró `valor-km`.
 
-**Respuesta esperada:** Porque expone endpoints sensibles como /actuator/env, /actuator/beans o /actuator/heapdump que filtran secretos y memoria
+`src/main/resources/application.yml` <!-- v5 -->
 
-</details>
+```yaml
+spring:
+  application:
+    name: reparto-api
 
-### Tema 3: Métricas de negocio con Micrometer y logs estructurados con MDC · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- registrar contadores y tiempos personalizados con `MeterRegistry` de Micrometer
-- correlacionar todos los logs de una misma petición usando `MDC` (`requestId`)
-- evitar la trampa de alta cardinalidad (no usar `userId` ni `pedidoId` como tag de métrica)
-
-**Problema real:** Alguien añade `.tag("pedidoId", id)` a un `Counter` de Micrometer; tras 100,000 pedidos la JVM se queda sin memoria almacenando 100,000 series de tiempo.
-
-**Modelo mental:** Las **métricas** son el velocímetro con pocas etiquetas acotadas (`estado=pagado|rechazado`); los **logs estructurados** llevan los detalles de alta cardinalidad (`pedidoId=PED-9921`, `requestId=abc-123`).
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Svc["Servicio Pedidos"] --> Met["MeterRegistry Counter('aurora.pedidos', 'estado', 'ok')"]
-  Svc --> Log["SLF4J + MDC(requestId) -> Log JSON"]
+reparto:
+  tarifa-base: 5000
+  tiempo-maximo: 1h
 ```
 
-1. **Inyectar `MeterRegistry`:** `Counter.builder("aurora.pedidos.total").tag("resultado", "aprobado").register(registry).increment();`
-2. **Usar marcadores `{}` en SLF4J:** `log.info("Pedido {} procesado en {} ms", id, ms)` evita concatenar strings si el nivel está desactivado.
-3. **Limpiar siempre `MDC` en `finally`:** Si usas un filtro HTTP con `MDC.put("requestId", id)`, llama `MDC.clear()` al salir para no contaminar la siguiente petición del mismo hilo.
+```salida
+$ ./gradlew bootRun
+APPLICATION FAILED TO START
+***************************
 
-#### Conceptos clave
-- **Micrometer:** Fachada de métricas estándar de Spring Boot que exporta a Prometheus, Datadog u OpenTelemetry sin acoplarte a un proveedor.
-- **Alta cardinalidad:** Etiqueta con miles o millones de valores únicos (`userId`, `email`) que nunca debe usarse como tag de métrica porque explota la memoria.
+Description:
 
-</details>
+Binding to target co.reparto.api.config.RepartoProperties failed:
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+    Property: reparto.valorKm
+    Value: "0"
+    Reason: must be greater than or equal to 1
 
-#### Implementación paso a paso
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+Action:
 
-```bash
-mkdir -p src/main/java/com/aurora/api/observabilidad
+Update your application's configuration
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/observabilidad/MetricasPedido.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Un `long` que nadie llena vale `0`, y `@Min(1)` lo atrapa. Sin la regla, todos los envíos costarían solo la tarifa base.
+
+**Ejemplo 3 · Con los valores correctos arranca**
+
+`src/main/resources/application.yml` <!-- v6 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+```
+
+```salida
+$ curl -s "localhost:8080/tarifas?km=5"
+{"km":5,"valor":9000,"minutosMaximos":60}
+```
+
+Las reglas siguen ahí; simplemente se cumplen.
+
+### Tema 4: Spring Boot Actuator: /actuator/health e /actuator/info · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** un carro tiene tablero: velocidad, gasolina y luces de alerta, sin abrir el motor. **Spring Boot Actuator** le pone ese tablero a la aplicación: endpoints HTTP bajo `/actuator` que dicen si está sana (`/actuator/health`), qué es (`/actuator/info`) y mucho más.
+
+**Para qué sirve:** cuando `reparto-api` corre en un servidor, el sistema que la vigila (Docker, Kubernetes o un balanceador) pregunta cada pocos segundos a `/actuator/health`. Si PostgreSQL se cae, la respuesta pasa a `DOWN` y el vigilante deja de mandarle pedidos.
+
+**Cómo se hace:** agregas `spring-boot-starter-actuator`, pruebas `/actuator/health`, pides los detalles con `management.endpoint.health.show-details`, y expones `/actuator/info` con `management.endpoints.web.exposure.include`.
+
+#### Ejemplos
+
+```animacion
+sb07-actuator
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Agregar Actuator**
+
+Solo cambia `build.gradle.kts`: una línea nueva en `dependencies`.
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	runtimeOnly("org.postgresql:postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+```salida
+$ curl -s localhost:8080/actuator
+{"_links":{"self":{"href":"http://localhost:8080/actuator","templated":false},"health":{"href":"http://localhost:8080/actuator/health","templated":false},"health-path":{"href":"http://localhost:8080/actuator/health/{*path}","templated":true}}}
+$ curl -s localhost:8080/actuator/health
+{"groups":["liveness","readiness"],"status":"UP"}
+$ curl -si localhost:8080/actuator/info
+HTTP/1.1 404 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:03:34 GMT
+
+{"timestamp":"2026-12-09T04:03:34.260Z","status":404,"error":"Not Found","path":"/actuator/info"}
+```
+
+`/actuator` lista lo que está expuesto por HTTP: solo `health`. Por eso `/actuator/info` responde `404`, aunque Actuator ya lo tiene: por seguridad, Spring Boot expone en la web solo la salud.
+
+**Ejemplo 2 · Los detalles de la salud**
+
+Solo cambia `application.yml`: se agrega el bloque `management`.
+
+`src/main/resources/application.yml` <!-- v7 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+
+management:
+  endpoint:
+    health:
+      show-details: always
+```
+
+```salida
+$ curl -s localhost:8080/actuator/health
+{"components":{"db":{"details":{"database":"PostgreSQL","validationQuery":"isValid()"},"status":"UP"},"diskSpace":{"details":{"total":270553174016,"free":6015442944,"threshold":10485760,"path":"~/reparto-api/.","exists":true},"status":"UP"},"livenessState":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"details":{"expiringChains":[],"invalidChains":[],"validChains":[]},"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}
+```
+
+Ahora ves cada pieza que Spring revisa: `db` (PostgreSQL contesta), `diskSpace` (queda disco), `ping` y los estados `livenessState` y `readinessState`. Si una sola está `DOWN`, el `status` general es `DOWN`.
+
+**Ejemplo 3 · /actuator/info con datos de la aplicación y del build**
+
+Cambian dos archivos. En `application.yml`, el bloque `info.app` y la exposición de `info`; en `build.gradle.kts`, el bloque `springBoot { buildInfo() }`, que genera la versión y la hora del build.
+
+`src/main/resources/application.yml` <!-- v8 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  info:
+    env:
+      enabled: true
+```
+
+`build.gradle.kts` <!-- v2 -->
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	runtimeOnly("org.postgresql:postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+springBoot {
+	buildInfo()
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+```salida
+$ curl -s localhost:8080/actuator/info
+{"app":{"nombre":"Reparto API","descripcion":"Pedidos de la empresa de domicilios"},"build":{"artifact":"reparto-api","name":"reparto-api","time":"2026-12-09T04:03:56.271Z","version":"0.0.1-SNAPSHOT","group":"co.reparto"}}
+```
+
+`app` sale de `application.yml` (por `management.info.env.enabled`), y `build` sale del archivo que generó `buildInfo()`. Así sabes qué versión exacta está corriendo en cada servidor.
+
+### Tema 5: Métricas con Micrometer · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** el contador de un torniquete del TransMilenio dice cuántas personas han pasado, sin que nadie las cuente a mano. **Micrometer** es la librería de métricas de Spring Boot: mide solo cuántas peticiones llegan, cuánto tardan y cuánta memoria se usa, y te deja crear tus propios contadores (`Counter`).
+
+**Para qué sirve:** a la gerencia de Reparto le importa cuántos pedidos se crean por hora. Con un contador `reparto.pedidos.creados`, ese número queda en `/actuator/metrics` (y de ahí en un tablero como Grafana), sin escribir consultas a la base de datos.
+
+**Cómo se hace:** expones `metrics`, consultas `/actuator/metrics/http.server.requests` filtrando con `tag`, y en `PedidoService` registras un `Counter` con el `MeterRegistry` que Spring te inyecta y lo incrementas al crear.
+
+#### Ejemplos
+
+```animacion
+sb07-metricas
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Las métricas que ya existen**
+
+Solo cambia `application.yml`: `metrics` se suma a la lista de `include`.
+
+`src/main/resources/application.yml` <!-- v9 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  info:
+    env:
+      enabled: true
+```
+
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
+{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":9}
+$ curl -s localhost:8080/actuator/metrics | head -c 300; echo
+{"names":["application.ready.time","application.started.time","disk.free","disk.total","executor.active","executor.completed","executor.pool.core","executor.pool.max","executor.pool.size","executor.queue.remaining","executor.queued","hikaricp.connections","hikaricp.connections.acquire","hikaricp.con
+$ curl -s "localhost:8080/actuator/metrics/http.server.requests?tag=uri:/pedidos&tag=method:POST"
+{"availableTags":[{"tag":"exception","values":["none"]},{"tag":"error","values":["none"]},{"tag":"outcome","values":["SUCCESS"]},{"tag":"status","values":["201"]}],"baseUnit":"seconds","measurements":[{"statistic":"COUNT","value":1.0},{"statistic":"TOTAL_TIME","value":0.131310177},{"statistic":"MAX","value":0.131310177}],"name":"http.server.requests"}
+```
+
+`/actuator/metrics` lista los nombres (aquí cortados a 300 caracteres con `head -c`). `http.server.requests`, con los filtros `tag=uri:/pedidos` y `tag=method:POST`, dice que hubo 1 petición, que respondió `201` y cuántos segundos tardó (`TOTAL_TIME`).
+
+**Ejemplo 2 · Un contador propio: reparto.pedidos.creados**
+
+Solo cambia `PedidoService.java`: recibe el `MeterRegistry`, crea el contador en el constructor y lo incrementa después de guardar.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
 
 ```java
-package com.aurora.api.observabilidad;
+package co.reparto.api.pedido;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-@Component
-public class MetricasPedido {
-    private static final Logger log = LoggerFactory.getLogger(MetricasPedido.class);
-    private final Counter pedidosAprobados;
+@Service
+public class PedidoService {
 
-    public MetricasPedido(MeterRegistry registry) {
-        this.pedidosAprobados = Counter.builder("aurora.pedidos.total")
-            .tag("resultado", "aprobado")
-            .register(registry);
+    private final PedidoRepository repositorio;
+    private final Counter pedidosCreados;
+
+    public PedidoService(PedidoRepository repositorio, MeterRegistry registro) {
+        this.repositorio = repositorio;
+        this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
+                .description("Pedidos creados desde que arrancó la aplicación")
+                .register(registro);
     }
 
-    public void registrarAprobado(String pedidoId) {
-        pedidosAprobados.increment();
-        log.info("Pedido aprobado pedidoId={}", pedidoId);
+    @Transactional
+    public Pedido crear(String cliente, String direccion) {
+        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+        pedidosCreados.increment();
+        return pedido;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Pedido> listar() {
+        return repositorio.findAll();
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20"}'
+{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","estado":"CREADO","id":10}
+$ curl -s -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Luis Rojas","direccion":"Carrera 7 # 45-10"}'
+{"cliente":"Luis Rojas","direccion":"Carrera 7 # 45-10","estado":"CREADO","id":11}
+$ curl -s localhost:8080/actuator/metrics/reparto.pedidos.creados
+{"availableTags":[],"description":"Pedidos creados desde que arrancó la aplicación","measurements":[{"statistic":"COUNT","value":2.0}],"name":"reparto.pedidos.creados"}
 ```
 
-La métrica `aurora.pedidos.total` solo tiene valores acotados (`resultado=aprobado`), mientras el detalle único `pedidoId` va al log.
+Dos pedidos, `COUNT` 2.0. El contador vive en memoria: al reiniciar la aplicación vuelve a cero. Guardar la historia es trabajo del sistema que lee las métricas, no de la aplicación.
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+### Tema 6: Logs estructurados (logging.structured.format.console) · Intermedio · 10 min
+
+#### Explicación
+
+**Qué es:** una nota escrita a mano la entiende una persona; un formulario con casillas lo entiende también una máquina. Un **log estructurado** es el formulario: cada línea del log es un objeto JSON con campos fijos (`@timestamp`, `log.level`, `message`…) en vez de una frase.
+
+**Para qué sirve:** cuando `reparto-api` corre en varios servidores, los logs se juntan en una herramienta (Elasticsearch, Loki) que busca por campos: «todos los logs del pedido 7». Con texto libre esa búsqueda falla; con JSON es exacta.
+
+**Cómo se hace:** escribes un log normal con SLF4J, cambias el formato con `logging.structured.format.console: ecs` y agregas campos propios con `log.atInfo().addKeyValue(...)`.
+
+#### Ejemplos
+
+```animacion
+sb07-logs
 ```
 
-**Trampa común:** Loguear tokens JWT, contraseñas o números de tarjeta en `log.info(...)`: cualquier log se replica en sistemas centrales y genera una brecha de seguridad.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **`MDC` aparece en peticiones de otros usuarios:** Te faltó `MDC.remove("requestId")` dentro de un bloque `finally` en tu filtro servlet.
+**Ejemplo 1 · Un log de texto normal**
 
-#### Ejercicio verificable 3
-¿Por qué nunca debes poner `pedidoId` o `email` como etiqueta (`tag`) en un `Counter` de Micrometer/Prometheus?
+`PedidoService.java` gana un `Logger` y una línea después de incrementar el contador.
 
-**Respuesta esperada:** Porque genera alta cardinalidad (millones de series temporales) que agota la memoria de la aplicación y del servidor de métricas
+`src/main/java/co/reparto/api/pedido/PedidoService.java` <!-- v2 -->
 
-</details>
+```java
+package co.reparto.api.pedido;
 
-#### Detecta el error
-Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Service
+public class PedidoService {
+
+    private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
+
+    private final PedidoRepository repositorio;
+    private final Counter pedidosCreados;
+
+    public PedidoService(PedidoRepository repositorio, MeterRegistry registro) {
+        this.repositorio = repositorio;
+        this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
+                .description("Pedidos creados desde que arrancó la aplicación")
+                .register(registro);
+    }
+
+    @Transactional
+    public Pedido crear(String cliente, String direccion) {
+        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+        pedidosCreados.increment();
+        log.info("Pedido {} creado para {}", pedido.getId(), cliente);
+        return pedido;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Pedido> listar() {
+        return repositorio.findAll();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T23:05:03.389-05:00  INFO 12154 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido 12 creado para Ana Gómez
+```
+
+Una línea de texto: fecha, nivel, PID, nombre de la aplicación, hilo, clase y el mensaje.
+
+**Ejemplo 2 · El mismo log en JSON (formato ECS)**
+
+Solo cambia `application.yml`: al final, el bloque `logging`.
+
+`src/main/resources/application.yml` <!-- v10 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  info:
+    env:
+      enabled: true
+
+logging:
+  structured:
+    format:
+      console: ecs
+```
+
+```salida
+$ ./gradlew bootRun
+{"@timestamp":"2026-12-09T04:05:26.168258196Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":13274,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido 13 creado para Ana Gómez","ecs":{"version":"8.11"}}
+```
+
+Ahora cada log es un objeto JSON en el formato **ECS** (Elastic Common Schema). Spring Boot trae también `logstash` y `gelf`. El mensaje sigue igual; lo que cambió es la forma.
+
+**Ejemplo 3 · Campos propios con addKeyValue**
+
+Solo cambia el log en `PedidoService.java`: en vez de meter el id dentro del texto, lo manda como campo.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java` <!-- v3 -->
+
+```java
+package co.reparto.api.pedido;
+
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class PedidoService {
+
+    private static final Logger log = LoggerFactory.getLogger(PedidoService.class);
+
+    private final PedidoRepository repositorio;
+    private final Counter pedidosCreados;
+
+    public PedidoService(PedidoRepository repositorio, MeterRegistry registro) {
+        this.repositorio = repositorio;
+        this.pedidosCreados = Counter.builder("reparto.pedidos.creados")
+                .description("Pedidos creados desde que arrancó la aplicación")
+                .register(registro);
+    }
+
+    @Transactional
+    public Pedido crear(String cliente, String direccion) {
+        Pedido pedido = repositorio.save(new Pedido(cliente, direccion));
+        pedidosCreados.increment();
+        log.atInfo()
+                .addKeyValue("pedidoId", pedido.getId())
+                .addKeyValue("cliente", cliente)
+                .log("Pedido creado");
+        return pedido;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Pedido> listar() {
+        return repositorio.findAll();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+{"@timestamp":"2026-12-09T04:05:45.039168905Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":14241,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido creado","pedidoId":14,"cliente":"Ana Gómez","ecs":{"version":"8.11"}}
+```
+
+`"pedidoId"` y `"cliente"` son campos del JSON. Una herramienta de logs ya puede filtrar por `pedidoId` sin adivinar dónde está el número dentro de la frase.
+
+**Ejemplo 4 · El formato se elige al arrancar**
+
+En tu computador, el texto se lee mejor; en el servidor conviene el JSON. Saca el bloque `logging` de `application.yml` (vuelve el texto) y pide el JSON solo cuando lo necesites, con una variable de entorno.
+
+`src/main/resources/application.yml` <!-- v11 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  info:
+    env:
+      enabled: true
+```
+
+```salida
+$ ./gradlew bootRun
+2026-12-08T23:06:02.318-05:00  INFO 15340 --- [reparto-api] [nio-8080-exec-1] co.reparto.api.pedido.PedidoService      : Pedido creado
+```
+
+```salida
+$ LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs ./gradlew bootRun
+{"@timestamp":"2026-12-09T04:06:19.993778674Z","log":{"level":"INFO","logger":"co.reparto.api.pedido.PedidoService"},"process":{"pid":16420,"thread":{"name":"http-nio-8080-exec-1"}},"service":{"name":"reparto-api"},"message":"Pedido creado","pedidoId":16,"cliente":"Ana Gómez","ecs":{"version":"8.11"}}
+```
+
+Sin la variable, el log es texto y dice solo `Pedido creado`: los campos de `addKeyValue` no salen en el formato de texto, solo en los formatos estructurados. Con `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`, el mismo código escribe JSON con `pedidoId` y `cliente`. En el resto del curso los logs se muestran en texto.
+
+### Tema 7: El error más común: el endpoint de Actuator no está expuesto · Básico · 10 min
+
+#### Explicación
+
+**Qué es:** el tablero del carro tiene el indicador, pero si está tapado con cinta no lo ves. Un endpoint de Actuator puede existir y estar **activo** (enabled) pero **no expuesto** (exposed) por HTTP; entonces la respuesta es `404 Not Found`, como si no existiera.
+
+**Para qué sirve:** reconocerlo evita buscar el problema donde no está. El endpoint `loggers`, que cambia el nivel de los logs sin reiniciar, es útil para investigar un error de Reparto en producción, pero no sale en la web hasta que lo expones.
+
+**Cómo se hace:** si `/actuator/<algo>` responde `404`, mira `/actuator` (la lista de lo expuesto) y agrega el nombre en `management.endpoints.web.exposure.include`.
+
+#### Ejemplos
+
+```animacion
+sb07-error-expuesto
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · /actuator/loggers responde 404**
+
+Con el código del tema 6, pide el nivel de log del paquete `co.reparto.api`:
+
+```salida
+$ curl -si localhost:8080/actuator/loggers/co.reparto.api
+HTTP/1.1 404 
+Content-Disposition: inline;filename=f.txt
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:06:39 GMT
+
+{"timestamp":"2026-12-09T04:06:39.712Z","status":404,"error":"Not Found","path":"/actuator/loggers/co.reparto.api"}
+```
+
+`404`, el mismo que para una ruta que no existe. Pero `loggers` sí existe: falta exponerlo.
+
+**Ejemplo 2 · Exponerlo y cambiar el nivel en caliente**
+
+Solo cambia una línea de `application.yml`: `loggers` se suma a `include`.
+
+`src/main/resources/application.yml` <!-- v12 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+
+reparto:
+  tarifa-base: 5000
+  valor-km: 800
+  tiempo-maximo: 1h
+
+info:
+  app:
+    nombre: Reparto API
+    descripcion: Pedidos de la empresa de domicilios
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
+  info:
+    env:
+      enabled: true
+```
+
+```salida
+$ curl -s localhost:8080/actuator/loggers/co.reparto.api
+{"effectiveLevel":"INFO"}
+$ curl -si -X POST localhost:8080/actuator/loggers/co.reparto.api -H 'Content-Type: application/json' -d '{"configuredLevel":"DEBUG"}'
+HTTP/1.1 204 
+Date: Wed, 09 Dec 2026 04:06:55 GMT
+$ curl -s localhost:8080/actuator/loggers/co.reparto.api
+{"configuredLevel":"DEBUG","effectiveLevel":"DEBUG"}
+```
+
+Ahora responde. El primer `curl` dice que el nivel efectivo es `INFO`; el `POST` lo cambia a `DEBUG` (respuesta `204`, sin cuerpo) y el último lo confirma, sin reiniciar. En producción, ese poder de cambiar la aplicación por HTTP se protege con Spring Security, como viste en el capítulo 6.

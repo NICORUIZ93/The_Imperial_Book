@@ -1,287 +1,577 @@
-# Módulo 0: Qué es un servidor web y tu primera API con Spring Boot desde cero
+# Módulo 0: Spring Boot desde cero
 
-> **Contrato del curso (Regla 1 y 2 — Grafo de Dependencias)**
-> - **Qué NO cubre (Fuente Única de Verdad):** No re-enseña Git (`git`), Linux (`linux`), SQL (`sql`), Seguridad JWT/OAuth2 (`seguridad`), Mensajería Kafka/RabbitMQ (`mensajeria`) ni Observabilidad (`observabilidad`): consulta los cursos dueños.
+**Objetivo:** entender qué es un servidor web y una API, instalar el JDK 25, crear el proyecto `reparto-api` con Spring Initializr, arrancarlo con `./gradlew bootRun` y responder tu primera petición con un `@RestController`.
+
+**Fuente:** documentación oficial de Spring Boot 4.2 (docs.spring.io/spring-boot: «Developing Your First Spring Boot Application», «Build Systems») y de Spring Framework 7.1 («Annotated Controllers»). Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0 y el wrapper de Gradle 9.9.3 que entrega start.spring.io: `java Hola.java`, `jwebserver`, un servidor HTTP en un archivo, el proyecto generado con la API de start.spring.io, `./gradlew build`, `./gradlew bootRun`, las respuestas reales con `curl` y el error real del puerto ocupado.
+
+**Para practicar:** todo el curso construye un solo proyecto, `reparto-api`: la API de pedidos de una empresa de domicilios. Lo creas en el tema 4 dentro de tu carpeta personal (`~/reparto-api`). Ejecuta los comandos desde esa carpeta (en Windows, `gradlew` en vez de `./gradlew`).
 
 ## Aprende construyendo
 
-### Tema 1: Qué es un servidor y una API (explicado simple) y creación de tu proyecto · Básico · 40 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- entender en palabras sencillas qué hace un servidor web y qué es una API
-- crear la carpeta única `~/labs/spring-boot/aurora-api` con el proyecto base de Spring Boot
-- arrancar el servidor en tu propia computadora sin instalar programas extra
-
-**Problema real:** Quien intenta armar un servidor web en Java desde cero sin ayuda tiene que conectar docenas de piezas técnicas y se rinde antes de ver su primera respuesta.
-
-#### Cómo funciona
+Este es el primer capítulo: no hay nada todavía. Al terminar tendrás el proyecto `reparto-api` funcionando en tu computador, con dos direcciones que responden: `/hola` (un texto) y `/pedidos` (una lista en JSON). Todo lo que sigue en el curso (base de datos, pruebas, seguridad, mensajería) se le agrega a este mismo proyecto. Lo nuevo de este capítulo está resaltado.
 
 ```mermaid
 flowchart LR
-  Cli["Navegador o App (Cliente)"] -->|"1. Pide /api/hola"| Srv["Tu servidor Spring Boot (:8080)"]
-  Srv -->|"2. Responde texto o JSON"| Cli
+    cliente["curl o el navegador"] -->|"GET /hola<br/>GET /pedidos"| app["reparto-api<br/>Spring Boot :8080"]
+    app --> saludo["SaludoController"]
+    app --> pedidos["PedidoController"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class app,saludo,pedidos nuevo
 ```
 
-1. **Crear la carpeta viva del curso:** Todo el curso trabajará dentro de `~/labs/spring-boot/aurora-api` para que nunca pierdas tus archivos previos.
-2. **Descargar el esqueleto listo desde start.spring.io:** Te crea automáticamente `gradlew` (para compilar sin instalar Gradle aparte), `build.gradle.kts` (lista de ingredientes) y `AuroraApiApplication.java` (el botón de encendido).
-3. **Encender el servidor con `./gradlew bootRun`:** Verás un mensaje indicando que el servidor está escuchando en el puerto `8080`.
+#### Ejemplos
 
-#### Conceptos clave
-- **Servidor web / API:** Programa que permanece encendido escuchando peticiones por red (como `http://localhost:8080/...`) y devolviendo datos.
-- **`localhost:8080`:** Dirección de tu propia computadora (`localhost`) en la puerta número `8080`.
-
-#### Instalación del ambiente desde cero (Windows, macOS y Linux)
-
-No damos por instalada ninguna herramienta en tu equipo. Instala **JDK 25 LTS, curl, Docker Desktop y Spring Boot CLI opcional** según tu sistema operativo:
-
-| Sistema Operativo | Comando oficial de instalación |
-|---|---|
-| **Windows 11/10** (PowerShell) | `winget install -e --id EclipseAdoptium.Temurin.25.JDK Docker.DockerDesktop Git.Git` |
-| **macOS** (Terminal + Homebrew) | `brew install --cask temurin@25 docker && brew install curl spring-io/tap/spring-boot` |
-| **Linux** (Ubuntu / Debian) | `sudo apt update && sudo apt install -y curl unzip git docker.io` |
-
-**Verificación rápida en tu terminal:**
-```bash
-java --version && docker --version
+```animacion
+sb00-donde-estamos
 ```
 
-**Si la terminal dice "comando no encontrado" (`PATH`):** cierra y abre una terminal nueva tras instalar; en Windows verifica *Variables de entorno → Path*, y en macOS Apple Silicon comprueba que `/opt/homebrew/bin` esté cargado en `~/.zshrc`.
+Más ejemplos, de a un escalón:
 
-#### Novedades clave de Spring Boot 4.2.0, CLI y Kafka Retry/DLT
-- **Spring Boot 4.2.0:** adopta **`RestClient`** y **`RestTestClient`** (reemplazando definitivamente los obsoletos `RestTemplate` y `TestRestTemplate`), soporte moderno **AMQP 1.0** con RabbitMQ, convenciones semánticas **OpenTelemetry**, **Cloud Native Buildpacks** sobre Ubuntu 26.04 con caché compartida y arranque JAR más rápido.
-- **Spring Boot CLI:** permite inicializar o prototipar proyectos desde la terminal sin salir al navegador (`spring init --dependencies=web,actuator demo-app`).
-- **Resiliencia en Kafka:** usa `@RetryableTopic` con reintentos exponenciales no bloqueantes y `@DltHandler` (Dead Letter Topic) para aislar mensajes venenosos sin detener la partición.
+**Ejemplo 1 · A dónde vas a llegar**
 
-[Laboratorio visual interactivo: Contenedor IoC e Inyección de Dependencias en Spring Boot](/visuals/temas/spring-boot/modulo-0-tema-1-ioc.html)
+Así responde `reparto-api` al final del capítulo. No tienes que escribir nada todavía: es la meta.
 
-</details>
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:50:39.181-05:00  INFO 7253 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:50:41.339-05:00  INFO 7253 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:50:41.347-05:00  INFO 7253 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.306 seconds (process running for 4.765)
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+$ curl -s -i localhost:8080/pedidos
+HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 47
+Date: Wed, 09 Dec 2026 03:50:43 GMT
 
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p ~/labs/spring-boot/aurora-api && cd ~/labs/spring-boot/aurora-api
-curl -sSf https://start.spring.io/starter.zip \
-  -d type=gradle-project-kotlin -d language=java -d javaVersion=25 \
-  -d groupId=com.aurora -d artifactId=aurora-api -d packageName=com.aurora.api \
-  -d dependencies=web,validation,actuator -o aurora-api.zip
-unzip -q -o aurora-api.zip && rm aurora-api.zip
+["Pedido 1: Ana Gómez","Pedido 2: Luis Peña"]
 ```
 
-> **Nota sobre versión de Java:** Si instalaste **JDK 27** (por ejemplo `brew install openjdk` en macOS) en lugar de JDK 25, pasa `-d javaVersion=27` en el `curl` anterior (o cambia `JavaLanguageVersion.of(25)` a `27` en `build.gradle.kts`) para que Gradle use tu JDK local sin intentar descargar otro.
+`Started RepartoApiApplication` dice que la aplicación arrancó, y `curl` (un programa que hace peticiones desde la terminal) recibe la lista de pedidos en formato JSON.
 
-**Paso 2 — Escribe `build.gradle.kts`** dentro de `~/labs/spring-boot/aurora-api`:
+### Tema 2: Instalar el JDK 25 · Básico · 15 min
 
-```bash
-# Comprueba los archivos que acaba de crear Spring Initializr:
-ls -la
-# Verás: gradlew, build.gradle.kts, settings.gradle.kts y src/
+#### Explicación
+
+**Qué es:** para ver una película en un formato raro necesitas el reproductor que la entiende. El **JDK** (Java Development Kit) es el kit para programar en Java: trae `javac`, que traduce tu código, y `java`, que lo ejecuta. Spring Boot 4.2 es Java, así que sin JDK no arranca nada.
+
+**Para qué sirve:** `reparto-api` se compila y se ejecuta con Java 25, la versión de soporte largo (LTS) que usa este curso. Si tienes otra versión instalada, Gradle no encontrará la que pide el proyecto y el arranque falla.
+
+**Cómo se hace:** instalas Temurin 25 (la distribución gratuita de Eclipse Adoptium) con el instalador de tu sistema, abres una terminal nueva y compruebas con `java -version`. Después ejecutas un archivo Java de prueba.
+
+#### Ejemplos
+
+```animacion
+sb00-jdk
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
 
-```bash
-./gradlew --version
+**Ejemplo 1 · Instalar y comprobar la versión**
+
+1. Windows: abre PowerShell y escribe `winget install EclipseAdoptium.Temurin.25.JDK`.
+2. macOS: con Homebrew, escribe `brew install --cask temurin@25`.
+3. Linux (Ubuntu o Debian): escribe `sudo apt install openjdk-25-jdk`.
+4. Cierra la terminal, abre una nueva y escribe los dos comandos de abajo.
+
+```salida
+$ java -version
+openjdk version "25.0.5.1" 2026-11-17
+OpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)
+
+$ javac -version
+javac 25.0.5.1
 ```
 
-Con este único paso ya tienes `gradlew` y `build.gradle.kts` creados de verdad en `~/labs/spring-boot/aurora-api`. Todos los módulos siguientes trabajarán dentro de esta misma carpeta.
+La primera línea debe decir `25`. El nombre de la distribución (aquí `Ubuntu`, en tu equipo quizá `Temurin`) cambia; el número es lo que importa. Si la terminal dice «command not found», el instalador no agregó Java al `PATH`: cierra y abre la terminal otra vez.
 
-**Salida esperada:**
-```text
-Gradle 9.x (JVM: 25... / 27...)
-```
+**Ejemplo 2 · Tu primer programa en Java**
 
-> **Trampa común:** Cambiar de carpeta en módulos siguientes olvidando dónde está `gradlew`: quédate siempre dentro de `~/labs/spring-boot/aurora-api`.
+Crea una carpeta `~/primeros-pasos` y dentro el archivo `Hola.java`. Desde Java 25, un archivo puede tener solo un método `main` (sin clase) e imprimir con `IO.println`.
 
-**Si algo falla:**
-- **`Permission denied: ./gradlew`:** Dale permiso de ejecución con `chmod +x gradlew`.
-- **Sin internet para `curl`:** Puedes abrir https://start.spring.io en tu navegador, elegir Gradle Kotlin + Java 21 + Web + Validation + Actuator, descargar el ZIP y descomprimirlo en `~/labs/spring-boot/aurora-api`.
-
-#### Ejercicio verificable 1
-¿Qué archivo de tu carpeta `~/labs/spring-boot/aurora-api` te permite compilar y arrancar el proyecto sin instalar Gradle aparte?
-
-**Respuesta esperada:** ./gradlew
-
-</details>
-
-### Tema 2: Tu primera puerta abierta: responder un saludo en /api/hola · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- crear tu primera clase controladora (`HolaController.java`) dentro de `src/main/java/com/aurora/api/web`
-- asociar una dirección URL (`GET /api/hola`) a un método Java con `@GetMapping`
-- comprobar la respuesta en tu navegador o con `curl`
-
-**Problema real:** Muchos principiantes crean archivos en una carpeta equivocada fuera de `com/aurora/api` y Spring nunca los encuentra.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Req["GET http://localhost:8080/api/hola"] --> Ctrl["HolaController.saludar()"]
-  Ctrl --> Json["{ tienda: 'Tienda Aurora', estado: 'abierta' }"]
-```
-
-1. **Crear la subcarpeta `web`:** Siempre dentro de `src/main/java/com/aurora/api/` para que Spring la detecte solo.
-2. **Devolver un `record` sencillo:** Spring convierte tu `record` en texto JSON automáticamente sin que escribas llaves ni comillas a mano.
-3. **Probar abriendo la URL:** Con `./gradlew bootRun` activo, abre `http://localhost:8080/api/hola` en tu navegador o en otra terminal con `curl`.
-
-#### Conceptos clave
-- **JSON:** Formato de texto universal con pares clave-valor (`{"tienda":"Tienda Aurora"}`) que entienden navegadores, apps móviles y servidores.
-- **`@RestController`:** Etiqueta que avisa a Spring que esa clase atiende peticiones web y devuelve datos JSON.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/web
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/web/HolaController.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`Hola.java`
 
 ```java
-package com.aurora.api.web;
+void main() {
+    IO.println("Hola, Reparto: Java " + Runtime.version().feature() + " funciona");
+}
+```
+
+```salida
+$ java Hola.java
+Hola, Reparto: Java 25 funciona
+```
+
+`java Hola.java` compila y ejecuta el archivo en un solo paso. `Runtime.version().feature()` devuelve el número de la versión de Java que lo está ejecutando: 25.
+
+### Tema 3: Qué es un servidor web y una API · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** en un restaurante, el comensal no entra a la cocina: le pide al mesero, el mesero va a la cocina y vuelve con el plato. Un **servidor web** es un programa que se queda escuchando en un **puerto** (una puerta numerada del computador, como la 8080) y responde peticiones **HTTP**. Una **API** es el menú de ese mesero: las direcciones que acepta y los datos que devuelve, casi siempre en **JSON**.
+
+**Para qué sirve:** la app del celular de Reparto no lee la base de datos; le pide a la API «dame los pedidos» con `GET /pedidos`. La API decide qué responder y con qué **código de estado**: `200` (todo bien) o `404` (no existe).
+
+**Cómo se hace:** primero ves un servidor que entrega un archivo, luego escribes un mesero de 20 líneas con Java puro. Ese trabajo es el que Spring Boot hará por ti.
+
+#### Ejemplos
+
+```animacion
+sb00-servidor-api
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un servidor web que entrega un archivo**
+
+El JDK trae `jwebserver`, un servidor web mínimo. En `~/primeros-pasos/www` crea `index.html` y ponlo a servir. En otra terminal, pídele el archivo con `curl -i` (la `-i` muestra también la cabecera de la respuesta).
+
+`www/index.html`
+
+```text
+<h1>Domicilios Reparto</h1>
+```
+
+```salida
+$ jwebserver -p 8000 -d ~/primeros-pasos/www
+Binding to loopback by default. For all interfaces use "-b 0.0.0.0" or "-b ::".
+Serving ~/primeros-pasos/www and subdirectories on 127.0.0.1 port 8000
+URL http://127.0.0.1:8000/
+
+$ curl -s -i localhost:8000/index.html
+HTTP/1.1 200 OK
+Date: Wed, 09 Dec 2026 03:48:44 GMT
+Last-modified: Wed, 9 Dec 2026 03:48:22 GMT
+Content-type: text/html
+Content-length: 28
+
+<h1>Domicilios Reparto</h1>
+```
+
+`HTTP/1.1 200 OK` es el código de estado: la petición salió bien. Debajo van las cabeceras (`Content-type: text/html` dice qué tipo de contenido es) y, después de la línea en blanco, el contenido. Detén el servidor con `Ctrl+C`.
+
+**Ejemplo 2 · Un mesero que responde JSON: una API**
+
+`Mesero.java` usa el servidor HTTP que trae Java (`HttpServer`) para atender la dirección `/pedidos` en el puerto 8080 y responder una lista en JSON.
+
+`Mesero.java`
+
+```java
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+
+void main() throws Exception {
+    HttpServer servidor = HttpServer.create(new InetSocketAddress(8080), 0);
+    servidor.createContext("/pedidos", intercambio -> {
+        byte[] cuerpo = """
+                ["Pedido 1: Ana Gómez", "Pedido 2: Luis Peña"]
+                """.strip().getBytes(StandardCharsets.UTF_8);
+        intercambio.getResponseHeaders().add("Content-Type", "application/json");
+        intercambio.sendResponseHeaders(200, cuerpo.length);
+        intercambio.getResponseBody().write(cuerpo);
+        intercambio.close();
+    });
+    servidor.start();
+    IO.println("El mesero atiende en http://localhost:8080/pedidos");
+}
+```
+
+```salida
+$ java Mesero.java
+El mesero atiende en http://localhost:8080/pedidos
+
+$ curl -s -i localhost:8080/pedidos
+HTTP/1.1 200 OK
+Date: Wed, 09 Dec 2026 03:48:50 GMT
+Content-type: application/json
+Content-length: 48
+
+["Pedido 1: Ana Gómez", "Pedido 2: Luis Peña"]
+
+$ curl -s -i localhost:8080/clientes
+HTTP/1.1 404 Not Found
+Content-Length: 50
+Content-Type: text/html
+Connection: close
+
+<h1>404 Not Found</h1>No context found for request
+```
+
+`/pedidos` responde `200` con `Content-type: application/json`. `/clientes` no está en el menú, así que el servidor responde `404 Not Found`. Detén el mesero con `Ctrl+C`: en el tema 7, Spring Boot hace este mismo trabajo con tres líneas.
+
+### Tema 4: Spring Initializr (start.spring.io) · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** como pedir un mueble que llega con las piezas cortadas y los tornillos contados. **Spring Initializr** (start.spring.io) es la página oficial que arma un proyecto de Spring Boot listo para abrir: eliges el sistema de construcción, la versión de Java, el paquete y las **dependencias** (librerías), y descargas un `.zip`.
+
+**Para qué sirve:** armar a mano un proyecto exige saber qué versiones van juntas. Para `reparto-api`, la página entrega el `build.gradle.kts` correcto para Spring Boot 4.2.0, el wrapper de Gradle y la clase que arranca la aplicación.
+
+**Cómo se hace:** eliges las opciones en la página (o las mandas con `curl` a su API), descomprimes el `.zip` y revisas qué archivos llegaron.
+
+#### Ejemplos
+
+```animacion
+sb00-initializr
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Elegir las opciones en la página**
+
+En start.spring.io elige:
+
+1. Project: **Gradle - Kotlin**. Language: **Java**. Spring Boot: **4.2.0**.
+2. Group: `co.reparto`. Artifact: `reparto-api`. Package name: `co.reparto.api`. Java: **25**.
+3. Dependencies: **Spring Web**.
+4. Toca **GENERATE**: se descarga `reparto-api.zip`. Guárdalo en tu carpeta personal (`~`).
+
+**Ejemplo 2 · Lo mismo desde la terminal**
+
+La página tiene una API con las mismas opciones. Este comando descarga el mismo `.zip`; el segundo lo descomprime y lista sus archivos (sin la carpeta interna `gradle/`).
+
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d groupId=co.reparto -d artifactId=reparto-api -d name=reparto-api -d packageName=co.reparto.api -d javaVersion=25 -d dependencies=web -o reparto-api.zip && du -h reparto-api.zip
+60K	reparto-api.zip
+
+$ unzip -q reparto-api.zip -d reparto-api && cd reparto-api && find . -type f -not -path "./gradle/*" | sort
+./.gitattributes
+./.gitignore
+./HELP.md
+./build.gradle.kts
+./gradlew
+./gradlew.bat
+./settings.gradle.kts
+./src/main/java/co/reparto/api/RepartoApiApplication.java
+./src/main/resources/application.properties
+./src/test/java/co/reparto/api/RepartoApiApplicationTests.java
+```
+
+`gradlew` y `gradlew.bat` son el **Gradle Wrapper**: descargan la versión correcta de Gradle la primera vez, así que no tienes que instalar Gradle. `HELP.md` trae enlaces de ayuda y `.gitignore` le dice a Git qué no guardar.
+
+### Tema 5: La estructura del proyecto y build.gradle.kts · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** como la lista de ingredientes de una receta. **`build.gradle.kts`** es el archivo que le dice a **Gradle** (la herramienta que compila, prueba y empaqueta) qué plugins usar, qué versión de Java pedir y qué dependencias descargar. El `.kts` indica que está escrito en Kotlin.
+
+**Para qué sirve:** en `reparto-api`, una sola línea (`spring-boot-starter-webmvc`) trae el servidor Tomcat, Spring MVC y Jackson para el JSON. Un **starter** es un paquete de dependencias que ya funcionan juntas. El código va en `src/main/java`, la configuración en `src/main/resources` y las pruebas en `src/test/java`.
+
+**Cómo se hace:** lees los dos archivos de Gradle, compilas con `./gradlew build` y miras el árbol de dependencias.
+
+#### Ejemplos
+
+```animacion
+sb00-gradle
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Los archivos de Gradle**
+
+Así llegan de start.spring.io, con tabulaciones. `settings.gradle.kts` solo da el nombre del proyecto.
+
+`settings.gradle.kts`
+
+```kotlin
+rootProject.name = "reparto-api"
+```
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+```salida
+$ ./gradlew build
+BUILD SUCCESSFUL in 5s
+
+$ ls build/libs
+reparto-api-0.0.1-SNAPSHOT-plain.jar
+reparto-api-0.0.1-SNAPSHOT.jar
+```
+
+`plugins` activa Java y Spring Boot 4.2.0. `toolchain` pide Java 25. En `dependencies`, `implementation` es para el programa, `testImplementation` solo para las pruebas. `./gradlew build` compiló, ejecutó la prueba que trae el proyecto y dejó en `build/libs` el `.jar` listo para ejecutar.
+
+**Ejemplo 2 · Lo que trae el starter**
+
+`./gradlew dependencies` muestra el árbol: cada línea con `+---` o `\---` es una dependencia, y debajo, las que esa trae.
+
+```salida
+$ ./gradlew -q dependencies --configuration runtimeClasspath | head -12
+------------------------------------------------------------
+Root project 'reparto-api'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
+\--- org.springframework.boot:spring-boot-starter-webmvc -> 4.2.0
+     +--- org.springframework.boot:spring-boot-starter:4.2.0
+     |    +--- org.springframework.boot:spring-boot-starter-logging:4.2.0
+     |    |    +--- ch.qos.logback:logback-classic:1.6.6
+     |    |    |    +--- ch.qos.logback:logback-core:1.6.6
+     |    |    |    \--- org.slf4j:slf4j-api:2.0.19 -> 2.0.20
+```
+
+Una línea en `build.gradle.kts` trajo el starter base de Spring Boot, el sistema de logs (Logback) y, más abajo en el árbol, Tomcat y Jackson. Por eso nunca escribes sus versiones: el plugin de Spring Boot las elige.
+
+### Tema 6: @SpringBootApplication y ./gradlew bootRun · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** es el interruptor general de la casa. **`@SpringBootApplication`** marca la clase principal: le dice a Spring que busque las piezas del proyecto en ese paquete y sus subpaquetes, y que configure solo lo que encuentra (por ejemplo, un servidor web si está Spring Web). `SpringApplication.run` lo enciende todo.
+
+**Para qué sirve:** con esa clase y Spring Web, `reparto-api` ya es un servidor que escucha en el puerto 8080, sin escribir nada más. **`./gradlew bootRun`** compila y arranca la aplicación desde la terminal.
+
+**Cómo se hace:** abres la clase `RepartoApiApplication`, ejecutas `./gradlew bootRun` y, en otra terminal, le haces una petición con `curl`. La detienes con `Ctrl+C`.
+
+#### Ejemplos
+
+```animacion
+sb00-bootrun
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Arrancar el proyecto vacío**
+
+Sin cambiar nada de lo que llegó en el `.zip`:
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
+
+```java
+package co.reparto.api;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RepartoApiApplication.class, args);
+	}
+
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:46:41.878-05:00  INFO 2382 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:46:44.178-05:00  INFO 2382 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:46:44.187-05:00  INFO 2382 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 2.643 seconds (process running for 2.934)
+```
+
+El logo de Spring dice la versión (4.2.0). `Tomcat started on port 8080` dice que el servidor está escuchando, y `Started RepartoApiApplication` que todo arrancó. La terminal se queda ocupada: el servidor sigue vivo hasta que oprimas `Ctrl+C`.
+
+**Ejemplo 2 · Una petición al proyecto vacío**
+
+Con el servidor arrancado, abre otra terminal y pide la raíz (`/`).
+
+```salida
+$ curl -s -i localhost:8080/
+HTTP/1.1 404 
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 03:46:46 GMT
+
+{"timestamp":"2026-12-09T03:46:46.133Z","status":404,"error":"Not Found","path":"/"}
+```
+
+Responde `404`: el servidor funciona, pero todavía no hay ninguna dirección en el menú. Spring Boot arma solo esta respuesta de error en JSON con la hora, el estado y la ruta pedida.
+
+### Tema 7: El primer @RestController con @GetMapping · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** el mesero de verdad, con su menú. Un **`@RestController`** es una clase cuyos métodos responden peticiones HTTP; lo que el método devuelve es la respuesta. **`@GetMapping("/hola")`** dice qué dirección atiende ese método cuando la petición es `GET` (la de leer).
+
+**Para qué sirve:** es la puerta de entrada de `reparto-api`. Lo que en el tema 3 eran 20 líneas con `HttpServer`, aquí son tres. Si el método devuelve un texto, responde texto; si devuelve una lista, Spring la convierte en JSON con Jackson.
+
+**Cómo se hace:** creas `SaludoController` junto a la clase principal, arrancas y pruebas con `curl`. Después creas `PedidoController` en el paquete `pedido`, que devuelve una lista.
+
+#### Ejemplos
+
+```animacion
+sb00-rest-controller
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · GET /hola responde un texto**
+
+Crea este archivo en la misma carpeta que `RepartoApiApplication.java`:
+
+`src/main/java/co/reparto/api/SaludoController.java`
+
+```java
+package co.reparto.api;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class HolaController {
-    public record Saludo(String tienda, String estado) {}
+public class SaludoController {
 
-    @GetMapping("/api/hola")
-    public Saludo saludar() {
-        return new Saludo("Tienda Aurora", "abierta");
+    @GetMapping("/hola")
+    public String hola() {
+        return "Hola desde reparto-api";
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:50:20.722-05:00  INFO 6393 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:50:21.831-05:00  INFO 6393 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:50:21.837-05:00  INFO 6393 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.538 seconds (process running for 1.949)
 
-```bash
-./gradlew compileJava
+$ curl -s localhost:8080/hola
+Hola desde reparto-api
+
+$ curl -s -i localhost:8080/hola
+HTTP/1.1 200 
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 22
+Date: Wed, 09 Dec 2026 03:50:23 GMT
+
+Hola desde reparto-api
 ```
 
-Al ejecutar `./gradlew compileJava` confirmas que tu código compila sin errores. Si arrancas `./gradlew bootRun` y abres `http://localhost:8080/api/hola`, verás `{"tienda":"Tienda Aurora","estado":"abierta"}`.
+El texto que devuelve `hola()` es el cuerpo de la respuesta, con `Content-Type: text/plain`. Si cambias el texto, debes detener (`Ctrl+C`) y volver a arrancar para ver el cambio.
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+**Ejemplo 2 · GET /pedidos responde una lista en JSON**
+
+Crea el paquete `pedido` (la carpeta `src/main/java/co/reparto/api/pedido`) y dentro este controlador. Cada funcionalidad de `reparto-api` vivirá en su propio paquete.
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class PedidoController {
+
+    @GetMapping("/pedidos")
+    public List<String> listar() {
+        return List.of("Pedido 1: Ana Gómez", "Pedido 2: Luis Peña");
+    }
+}
 ```
 
-> **Trampa común:** Olvidar la línea `package com.aurora.api.web;` arriba del archivo o crearlo fuera de `com/aurora/api/`: Spring solo busca controladores dentro del paquete principal y sus subcarpetas.
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:50:39.181-05:00  INFO 7253 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:50:41.339-05:00  INFO 7253 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:50:41.347-05:00  INFO 7253 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.306 seconds (process running for 4.765)
 
-**Si algo falla:**
-- **`404 Not Found` al visitar `/api/hola`:** Reinicia `./gradlew bootRun` después de crear un archivo nuevo para que cargue tu controlador.
+$ curl -s -i localhost:8080/pedidos
+HTTP/1.1 200 
+Content-Type: application/json
+Content-Length: 47
+Date: Wed, 09 Dec 2026 03:50:43 GMT
 
-#### Ejercicio verificable 2
-¿Qué etiqueta colocas encima de un método Java para que responda peticiones `GET` en `/api/hola`?
-
-**Respuesta esperada:** @GetMapping("/api/hola")
-
-</details>
-
-### Tema 3: Configurar tu servidor sin tocar código: application.yml y /actuator/health · Básico · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- cambiar el nombre y puerto de tu servidor desde `application.yml` sin recompilar Java
-- comprobar que tu servidor está sano visitando `/actuator/health`
-- entender la diferencia entre tu código (lógica) y tu configuración (puertos, contraseñas, entorno)
-
-**Problema real:** Poner puertos o direcciones fijas dentro del código obliga a crear una versión distinta del programa para cada computadora.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Cfg["src/main/resources/application.yml"] --> App["Spring Boot"]
-  App --> Health["GET /actuator/health -> { status: UP }"]
+["Pedido 1: Ana Gómez","Pedido 2: Luis Peña"]
 ```
 
-1. **Crear `src/main/resources/application.yml`:** Usa indentación de 2 espacios (nunca tabuladores).
-2. **Ponerle nombre a tu servicio:** `spring.application.name: aurora-api` identifica tu servidor en todos los registros.
-3. **Revisar el chequeo de salud:** Gracias a `actuator` (que incluimos al crear el proyecto), `/actuator/health` responde `{"status":"UP"}`.
+Spring convirtió la `List<String>` en un arreglo JSON y puso `Content-Type: application/json`. El paquete `co.reparto.api.pedido` está debajo de `co.reparto.api`, así que `@SpringBootApplication` encontró el controlador sin que lo registraras.
 
-#### Conceptos clave
-- **YAML (`.yml`):** Formato de archivo de configuración fácil de leer basado en sangría de espacios.
-- **Actuator:** Módulo oficial de Spring Boot que expone direcciones útiles como `/actuator/health` para saber si el servidor funciona bien.
+### Tema 8: El error más común: el puerto 8080 ya está en uso · Básico · 10 min
 
-</details>
+#### Explicación
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**Qué es:** dos meseros no pueden pararse en la misma puerta. Un puerto solo lo puede usar un programa a la vez. Si ya hay algo escuchando en el 8080 (casi siempre, otra terminal con `bootRun` que olvidaste), el segundo arranque falla con **APPLICATION FAILED TO START** y «Port 8080 was already in use».
 
-#### Implementación paso a paso
+**Para qué sirve reconocerlo:** en `reparto-api` vas a arrancar y detener la aplicación muchas veces por capítulo. Este mensaje no es un error de tu código: el código está bien, la puerta está ocupada.
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+**Cómo se hace:** provocas el error con dos arranques a la vez, lees el mensaje y lo arreglas de dos formas: detener el otro programa o arrancar en otro puerto con `--server.port`.
 
-```bash
-mkdir -p src/main/resources
+#### Ejemplos
+
+```animacion
+sb00-puerto-ocupado
 ```
 
-**Paso 2 — Escribe `src/main/resources/application.yml`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
 
-```yaml
-spring:
-  application:
-    name: aurora-api
+**Ejemplo 1 · Dos arranques a la vez**
 
-server:
-  port: 8080
+Con `./gradlew bootRun` corriendo en una terminal, abre otra y vuelve a escribir el mismo comando.
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:50:57.724-05:00  INFO 8052 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:50:59.458-05:00  WARN 8052 --- [reparto-api] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-12-08T22:50:59.498-05:00 ERROR 8052 --- [reparto-api] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+***************************
+APPLICATION FAILED TO START
+***************************
+Description:
+Web server failed to start. Port 8080 was already in use.
+Action:
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+BUILD FAILED in 4s
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+El código compiló y Spring empezó a arrancar, pero el servidor web no pudo abrir el puerto. La sección `Action` sugiere las dos salidas: detener el proceso que usa el 8080 o configurar otro puerto. El arreglo más común: ve a la primera terminal y oprime `Ctrl+C`.
 
-```bash
-./gradlew test
+**Ejemplo 2 · Arrancar en otro puerto**
+
+Si de verdad necesitas dos copias a la vez, la segunda puede usar otro puerto. `--args` le pasa opciones a la aplicación; `--server.port=8081` cambia el puerto solo para esa ejecución, sin tocar archivos.
+
+```salida
+$ ./gradlew bootRun --args='--server.port=8081'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:51:14.320-05:00  INFO 8511 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:51:15.397-05:00  INFO 8511 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-08T22:51:15.403-05:00  INFO 8511 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.453 seconds (process running for 1.808)
+
+$ curl -s localhost:8081/hola
+Hola desde reparto-api
+
+$ curl -s localhost:8080/hola
+Hola desde reparto-api
 ```
 
-`./gradlew test` arranca el contexto de Spring con tu nuevo `application.yml` y verifica que toda la configuración es válida antes de publicar nada.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
-```
-
-**Trampa común:** Usar la tecla `Tab` en lugar de espacios en `application.yml`: YAML rechaza los tabuladores con `ScannerException`.
-
-**Si algo falla:**
-- **El puerto `8080` ya está ocupado por otro programa:** Cambia temporalmente `port: 8081` en `application.yml` y vuelve a arrancar.
-
-#### Ejercicio verificable 3
-¿Qué dirección URL de Spring Boot Actuator te confirma que el servidor está encendido y sano (`{"status":"UP"}`)?
-
-**Respuesta esperada:** /actuator/health
-
-</details>
-
-#### Detecta el error
-Creas `HolaController.java` dentro de `src/main/java/com/controladores/HolaController.java` (fuera de `com.aurora.api`) y al visitar `/api/hola` recibes `404 Not Found`. ¿Por qué ocurre y dónde debe ubicarse el archivo?
-
+Las dos copias responden: una en el 8080 y otra en el 8081. En el capítulo 1 verás cómo dejar opciones como esta guardadas en `application.yml`. Detén las dos con `Ctrl+C` antes de seguir.

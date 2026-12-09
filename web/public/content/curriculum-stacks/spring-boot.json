@@ -6,37 +6,92 @@
    "id": "0",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Qué es un servidor y una API (explicado simple) y creación de tu proyecto",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 1,
-      "fragment": "tema-1-que-es-un-servidor-y-una-api-explicado-simple-y-creacion-de-tu-proyecto"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu primera puerta abierta: responder un saludo en /api/hola",
+     "title": "Instalar el JDK 25",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 2,
-      "fragment": "tema-2-tu-primera-puerta-abierta-responder-un-saludo-en-api-hola"
+      "fragment": "tema-2-instalar-el-jdk-25"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Configurar tu servidor sin tocar código: application.yml y /actuator/health",
+     "title": "Qué es un servidor web y una API",
      "status": "actual",
      "current": {
       "module": "0",
       "order": 3,
-      "fragment": "tema-3-configurar-tu-servidor-sin-tocar-codigo-application-yml-y-actuator-health"
+      "fragment": "tema-3-que-es-un-servidor-web-y-una-api"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Spring Initializr (start.spring.io)",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 4,
+      "fragment": "tema-4-spring-initializr-start-spring-io"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La estructura del proyecto y build.gradle.kts",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 5,
+      "fragment": "tema-5-la-estructura-del-proyecto-y-build-gradle-kts"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@SpringBootApplication y ./gradlew bootRun",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 6,
+      "fragment": "tema-6-springbootapplication-y-gradlew-bootrun"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El primer @RestController con @GetMapping",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 7,
+      "fragment": "tema-7-el-primer-restcontroller-con-getmapping"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el puerto 8080 ya está en uso",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-el-puerto-8080-ya-esta-en-uso"
      },
      "sources": [],
      "courseSources": []
@@ -47,37 +102,92 @@
    "id": "1",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Contenedor IoC e inyección de dependencias por constructor",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 1,
-      "fragment": "tema-1-contenedor-ioc-e-inyeccion-de-dependencias-por-constructor"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Múltiples implementaciones (@Primary, @Qualifier) y @Bean explícitos",
+     "title": "El contenedor de Spring (ApplicationContext)",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 2,
-      "fragment": "tema-2-multiples-implementaciones-primary-qualifier-y-bean-explicitos"
+      "fragment": "tema-2-el-contenedor-de-spring-applicationcontext"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Configuración limpia con application.yml y perfiles (dev, test, prod)",
+     "title": "@Component y @Service",
      "status": "actual",
      "current": {
       "module": "1",
       "order": 3,
-      "fragment": "tema-3-configuracion-limpia-con-application-yml-y-perfiles-dev-test-prod"
+      "fragment": "tema-3-component-y-service"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Inyección de dependencias por constructor",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 4,
+      "fragment": "tema-4-inyeccion-de-dependencias-por-constructor"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@Configuration y @Bean",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 5,
+      "fragment": "tema-5-configuration-y-bean"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@Primary y @Qualifier",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 6,
+      "fragment": "tema-6-primary-y-qualifier"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "application.yml y perfiles (@Profile, spring.profiles.active)",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 7,
+      "fragment": "tema-7-application-yml-y-perfiles-profile-spring-profiles-active"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: NoSuchBeanDefinitionException",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-nosuchbeandefinitionexception"
      },
      "sources": [],
      "courseSources": []
@@ -88,37 +198,92 @@
    "id": "2",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Controladores REST completos: @GetMapping, @PostMapping, @PathVariable y ResponseEntity",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-controladores-rest-completos-getmapping-postmapping-pathvariable-y-responseentity"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Validación declarativa en frontera con Bean Validation (@Valid)",
+     "title": "@RestController y @RequestMapping",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-validacion-declarativa-en-frontera-con-bean-validation-valid"
+      "fragment": "tema-2-restcontroller-y-requestmapping"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Errores estandarizados RFC 9457 con @RestControllerAdvice y ProblemDetail",
+     "title": "@PathVariable y @RequestParam",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-errores-estandarizados-rfc-9457-con-restcontrolleradvice-y-problemdetail"
+      "fragment": "tema-3-pathvariable-y-requestparam"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@RequestBody con records",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 4,
+      "fragment": "tema-4-requestbody-con-records"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ResponseEntity y códigos de estado",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 5,
+      "fragment": "tema-5-responseentity-y-codigos-de-estado"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Bean Validation con @Valid",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 6,
+      "fragment": "tema-6-bean-validation-con-valid"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@RestControllerAdvice y ProblemDetail (RFC 9457)",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 7,
+      "fragment": "tema-7-restcontrolleradvice-y-problemdetail-rfc-9457"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: 400 por JSON mal formado",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-400-por-json-mal-formado"
      },
      "sources": [],
      "courseSources": []
@@ -129,37 +294,81 @@
    "id": "3",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Migraciones versionadas e inmutables con Flyway",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 1,
-      "fragment": "tema-1-migraciones-versionadas-e-inmutables-con-flyway"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Consultas SQL fluidas y seguras con Spring JdbcClient",
+     "title": "PostgreSQL con Docker Compose y spring-boot-docker-compose",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 2,
-      "fragment": "tema-2-consultas-sql-fluidas-y-seguras-con-spring-jdbcclient"
+      "fragment": "tema-2-postgresql-con-docker-compose-y-spring-boot-docker-compose"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Transacciones declarativas con @Transactional y sus trampas reales",
+     "title": "DataSource y JdbcClient",
      "status": "actual",
      "current": {
       "module": "3",
       "order": 3,
-      "fragment": "tema-3-transacciones-declarativas-con-transactional-y-sus-trampas-reales"
+      "fragment": "tema-3-datasource-y-jdbcclient"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Migraciones con Flyway",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 4,
+      "fragment": "tema-4-migraciones-con-flyway"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Consultas con JdbcClient: el repositorio de pedidos",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 5,
+      "fragment": "tema-5-consultas-con-jdbcclient-el-repositorio-de-pedidos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@Transactional y el rollback",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 6,
+      "fragment": "tema-6-transactional-y-el-rollback"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: Flyway «checksum mismatch»",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-flyway-checksum-mismatch"
      },
      "sources": [],
      "courseSources": []
@@ -170,37 +379,92 @@
    "id": "4",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "JpaRepository, consultas derivadas y open-in-view: false",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 1,
-      "fragment": "tema-1-jparepository-consultas-derivadas-y-open-in-view-false"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Paginación segura con Pageable y ordenación validada",
+     "title": "@Entity e @Id",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 2,
-      "fragment": "tema-2-paginacion-segura-con-pageable-y-ordenacion-validada"
+      "fragment": "tema-2-entity-e-id"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Erradicar el problema N+1 con @EntityGraph y verificación SQL",
+     "title": "JpaRepository",
      "status": "actual",
      "current": {
       "module": "4",
       "order": 3,
-      "fragment": "tema-3-erradicar-el-problema-n-1-con-entitygraph-y-verificacion-sql"
+      "fragment": "tema-3-jparepository"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Consultas derivadas y @Query",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 4,
+      "fragment": "tema-4-consultas-derivadas-y-query"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Paginación con Pageable",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 5,
+      "fragment": "tema-5-paginacion-con-pageable"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Relaciones @ManyToOne y @OneToMany",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 6,
+      "fragment": "tema-6-relaciones-manytoone-y-onetomany"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El problema N+1 y @EntityGraph / JOIN FETCH",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 7,
+      "fragment": "tema-7-el-problema-n-1-y-entitygraph-join-fetch"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: LazyInitializationException",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-lazyinitializationexception"
      },
      "sources": [],
      "courseSources": []
@@ -211,37 +475,92 @@
    "id": "5",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Probar contratos HTTP sin base de datos usando @WebMvcTest y MockMvc",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 1,
-      "fragment": "tema-1-probar-contratos-http-sin-base-de-datos-usando-webmvctest-y-mockmvc"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Pruebas de persistencia real con @DataJpaTest y Testcontainers PostgreSQL",
+     "title": "JUnit 6 y AssertJ",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 2,
-      "fragment": "tema-2-pruebas-de-persistencia-real-con-datajpatest-y-testcontainers-postgresql"
+      "fragment": "tema-2-junit-6-y-assertj"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Integración extremo a extremo con @SpringBootTest(RANDOM_PORT)",
+     "title": "Testcontainers con @ServiceConnection",
      "status": "actual",
      "current": {
       "module": "5",
       "order": 3,
-      "fragment": "tema-3-integracion-extremo-a-extremo-con-springboottest-random-port"
+      "fragment": "tema-3-testcontainers-con-serviceconnection"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@SpringBootTest",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 4,
+      "fragment": "tema-4-springboottest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@WebMvcTest con MockMvcTester",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 5,
+      "fragment": "tema-5-webmvctest-con-mockmvctester"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@MockitoBean",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 6,
+      "fragment": "tema-6-mockitobean"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@DataJpaTest",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 7,
+      "fragment": "tema-7-datajpatest"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el contexto de pruebas no arranca",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-el-contexto-de-pruebas-no-arranca"
      },
      "sources": [],
      "courseSources": []
@@ -252,37 +571,92 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "SecurityFilterChain moderno con principio deny-by-default",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-securityfilterchain-moderno-con-principio-deny-by-default"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "API Stateless como OAuth2 Resource Server con JWT",
+     "title": "SecurityFilterChain",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-api-stateless-como-oauth2-resource-server-con-jwt"
+      "fragment": "tema-2-securityfilterchain"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "CORS explícito y cuándo mantener o desactivar CSRF",
+     "title": "Usuarios y PasswordEncoder (BCrypt)",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-cors-explicito-y-cuando-mantener-o-desactivar-csrf"
+      "fragment": "tema-3-usuarios-y-passwordencoder-bcrypt"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "HTTP Basic",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-http-basic"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CSRF",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 5,
+      "fragment": "tema-5-csrf"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "JWT con spring-boot-starter-oauth2-resource-server",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 6,
+      "fragment": "tema-6-jwt-con-spring-boot-starter-oauth2-resource-server"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "CORS",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 7,
+      "fragment": "tema-7-cors"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: 401 frente a 403",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-401-frente-a-403"
      },
      "sources": [],
      "courseSources": []
@@ -293,37 +667,81 @@
    "id": "7",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Configuración tipada y validación fail-fast con @ConfigurationProperties",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 1,
-      "fragment": "tema-1-configuracion-tipada-y-validacion-fail-fast-con-configurationproperties"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Spring Boot Actuator: probes /health/liveness, /readiness y exposición segura",
+     "title": "@ConfigurationProperties con records",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 2,
-      "fragment": "tema-2-spring-boot-actuator-probes-health-liveness-readiness-y-exposicion-segura"
+      "fragment": "tema-2-configurationproperties-con-records"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Métricas de negocio con Micrometer y logs estructurados con MDC",
+     "title": "Validar la configuración con @Validated",
      "status": "actual",
      "current": {
       "module": "7",
       "order": 3,
-      "fragment": "tema-3-metricas-de-negocio-con-micrometer-y-logs-estructurados-con-mdc"
+      "fragment": "tema-3-validar-la-configuracion-con-validated"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Spring Boot Actuator: /actuator/health e /actuator/info",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 4,
+      "fragment": "tema-4-spring-boot-actuator-actuator-health-e-actuator-info"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Métricas con Micrometer",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 5,
+      "fragment": "tema-5-metricas-con-micrometer"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Logs estructurados (logging.structured.format.console)",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 6,
+      "fragment": "tema-6-logs-estructurados-logging-structured-format-console"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el endpoint de Actuator no está expuesto",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-endpoint-de-actuator-no-esta-expuesto"
      },
      "sources": [],
      "courseSources": []
@@ -334,37 +752,81 @@
    "id": "8",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "AOP y proxies: cómo interceptar métodos con @Aspect y @Around",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 1,
-      "fragment": "tema-1-aop-y-proxies-como-interceptar-metodos-con-aspect-y-around"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Eventos locales desacoplados con @TransactionalEventListener(AFTER_COMMIT)",
+     "title": "Los proxies de Spring",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 2,
-      "fragment": "tema-2-eventos-locales-desacoplados-con-transactionaleventlistener-after-commit"
+      "fragment": "tema-2-los-proxies-de-spring"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tareas programadas (@Scheduled) y coordinación multi-réplica",
+     "title": "@Aspect y @Around",
      "status": "actual",
      "current": {
       "module": "8",
       "order": 3,
-      "fragment": "tema-3-tareas-programadas-scheduled-y-coordinacion-multi-replica"
+      "fragment": "tema-3-aspect-y-around"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Eventos con ApplicationEventPublisher y @EventListener",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 4,
+      "fragment": "tema-4-eventos-con-applicationeventpublisher-y-eventlistener"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@TransactionalEventListener",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 5,
+      "fragment": "tema-5-transactionaleventlistener"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Tareas programadas con @Scheduled",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 6,
+      "fragment": "tema-6-tareas-programadas-con-scheduled"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: la autoinvocación salta el proxy",
+     "status": "actual",
+     "current": {
+      "module": "8",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-la-autoinvocacion-salta-el-proxy"
      },
      "sources": [],
      "courseSources": []
@@ -539,37 +1001,92 @@
    "id": "13",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 8,
    "topics": [
     {
-     "title": "Modelo Job, Step y Chunk Processing (Reader -> Processor -> Writer)",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 1,
-      "fragment": "tema-1-modelo-job-step-y-chunk-processing-reader-processor-writer"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tolerancia a fallos: faultTolerant, skipLimit y retryLimit",
+     "title": "Job y Step",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 2,
-      "fragment": "tema-2-tolerancia-a-fallos-faulttolerant-skiplimit-y-retrylimit"
+      "fragment": "tema-2-job-y-step"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Parámetros de ejecución (JobParameters) y pruebas con JobLauncherTestUtils",
+     "title": "Procesamiento por chunks (chunk-oriented processing)",
      "status": "actual",
      "current": {
       "module": "13",
       "order": 3,
-      "fragment": "tema-3-parametros-de-ejecucion-jobparameters-y-pruebas-con-joblaunchertestutils"
+      "fragment": "tema-3-procesamiento-por-chunks-chunk-oriented-processing"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ItemReader: leer un CSV con FlatFileItemReader",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 4,
+      "fragment": "tema-4-itemreader-leer-un-csv-con-flatfileitemreader"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ItemProcessor: calcular la tarifa y filtrar",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 5,
+      "fragment": "tema-5-itemprocessor-calcular-la-tarifa-y-filtrar"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "ItemWriter: guardar en la base de datos con JdbcBatchItemWriter",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 6,
+      "fragment": "tema-6-itemwriter-guardar-en-la-base-de-datos-con-jdbcbatchitemwriter"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Reiniciar un job fallido",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 7,
+      "fragment": "tema-7-reiniciar-un-job-fallido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el job ya se completó con esos parámetros",
+     "status": "actual",
+     "current": {
+      "module": "13",
+      "order": 8,
+      "fragment": "tema-8-el-error-mas-comun-el-job-ya-se-completo-con-esos-parametros"
      },
      "sources": [],
      "courseSources": []
@@ -580,37 +1097,70 @@
    "id": "14",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Mono, Flux, operadores reactivos y la regla de oro de no bloquear",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 1,
-      "fragment": "tema-1-mono-flux-operadores-reactivos-y-la-regla-de-oro-de-no-bloquear"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Persistencia reactiva con R2DBC y WebClient no bloqueante",
+     "title": "Mono y Flux",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 2,
-      "fragment": "tema-2-persistencia-reactiva-con-r2dbc-y-webclient-no-bloqueante"
+      "fragment": "tema-2-mono-y-flux"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Probar secuencias reactivas sin Thread.sleep usando StepVerifier",
+     "title": "Controladores reactivos",
      "status": "actual",
      "current": {
       "module": "14",
       "order": 3,
-      "fragment": "tema-3-probar-secuencias-reactivas-sin-thread-sleep-usando-stepverifier"
+      "fragment": "tema-3-controladores-reactivos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "WebClient",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 4,
+      "fragment": "tema-4-webclient"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "R2DBC",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 5,
+      "fragment": "tema-5-r2dbc"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: bloquear dentro del flujo reactivo",
+     "status": "actual",
+     "current": {
+      "module": "14",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun-bloquear-dentro-del-flujo-reactivo"
      },
      "sources": [],
      "courseSources": []
@@ -621,37 +1171,81 @@
    "id": "15",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Esquema tipado (.graphqls), @QueryMapping y @MutationMapping",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 1,
-      "fragment": "tema-1-esquema-tipado-graphqls-querymapping-y-mutationmapping"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Evitar el problema N+1 en GraphQL con @BatchMapping (DataLoader)",
+     "title": "El esquema GraphQL (schema.graphqls)",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 2,
-      "fragment": "tema-2-evitar-el-problema-n-1-en-graphql-con-batchmapping-dataloader"
+      "fragment": "tema-2-el-esquema-graphql-schema-graphqls"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Seguridad por campo y pruebas rápidas con @GraphQlTest",
+     "title": "@QueryMapping",
      "status": "actual",
      "current": {
       "module": "15",
       "order": 3,
-      "fragment": "tema-3-seguridad-por-campo-y-pruebas-rapidas-con-graphqltest"
+      "fragment": "tema-3-querymapping"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@SchemaMapping",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 4,
+      "fragment": "tema-4-schemamapping"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@MutationMapping",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 5,
+      "fragment": "tema-5-mutationmapping"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@BatchMapping contra el problema N+1",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 6,
+      "fragment": "tema-6-batchmapping-contra-el-problema-n-1"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el campo no está en el esquema",
+     "status": "actual",
+     "current": {
+      "module": "15",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-campo-no-esta-en-el-esquema"
      },
      "sources": [],
      "courseSources": []
@@ -662,37 +1256,81 @@
    "id": "16",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 1,
-      "fragment": "tema-1-prevenir-bola-idor-con-enablemethodsecurity-y-preauthorize-por-propietario"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Flujo OAuth 2.1 + OIDC con PKCE y separación de roles",
+     "title": "OAuth2 y OpenID Connect",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 2,
-      "fragment": "tema-2-flujo-oauth-2-1-oidc-con-pkce-y-separacion-de-roles"
+      "fragment": "tema-2-oauth2-y-openid-connect"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Secretos rotables, cabeceras de endurecimiento y cero credenciales en Git",
+     "title": "Spring Authorization Server",
      "status": "actual",
      "current": {
       "module": "16",
       "order": 3,
-      "fragment": "tema-3-secretos-rotables-cabeceras-de-endurecimiento-y-cero-credenciales-en-git"
+      "fragment": "tema-3-spring-authorization-server"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "La API como resource server (OAuth2 Resource Server)",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 4,
+      "fragment": "tema-4-la-api-como-resource-server-oauth2-resource-server"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "@PreAuthorize y seguridad por método",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 5,
+      "fragment": "tema-5-preauthorize-y-seguridad-por-metodo"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Secretos fuera del código (variables de entorno)",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 6,
+      "fragment": "tema-6-secretos-fuera-del-codigo-variables-de-entorno"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el issuer-uri no coincide",
+     "status": "actual",
+     "current": {
+      "module": "16",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-el-issuer-uri-no-coincide"
      },
      "sources": [],
      "courseSources": []
@@ -703,37 +1341,81 @@
    "id": "17",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Arquitectura Hexagonal práctica y Spring Modulith sin burocracia",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 1,
-      "fragment": "tema-1-arquitectura-hexagonal-practica-y-spring-modulith-sin-burocracia"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Contenedores Docker por capas (Layertools) sin root y arranque rápido",
+     "title": "Spring Modulith: módulos por paquete",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 2,
-      "fragment": "tema-2-contenedores-docker-por-capas-layertools-sin-root-y-arranque-rapido"
+      "fragment": "tema-2-spring-modulith-modulos-por-paquete"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Arranque ultrarrápido: CDS en Spring Boot vs GraalVM Native Image",
+     "title": "ApplicationModules.verify()",
      "status": "actual",
      "current": {
       "module": "17",
       "order": 3,
-      "fragment": "tema-3-arranque-ultrarrapido-cds-en-spring-boot-vs-graalvm-native-image"
+      "fragment": "tema-3-applicationmodules-verify"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Eventos entre módulos",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 4,
+      "fragment": "tema-4-eventos-entre-modulos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Imagen Docker por capas (java -Djarmode=tools)",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 5,
+      "fragment": "tema-5-imagen-docker-por-capas-java-djarmode-tools"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Arranque más rápido con CDS",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 6,
+      "fragment": "tema-6-arranque-mas-rapido-con-cds"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: un módulo usa una clase interna de otro",
+     "status": "actual",
+     "current": {
+      "module": "17",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-un-modulo-usa-una-clase-interna-de-otro"
      },
      "sources": [],
      "courseSources": []

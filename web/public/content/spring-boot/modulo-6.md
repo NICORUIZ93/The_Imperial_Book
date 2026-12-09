@@ -1,307 +1,1243 @@
-# Módulo 6: Spring Security I: SecurityFilterChain, BCrypt, JWT, CORS y CSRF
+# Módulo 6: Spring Security I
+
+**Objetivo:** proteger `reparto-api` con Spring Security: reglas con `SecurityFilterChain`, usuarios con claves en BCrypt, HTTP Basic, tokens JWT firmados por la misma aplicación con el resource server de OAuth2, CSRF y CORS bien configurados, y saber leer la diferencia entre un `401` y un `403`.
+
+**Fuente:** documentación oficial de Spring Security 7 («Servlet Applications»: Architecture, Authorize HTTP Requests, Password Storage, Basic Authentication, OAuth 2.0 Resource Server JWT, CSRF, CORS, Testing) y de Spring Boot 4.2 («Spring Security»). Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0 y Spring Security 7: cada respuesta se pidió con `curl` a `./gradlew bootRun --args='--spring.profiles.active=dev'`, el token se generó y se usó de verdad, y las pruebas se ejecutaron con `./gradlew test`.
+
+**Para practicar:** sigue en `~/reparto-api` (capítulo 5), con Docker abierto. En el tema 6 se usa `jq` para sacar el token del JSON (instálalo con `winget install jqlang.jq`, `brew install jq` o `sudo apt install jq`).
 
 ## Aprende construyendo
 
-### Tema 1: SecurityFilterChain moderno con principio deny-by-default · Intermedio · 50 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- configurar seguridad declarando un `@Bean SecurityFilterChain` con sintaxis lambda DSL de Spring Security 6
-- aplicar el principio *deny-by-default* (`.anyRequest().authenticated()`) abriendo solo rutas explícitas como `/api/health`
-- diferenciar `401 Unauthorized` (sin identidad) de `403 Forbidden` (identidad sin permiso)
-
-**Problema real:** Un desarrollador copia un snippet viejo que termina en `.anyRequest().permitAll()` y deja expuestos sin autenticación todos los endpoints administrativos nuevos que se agreguen en el futuro.
-
-**Modelo mental:** `SecurityFilterChain` es el control de seguridad del aeropuerto antes de llegar a las puertas de embarque (`@RestController`): las reglas se evalúan **de arriba hacia abajo** y la última regla cierra el paso a todo lo no listado explícitamente.
-
-#### Cómo funciona
+Hasta el capítulo 5, cualquiera podía crear o borrar pedidos. Ahora cada petición pasa primero por los filtros de Spring Security: `/hola` sigue abierto, el resto pide usuario y clave (HTTP Basic) o un token JWT, y crear conductores o borrar pedidos es solo para administradores. Lo nuevo está resaltado.
 
 ```mermaid
 flowchart LR
-  Req["Petición HTTP"] --> Chain["SecurityFilterChain"]
-  Chain -->|"/api/health -> permitAll"| Open["200 OK público"]
-  Chain -->|"/api/admin/** -> ROLE_ADMIN"| Role{"¿Autenticado + ADMIN?"}
-  Role -->|"Sin token"| R401["401 Unauthorized"]
-  Role -->|"Sin rol"| R403["403 Forbidden"]
-  Role -->|"OK"| Ctrl["Controller"]
+    cliente["curl o la app<br/>(localhost:4200)"] --> filtros["SecurityFilterChain<br/>CORS · Basic · JWT"]
+    filtros -->|"POST /token"| token["TokenController<br/>firma el JWT"]
+    filtros -->|"reglas por rol"| ctrl["PedidoController<br/>ConductorController"]
+    filtros -.-> usuarios["UserDetailsService<br/>BCrypt"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class filtros,token,usuarios nuevo
 ```
 
-1. **Declarar `SessionCreationPolicy.STATELESS` para APIs JWT:** Evita crear sesiones HTTP en memoria innecesarias.
-2. **Ordenar rutas de más específica a más general:** `/api/health` y `/api/admin/**` van ANTES de `.anyRequest().authenticated()`.
-3. **Configurar `PasswordEncoder` con `BCryptPasswordEncoder`:** Nunca guardes ni compares contraseñas en texto plano.
+#### Ejemplos
 
-#### Conceptos clave
-- **`SecurityFilterChain`:** Bean de Spring Security 6 que define la cadena ordenada de filtros de autenticación y autorización HTTP.
-- **Deny-by-default:** Principio de seguridad donde todo acceso no autorizado explícitamente queda denegado (`anyRequest().authenticated()`).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Añade Spring Security y Resource Server** en `build.gradle.kts` (`implementation("org.springframework.boot:spring-boot-starter-security")`, `implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")`, `testImplementation("org.springframework.boot:spring-boot-starter-security-test")`) y crea la carpeta:
-
-```bash
-mkdir -p src/main/java/com/aurora/api/security
+```animacion
+sb06-donde-estamos
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/security/SecurityConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · A dónde vas a llegar**
+
+Al final del capítulo, la misma petición recibe `401`, `403` o `201` según quién la haga:
+
+```salida
+$ curl -s -i -X POST localhost:8080/conductores -H 'Content-Type: application/json' -d '{"nombre":"Rosa Vargas","placa":"DEF321"}' | head -1
+HTTP/1.1 401 
+
+$ curl -s -i -u operador:operador123 -X POST localhost:8080/conductores -H 'Content-Type: application/json' -d '{"nombre":"Rosa Vargas","placa":"DEF321"}' | head -1
+HTTP/1.1 403 
+
+$ curl -s -u admin:admin123 -X POST localhost:8080/conductores -H 'Content-Type: application/json' -d '{"nombre":"Rosa Vargas","placa":"DEF321"}'
+{"id":4,"nombre":"Rosa Vargas","placa":"DEF321","pedidos":[]}
+
+$ TOKEN=$(curl -s -X POST -u operador:operador123 localhost:8080/token | jq -r .token)
+
+$ curl -s -i -H "Authorization: Bearer $TOKEN" -X DELETE localhost:8080/pedidos/9 | grep -E "^HTTP|WWW"
+HTTP/1.1 403 
+WWW-Authenticate: Bearer error="insufficient_scope", error_description="The request requires higher privileges than provided by the access token.", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"
+```
+
+Sin credenciales, `401`. El operador se identificó, pero no tiene permiso: `403`. El administrador sí: `201`. Con un token JWT de operador, borrar un pedido también da `403`.
+
+### Tema 2: SecurityFilterChain · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el portero del edificio, con una lista de qué puertas abre a quién. Spring Security pone una cadena de **filtros** (filters) delante de los controladores: cada petición pasa por ellos antes de llegar a tu código. Un bean **`SecurityFilterChain`** dice qué hacen esos filtros: qué rutas son públicas, cuáles piden identificarse y cómo.
+
+**Para qué sirve:** al agregar el starter de seguridad, `reparto-api` se cierra completa, incluso `/hola`. Con tu propia `SecurityFilterChain` decides: `/hola` abierto, todo lo demás con usuario.
+
+**Cómo se hace:** agregas el starter y miras lo que hace solo; después escribes `SeguridadConfig` con las reglas en `authorizeHttpRequests`.
+
+#### Ejemplos
+
+```animacion
+sb06-filter-chain
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El starter cierra todo**
+
+En `build.gradle.kts` se agregan `spring-boot-starter-security` y, para las pruebas, `spring-boot-starter-security-test`. Nada más.
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:42:58.096-05:00  INFO 14572 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:43:05.215-05:00  WARN 14572 --- [reparto-api] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+Using generated security password: 0ca02c93-f429-4017-b30f-5108259d3a08
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+2026-12-08T23:43:05.485-05:00  INFO 14572 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:43:05.510-05:00  INFO 14572 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 8.109 seconds (process running for 8.698)
+
+$ curl -s -i localhost:8080/pedidos
+HTTP/1.1 401 
+Set-Cookie: JSESSIONID=1EAC654C4593C58EC1BE29B5B9C4EBC3; Path=/; HttpOnly
+WWW-Authenticate: Basic realm="Realm", charset="UTF-8"
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Length: 0
+Date: Wed, 09 Dec 2026 04:43:06 GMT
+```
+
+Spring Boot creó un usuario `user` con una clave al azar que imprime en el log, y responde `401 Unauthorized` a todo, con la cabecera `WWW-Authenticate: Basic`. También agregó cabeceras de protección (`X-Frame-Options`, `Cache-Control`…). `/hola` responde igual: `401`.
+
+**Ejemplo 2 · Tus propias reglas**
+
+`SeguridadConfig` en el paquete `seguridad`. `requestMatchers("/hola").permitAll()` abre esa ruta; `anyRequest().authenticated()` pide identificarse para el resto. El orden importa: la primera regla que coincide gana.
+
+`src/main/java/co/reparto/api/seguridad/SeguridadConfig.java`
 
 ```java
-package com.aurora.api.security;
+package co.reparto.api.seguridad;
+
+import static org.springframework.security.config.Customizer.withDefaults;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-public class SecurityConfig {
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
-            .csrf(csrf -> csrf.disable()) // solo válido porque esta API es 100 % stateless con Bearer token
-            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/actuator/health", "/api/hola").permitAll()
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .anyRequest().authenticated()
-            )
-            .httpBasic(Customizer.withDefaults())
-            .build();
-    }
+public class SeguridadConfig {
 
     @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(reglas -> reglas
+                        .requestMatchers("/hola").permitAll()
+                        .anyRequest().authenticated())
+                .httpBasic(withDefaults());
+        return http.build();
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+```salida
+$ curl -s -i localhost:8080/hola
+HTTP/1.1 200 
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 22
+Date: Wed, 09 Dec 2026 04:43:35 GMT
 
-```bash
-./gradlew compileJava
+Hola desde reparto-api
+
+$ curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/pedidos
+401
 ```
 
-Nota el orden: primero `/actuator/health` y `/api/hola` públicos, luego `/api/admin/**` restringido a `ADMIN`, y finalmente `.anyRequest().authenticated()` cerrando todo lo demás. (Si corres los tests de módulos anteriores ahora, añade `@WithMockUser` en `@WebMvcTest` para autenticar las peticiones de prueba.)
+`/hola` volvió a responder sin credenciales, con las cabeceras de seguridad. `/pedidos` sigue pidiendo usuario: `401`.
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+### Tema 3: Usuarios y PasswordEncoder (BCrypt) · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el banco no guarda tu clave, guarda una huella que no se puede devolver a la clave. Un **`PasswordEncoder`** convierte la clave en un **hash** (esa huella); **BCrypt** es el algoritmo recomendado: lento a propósito y con una **sal** al azar, así que la misma clave da un hash distinto cada vez. Un **`UserDetailsService`** es el que busca usuarios por nombre.
+
+**Para qué sirve:** `reparto-api` tiene un operador y un administrador. Si alguien roba la lista de usuarios, solo ve hashes. Los **roles** (`OPERADOR`, `ADMIN`) dicen qué puede hacer cada uno.
+
+**Cómo se hace:** declaras el bean `BCryptPasswordEncoder`, creas dos usuarios en memoria con sus roles y compruebas BCrypt con una prueba.
+
+#### Ejemplos
+
+```animacion
+sb06-usuarios
 ```
 
-> **Trampa común:** Poner `.anyRequest().authenticated()` ANTES de `.requestMatchers("/api/health").permitAll()`: Spring lanza error o ignora las reglas posteriores.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **`WebSecurityConfigurerAdapter cannot be resolved`:** Fue eliminado en Spring Security 6 / Boot 3; usa siempre `@Bean SecurityFilterChain`.
+**Ejemplo 1 · Dos usuarios en memoria**
 
-#### Ejercicio verificable 1
-¿Qué código HTTP responde Spring Security cuando llega una petición sin credenciales y cuál cuando las credenciales son válidas pero falta el rol requerido?
+`InMemoryUserDetailsManager` guarda los usuarios en memoria: sirve para aprender y para pruebas. En una aplicación real vendrían de la base de datos.
 
-**Respuesta esperada:** 401 Unauthorized sin credenciales y 403 Forbidden cuando falta el rol o permiso
-
-</details>
-
-### Tema 2: API Stateless como OAuth2 Resource Server con JWT · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- validar tokens JWT firmados automáticamente mediante `oauth2ResourceServer(o -> o.jwt(...))`
-- verificar firma criptográfica (clave pública JWKS), expiración (`exp`) y emisor (`iss`)
-- mapear claims (`scope`/`roles`) a `GrantedAuthority` de Spring Security
-
-**Problema real:** Un desarrollador parsea el Base64 del payload JWT a mano sin verificar la firma ni `exp`; cualquier atacante cambia `"role":"USER"` por `"role":"ADMIN"` y toma control del sistema.
-
-**Modelo mental:** Un JWT es una credencial plastificada firmada con sello oficial (clave privada del servidor de identidad): tu API solo necesita la clave pública (`jwk-set-uri`) para confirmar que nadie la alteró ni venció.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Cli["Cliente: Authorization: Bearer <JWT>"] --> Filter["BearerTokenAuthenticationFilter"]
-  Filter -->|"Verifica firma JWKS + exp + iss"| Auth["SecurityContext con principal + authorities"]
-  Auth --> Ctrl["@RestController lee @AuthenticationPrincipal Jwt"]
-```
-
-1. **Añadir `spring-boot-starter-oauth2-resource-server`:** Trae validación completa de JWT y rotación automática de claves JWKS.
-2. **Configurar `issuer-uri` en `application.yml`:** Spring descarga y cachea las claves públicas del emisor automáticamente.
-3. **Inyectar `@AuthenticationPrincipal Jwt jwt`:** Obtienes `jwt.getSubject()` (el ID real del usuario) sin fiarte nunca de un `userId` enviado en el body JSON.
-
-#### Conceptos clave
-- **OAuth2 Resource Server:** API que protege sus recursos validando tokens de acceso (JWT) emitidos por un Authorization Server externo.
-- **JWKS (JSON Web Key Set):** Endpoint público que expone las claves públicas vigentes para validar firmas JWT permitiendo rotación sin caídas.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/web
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/web/PerfilController.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/seguridad/SeguridadConfig.java` <!-- c6-usuarios -->
 
 ```java
-package com.aurora.api.web;
+package co.reparto.api.seguridad;
 
-import java.util.Map;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.GetMapping;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SeguridadConfig {
+
+    @Bean
+    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(reglas -> reglas
+                        .requestMatchers("/hola").permitAll()
+                        .anyRequest().authenticated())
+                .httpBasic(withDefaults());
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService usuarios(PasswordEncoder encoder) {
+        return new InMemoryUserDetailsManager(
+                User.withUsername("operador")
+                        .password(encoder.encode("operador123"))
+                        .roles("OPERADOR")
+                        .build(),
+                User.withUsername("admin")
+                        .password(encoder.encode("admin123"))
+                        .roles("ADMIN", "OPERADOR")
+                        .build());
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T23:44:08.413-05:00  INFO 19916 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T23:44:16.016-05:00  INFO 19916 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T23:44:16.024-05:00  INFO 19916 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 8.015 seconds (process running for 8.314)
+
+$ curl -s -o /dev/null -w '%{http_code}\n' -u operador:operador123 localhost:8080/pedidos
+200
+```
+
+Ya no aparece la clave generada (hay un `UserDetailsService` propio) y el operador entra con su clave: `200`.
+
+**Ejemplo 2 · Cómo se ve un hash de BCrypt**
+
+Esta prueba no necesita Spring: crea el `BCryptPasswordEncoder` y revisa lo que produce.
+
+`src/test/java/co/reparto/api/seguridad/PasswordEncoderTest.java`
+
+```java
+package co.reparto.api.seguridad;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+class PasswordEncoderTest {
+
+    private final PasswordEncoder encoder = new BCryptPasswordEncoder();
+
+    @Test
+    void bcryptNoGuardaLaClaveYCadaHashEsDistinto() {
+        String hash1 = encoder.encode("operador123");
+        String hash2 = encoder.encode("operador123");
+
+        assertThat(hash1).startsWith("$2a$10$").hasSize(60).doesNotContain("operador123");
+        assertThat(hash1).isNotEqualTo(hash2);
+        assertThat(encoder.matches("operador123", hash1)).isTrue();
+        assertThat(encoder.matches("otra", hash1)).isFalse();
+    }
+}
+```
+
+```salida
+$ ./gradlew test --tests '*PasswordEncoderTest'
+PasswordEncoderTest > bcryptNoGuardaLaClaveYCadaHashEsDistinto() PASSED
+BUILD SUCCESSFUL in 14s
+```
+
+Un hash de BCrypt empieza con `$2a$10$` (versión y costo 10), mide 60 caracteres y no contiene la clave. Dos hashes de la misma clave son distintos por la sal, y aun así `matches` reconoce la clave correcta.
+
+### Tema 4: HTTP Basic · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** mostrar la cédula en cada ventanilla. Con **HTTP Basic**, el cliente manda en cada petición la cabecera `Authorization: Basic ...` con `usuario:clave` codificado en **Base64**. Base64 no cifra nada: cualquiera lo decodifica, por eso Basic solo se usa con **HTTPS**.
+
+**Para qué sirve:** es la forma más simple de probar `reparto-api` con `curl -u usuario:clave`, y la que usaremos para pedir el token JWT en el tema 6.
+
+**Cómo se hace:** miras qué manda `curl -u`, pides un pedido sin credenciales, con una clave mala y con la buena.
+
+#### Ejemplos
+
+```animacion
+sb06-http-basic
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Sin credenciales, mal y bien**
+
+No cambia ningún archivo.
+
+```salida
+$ echo -n operador:operador123 | base64
+b3BlcmFkb3I6b3BlcmFkb3IxMjM=
+
+$ curl -s -i localhost:8080/pedidos/1 | head -3
+HTTP/1.1 401 
+Set-Cookie: JSESSIONID=9E70C667CDF8FAB2B958507DC70F6FF6; Path=/; HttpOnly
+WWW-Authenticate: Basic realm="Realm", charset="UTF-8"
+
+$ curl -s -o /dev/null -w '%{http_code}\n' -u operador:clavemala localhost:8080/pedidos/1
+401
+
+$ curl -s -u operador:operador123 localhost:8080/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","creadoEn":"2026-12-08T23:23:55","conductor":"Carlos Rojas"}
+
+$ curl -s -H 'Authorization: Basic b3BlcmFkb3I6b3BlcmFkb3IxMjM=' localhost:8080/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","creadoEn":"2026-12-08T23:23:55","conductor":"Carlos Rojas"}
+```
+
+`curl -u operador:operador123` manda exactamente la cabecera del último comando: `b3BlcmFk...` es `operador:operador123` en Base64. La clave mala da `401`, igual que no mandar nada: Spring no dice si falló el usuario o la clave, para no darle pistas a un atacante.
+
+### Tema 5: CSRF · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** alguien te hace firmar un papel escondido entre otros. Un ataque **CSRF** (Cross-Site Request Forgery) usa la sesión que tu navegador ya tiene abierta para mandar, desde otra página, una petición que tú no pediste. Spring Security lo bloquea por defecto: todo `POST`, `PUT` o `DELETE` debe traer un **token CSRF**.
+
+**Para qué sirve:** la protección importa cuando el navegador manda credenciales solo (cookies de sesión). `reparto-api` es una API sin sesión: cada petición trae su usuario o su token. Para ella, CSRF solo estorba y se desactiva, junto con la sesión.
+
+**Cómo se hace:** intentas crear un pedido con Basic, ves que lo rechaza, y desactivas CSRF con la sesión en `STATELESS`.
+
+#### Ejemplos
+
+```animacion
+sb06-csrf
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El POST se rechaza**
+
+`SeguridadConfig` es la del tema 3. Usuario y clave correctos:
+
+```salida
+$ curl -s -i -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Camilo Ortiz","direccion":"Avenida 19 # 98-03","valor":21000}' | head -1
+HTTP/1.1 401 
+```
+
+`401`, aunque la clave es buena. El filtro CSRF corre antes que el de Basic: rechaza la petición por no traer el token CSRF y, como todavía no sabe quién eres, responde como a un desconocido.
+
+**Ejemplo 2 · Una API sin sesión no necesita CSRF**
+
+Se agregan `csrf(csrf -> csrf.disable())` y `SessionCreationPolicy.STATELESS` (Spring no crea sesiones ni la cookie `JSESSIONID`).
+
+`src/main/java/co/reparto/api/seguridad/SeguridadConfig.java` <!-- c6-sincsrf -->
+
+```java
+package co.reparto.api.seguridad;
+
+import static org.springframework.security.config.Customizer.withDefaults;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SeguridadConfig {
+
+    @Bean
+    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(reglas -> reglas
+                        .requestMatchers("/hola").permitAll()
+                        .anyRequest().authenticated())
+                .httpBasic(withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService usuarios(PasswordEncoder encoder) {
+        return new InMemoryUserDetailsManager(
+                User.withUsername("operador")
+                        .password(encoder.encode("operador123"))
+                        .roles("OPERADOR")
+                        .build(),
+                User.withUsername("admin")
+                        .password(encoder.encode("admin123"))
+                        .roles("ADMIN", "OPERADOR")
+                        .build());
+    }
+}
+```
+
+```salida
+$ curl -s -i -u operador:operador123 -X POST localhost:8080/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Camilo Ortiz","direccion":"Avenida 19 # 98-03","valor":21000}'
+HTTP/1.1 201 
+Location: /pedidos/9
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Wed, 09 Dec 2026 04:45:15 GMT
+
+{"id":9,"cliente":"Camilo Ortiz","direccion":"Avenida 19 # 98-03","valor":21000,"estado":"CREADO","creadoEn":"2026-12-08T23:45:15","conductor":null}
+```
+
+`201` y ya no llega `Set-Cookie: JSESSIONID`. Nunca desactives CSRF en una aplicación que use cookies de sesión con formularios en el navegador.
+
+### Tema 6: JWT con spring-boot-starter-oauth2-resource-server · Avanzado · 30 min
+
+#### Explicación
+
+**Qué es:** la manilla de un evento: la muestras y entras, sin volver a la taquilla. Un **JWT** (JSON Web Token) es un texto en tres partes separadas por puntos: cabecera, datos (**claims**: quién es, qué roles tiene, cuándo vence) y una **firma**. Un **resource server** es una API que acepta tokens y revisa su firma antes de atender.
+
+**Para qué sirve:** la app de Reparto pide el token una vez con usuario y clave, y después manda solo el token, que vence en una hora. Aquí `reparto-api` firma sus propios tokens con una clave secreta (HS256); en el capítulo 16 los firmará un servidor de autorización aparte.
+
+**Cómo se hace:** agregas el starter, declaras `JwtEncoder` y `JwtDecoder` con el secreto de `application.yml`, activas `oauth2ResourceServer` y escribes `POST /token`.
+
+#### Ejemplos
+
+```animacion
+sb06-jwt
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Firmar un token**
+
+`spring-boot-starter-security-oauth2-resource-server` en `build.gradle.kts` y el secreto en `application.yml` (HS256 pide 32 bytes o más; en producción va en una variable de entorno). En `SeguridadConfig`, `rolesDelToken()` le dice a Spring que los roles vienen en el claim `roles` y les pone el prefijo `ROLE_`. `TokenController` arma los claims con el usuario que entró por Basic.
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+`src/main/resources/application.yml`
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  mvc:
+    problemdetails:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: true
+
+reparto:
+  jwt:
+    secreto: "clave-de-desarrollo-de-reparto-api-con-32-bytes-o-mas"
+  sms:
+    remitente: "85432"
+```
+
+`src/main/java/co/reparto/api/seguridad/SeguridadConfig.java` <!-- c6-jwt -->
+
+```java
+package co.reparto.api.seguridad;
+
+import static org.springframework.security.config.Customizer.withDefaults;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import java.nio.charset.StandardCharsets;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SeguridadConfig {
+
+    private final SecretKey llave;
+
+    public SeguridadConfig(@Value("${reparto.jwt.secreto}") String secreto) {
+        this.llave = new SecretKeySpec(secreto.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    }
+
+    @Bean
+    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(reglas -> reglas
+                        .requestMatchers("/hola").permitAll()
+                        .anyRequest().authenticated())
+                .httpBasic(withDefaults())
+                .oauth2ResourceServer(recurso -> recurso.jwt(jwt -> jwt.jwtAuthenticationConverter(rolesDelToken())))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    @Bean
+    public JwtEncoder jwtEncoder() {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(llave));
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder() {
+        return NimbusJwtDecoder.withSecretKey(llave).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+
+    private JwtAuthenticationConverter rolesDelToken() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter convertidor = new JwtAuthenticationConverter();
+        convertidor.setJwtGrantedAuthoritiesConverter(roles);
+        return convertidor;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService usuarios(PasswordEncoder encoder) {
+        return new InMemoryUserDetailsManager(
+                User.withUsername("operador")
+                        .password(encoder.encode("operador123"))
+                        .roles("OPERADOR")
+                        .build(),
+                User.withUsername("admin")
+                        .password(encoder.encode("admin123"))
+                        .roles("ADMIN", "OPERADOR")
+                        .build());
+    }
+}
+```
+
+`src/main/java/co/reparto/api/seguridad/TokenController.java`
+
+```java
+package co.reparto.api.seguridad;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class PerfilController {
-    @GetMapping("/api/yo")
-    public Map<String, Object> miPerfil(@AuthenticationPrincipal Jwt jwt) {
-        return Map.of(
-            "usuarioId", jwt.getSubject(),
-            "emisor", String.valueOf(jwt.getIssuer())
-        );
+public class TokenController {
+
+    private final JwtEncoder encoder;
+    private final Clock reloj;
+
+    public TokenController(JwtEncoder encoder, Clock reloj) {
+        this.encoder = encoder;
+        this.reloj = reloj;
+    }
+
+    @PostMapping("/token")
+    public TokenRespuesta token(Authentication usuario) {
+        Instant ahora = Instant.now(reloj);
+        List<String> roles = usuario.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(rol -> rol.startsWith("ROLE_"))
+                .map(rol -> rol.replace("ROLE_", ""))
+                .toList();
+        JwtClaimsSet datos = JwtClaimsSet.builder()
+                .issuer("reparto-api")
+                .subject(usuario.getName())
+                .issuedAt(ahora)
+                .expiresAt(ahora.plus(1, ChronoUnit.HOURS))
+                .claim("roles", roles)
+                .build();
+        JwsHeader cabecera = JwsHeader.with(MacAlgorithm.HS256).build();
+        String token = encoder.encode(JwtEncoderParameters.from(cabecera, datos)).getTokenValue();
+        return new TokenRespuesta(token, 3600);
+    }
+
+    public record TokenRespuesta(String token, long expiraEnSegundos) {
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
+```salida
+$ curl -s -X POST -u admin:admin123 localhost:8080/token
+{"token":"eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyZXBhcnRvLWFwaSIsInN1YiI6ImFkbWluIiwiZXhwIjoxNzk2Nzk1MjA4LCJpYXQiOjE3OTY3OTE2MDgsInJvbGVzIjpbIkFETUlOIiwiT1BFUkFET1IiXX0.34az5ztrRNdJoj4aAO3sFeZ_8O29RhUEIZvuaK2QySg","expiraEnSegundos":3600}
 ```
 
-El identificador del usuario proviene de `jwt.getSubject()` verificado criptográficamente, jamás de un parámetro manipulable como `?userId=42`.
+El token empieza con `eyJ`: es JSON en Base64. En Spring Security 7 el usuario también trae la autoridad `FACTOR_PASSWORD` (cómo se identificó); por eso `TokenController` deja pasar solo las que empiezan por `ROLE_`.
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL (GET /api/yo responde {usuarioId, emisor} tras validar JWT)
+**Ejemplo 2 · Usar el token**
+
+`jq -r .token` saca el token del JSON y lo guarda en la variable `TOKEN`. La segunda parte del token se puede leer con `base64 -d`; la firma no se puede falsificar sin el secreto.
+
+```salida
+$ TOKEN=$(curl -s -X POST -u admin:admin123 localhost:8080/token | jq -r .token)
+
+$ echo $TOKEN | cut -d. -f2 | base64 -d 2>/dev/null; echo
+{"iss":"reparto-api","sub":"admin","exp":1796795208,"iat":1796791608,"roles":["ADMIN","OPERADOR"]}
+
+$ curl -s -H "Authorization: Bearer $TOKEN" localhost:8080/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","creadoEn":"2026-12-08T23:23:55","conductor":"Carlos Rojas"}
+
+$ curl -s -i -H 'Authorization: Bearer token.falso.123' localhost:8080/pedidos/1 | grep -E 'HTTP|WWW'
+HTTP/1.1 401 
+WWW-Authenticate: Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Malformed token", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1", resource_metadata="http://localhost:8080/.well-known/oauth-protected-resource"
 ```
 
-> **Trampa común:** Guardar contraseñas o datos confidenciales dentro del payload de un JWT: el payload solo está codificado en Base64URL y cualquiera puede leerlo.
+Los claims dicen quién es (`sub`), quién lo firmó (`iss`), cuándo vence (`exp`, en segundos desde 1970) y sus `roles`. Con `Authorization: Bearer` la API responde sin pedir clave. Un token inventado da `401` con `error="invalid_token"`.
 
-**Si algo falla:**
-- **`401 Invalid signature`:** La clave pública o `issuer-uri` no coincide con el emisor que firmó el token, o el reloj del servidor está desfasado.
+### Tema 7: CORS · Intermedio · 20 min
 
-#### Ejercicio verificable 2
-¿Por qué nunca debes guardar información secreta (como contraseñas) dentro de los claims de un JWT estándar (JWS)?
+#### Explicación
 
-**Respuesta esperada:** Porque el payload solo está codificado en Base64URL (firmado, no cifrado) y cualquiera puede leerlo
+**Qué es:** el navegador es un guardia desconfiado: si una página de `localhost:4200` quiere llamar a una API en `localhost:8080` (otro **origen**), primero pregunta si puede, con una petición `OPTIONS` llamada **preflight**. **CORS** (Cross-Origin Resource Sharing) son las cabeceras con las que la API responde «sí, a ese origen».
 
-</details>
+**Para qué sirve:** la app web de Reparto (hecha en Angular, en el puerto 4200) no podría leer las respuestas de `reparto-api` sin CORS. `curl` no hace esta revisión: solo los navegadores.
 
-### Tema 3: CORS explícito y cuándo mantener o desactivar CSRF · Intermedio · 45 min
+**Cómo se hace:** simulas el preflight con `curl`, declaras un bean `corsConfigurationSource` con el origen permitido y activas `cors` en la cadena.
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Ejemplos
 
-#### Objetivos
-Al terminar este tema sabrás:
-- configurar orígenes permitidos explícitos con `CorsConfigurationSource` para frontends Angular/React
-- entender por qué `allowedOrigins("*")` falla al combinarlo con `allowCredentials(true)`
-- decidir con criterio técnico cuándo desactivar CSRF (solo Bearer token sin cookies) y cuándo mantenerlo activo (sesiones por cookie)
-
-**Problema real:** Un desarrollador desactiva CSRF en una aplicación que autentica con cookies de sesión y abre `allowedOrigins("*")` permitiendo peticiones maliciosas desde sitios externos.
-
-**Modelo mental:** **CORS** decide qué sitios web tienen permiso para leer tus respuestas desde un navegador; **CSRF** evita que otro sitio abuse de una cookie de sesión que el navegador envía automáticamente.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  SPA["Angular :4200"] -->|"OPTIONS preflight"| Cors["CorsConfigurationSource (lista blanca)"]
-  Cors -->|"Origen permitido"| Ok["Access-Control-Allow-Origin: http://localhost:4200"]
-  Cors -->|"Origen extraño"| Blk["Bloqueado por navegador"]
+```animacion
+sb06-cors
 ```
 
-1. **Declarar lista blanca de orígenes por entorno:** En `dev`: `http://localhost:4200`; en `prod`: `https://tienda.aurora.com` desde `application.yml`.
-2. **Habilitar `.cors(Customizer.withDefaults())` en `SecurityFilterChain`:** Asegura que los preflight `OPTIONS` pasen antes de exigir autenticación.
-3. **Regla de oro de CSRF:** ¿Usas cookies de sesión? Mantén CSRF ACTIVO. ¿Solo `Authorization: Bearer <jwt>` sin cookies? Puedes desactivar CSRF.
+Más ejemplos, de a un escalón:
 
-#### Conceptos clave
-- **CORS (Cross-Origin Resource Sharing):** Mecanismo de cabeceras HTTP mediante el cual el servidor indica al navegador qué orígenes externos pueden consumir la API.
-- **CSRF (Cross-Site Request Forgery):** Ataque donde una página maliciosa engaña al navegador para enviar una petición autenticada con las cookies activas del usuario.
+**Ejemplo 1 · El preflight sin CORS**
 
-</details>
+`SeguridadConfig` es la del tema 6. Se manda la pregunta del navegador: origen `http://localhost:4200`, quiere hacer un `GET`.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-```bash
-mkdir -p src/main/java/com/aurora/api/security
+```salida
+$ curl -s -i -X OPTIONS localhost:8080/pedidos -H 'Origin: http://localhost:4200' -H 'Access-Control-Request-Method: GET' | grep -E '^(HTTP|Access-Control)'
+HTTP/1.1 401 
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/security/CorsConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`401` y ninguna cabecera `Access-Control`: el navegador bloquearía la respuesta.
+
+**Ejemplo 2 · Permitir el origen de la app**
+
+Se agregan `.cors(withDefaults())` y el bean. El nombre del método importa: Spring Security busca el bean llamado `corsConfigurationSource`. (Con otro nombre, en esta prueba el preflight respondió `200` pero sin cabeceras `Access-Control`.)
+
+`src/main/java/co/reparto/api/seguridad/SeguridadConfig.java` <!-- c6-cors -->
 
 ```java
-package com.aurora.api.security;
+package co.reparto.api.seguridad;
 
+import static org.springframework.security.config.Customizer.withDefaults;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
-public class CorsConfig {
+public class SeguridadConfig {
+
+    private final SecretKey llave;
+
+    public SeguridadConfig(@Value("${reparto.jwt.secreto}") String secreto) {
+        this.llave = new SecretKeySpec(secreto.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    }
+
     @Bean
-    CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration cfg = new CorsConfiguration();
-        cfg.setAllowedOrigins(List.of("http://localhost:4200"));
-        cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        cfg.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        cfg.setAllowCredentials(false);
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/**", cfg);
-        return source;
+    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(reglas -> reglas
+                        .requestMatchers("/hola").permitAll()
+                        .anyRequest().authenticated())
+                .httpBasic(withDefaults())
+                .cors(withDefaults())
+                .oauth2ResourceServer(recurso -> recurso.jwt(jwt -> jwt.jwtAuthenticationConverter(rolesDelToken())))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration permitido = new CorsConfiguration();
+        permitido.setAllowedOrigins(List.of("http://localhost:4200"));
+        permitido.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        permitido.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
+        fuente.registerCorsConfiguration("/**", permitido);
+        return fuente;
+    }
+
+    @Bean
+    public JwtEncoder jwtEncoder() {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(llave));
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder() {
+        return NimbusJwtDecoder.withSecretKey(llave).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+
+    private JwtAuthenticationConverter rolesDelToken() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter convertidor = new JwtAuthenticationConverter();
+        convertidor.setJwtGrantedAuthoritiesConverter(roles);
+        return convertidor;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService usuarios(PasswordEncoder encoder) {
+        return new InMemoryUserDetailsManager(
+                User.withUsername("operador")
+                        .password(encoder.encode("operador123"))
+                        .roles("OPERADOR")
+                        .build(),
+                User.withUsername("admin")
+                        .password(encoder.encode("admin123"))
+                        .roles("ADMIN", "OPERADOR")
+                        .build());
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+```salida
+$ curl -s -i -X OPTIONS localhost:8080/pedidos -H 'Origin: http://localhost:4200' -H 'Access-Control-Request-Method: GET' | grep -E '^(HTTP|Access-Control)'
+HTTP/1.1 200 
+Access-Control-Allow-Origin: http://localhost:4200
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE
 
-```bash
-./gradlew compileJava
+$ curl -s -i -X OPTIONS localhost:8080/pedidos -H 'Origin: http://sitio-malo.com' -H 'Access-Control-Request-Method: GET' | grep -E '^HTTP|CORS'
+HTTP/1.1 403 
+Invalid CORS request
 ```
 
-Solo `http://localhost:4200` queda autorizado para `/api/**` con cabeceras `Authorization` y `Content-Type`, y no se usan comodines `*`.
+El origen permitido recibe `Access-Control-Allow-Origin` y los métodos aceptados. Un origen que no está en la lista recibe `403` con «Invalid CORS request».
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+### Tema 8: El error más común: 401 frente a 403 · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** en la portería, «¿usted quién es?» no es lo mismo que «usted no puede pasar a este piso». **401 Unauthorized** significa que la API no sabe quién eres (no mandaste credenciales, o están mal o vencidas). **403 Forbidden** significa que sí sabe quién eres, pero tu rol no tiene permiso.
+
+**Para qué sirve reconocerlo:** en `reparto-api`, un `401` se arregla revisando el usuario, la clave o el token; un `403` se arregla con otro usuario o cambiando la regla. Confundirlos hace perder horas.
+
+**Cómo se hace:** agregas reglas por rol con `hasRole`, haces la misma petición como desconocido, operador y administrador, y arreglas las pruebas del capítulo 5, que ahora reciben `401`.
+
+#### Ejemplos
+
+```animacion
+sb06-401-403
 ```
 
-**Trampa común:** Configurar `CORS` solo en `@CrossOrigin` olvidando `.cors(Customizer.withDefaults())` en `SecurityFilterChain`: el filtro de seguridad rechaza la petición `OPTIONS` con `401` antes de llegar al controlador.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **El navegador reporta CORS bloqueado en `OPTIONS`:** Verifica que `.cors(Customizer.withDefaults())` está activado en `SecurityFilterChain`.
+**Ejemplo 1 · Reglas por rol**
 
-#### Ejercicio verificable 3
-¿En qué único caso es seguro desactivar la protección CSRF en Spring Security?
+Crear conductores y borrar pedidos queda solo para `ADMIN`. `hasRole("ADMIN")` busca la autoridad `ROLE_ADMIN`, que tienen el usuario de Basic y el token (por `rolesDelToken`).
 
-**Respuesta esperada:** Cuando la API es estrictamente stateless autenticada únicamente mediante cabecera Authorization: Bearer y no usa cookies de sesión
+`src/main/java/co/reparto/api/seguridad/SeguridadConfig.java` <!-- c6-roles -->
 
-</details>
+```java
+package co.reparto.api.seguridad;
 
-#### Detecta el error
-Una entidad JPA carga una relación `@OneToMany` en un bucle fuera de transacción y falla con `LazyInitializationException` o dispara consultas N+1. ¿Cómo lo resuelves con `JOIN FETCH` o DTO?
+import static org.springframework.security.config.Customizer.withDefaults;
 
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+@Configuration
+public class SeguridadConfig {
+
+    private final SecretKey llave;
+
+    public SeguridadConfig(@Value("${reparto.jwt.secreto}") String secreto) {
+        this.llave = new SecretKeySpec(secreto.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    }
+
+    @Bean
+    public SecurityFilterChain filtros(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(reglas -> reglas
+                        .requestMatchers("/hola").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/conductores").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/pedidos/**").hasRole("ADMIN")
+                        .anyRequest().authenticated())
+                .httpBasic(withDefaults())
+                .cors(withDefaults())
+                .oauth2ResourceServer(recurso -> recurso.jwt(jwt -> jwt.jwtAuthenticationConverter(rolesDelToken())))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration permitido = new CorsConfiguration();
+        permitido.setAllowedOrigins(List.of("http://localhost:4200"));
+        permitido.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        permitido.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
+        fuente.registerCorsConfiguration("/**", permitido);
+        return fuente;
+    }
+
+    @Bean
+    public JwtEncoder jwtEncoder() {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(llave));
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder() {
+        return NimbusJwtDecoder.withSecretKey(llave).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+
+    private JwtAuthenticationConverter rolesDelToken() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter convertidor = new JwtAuthenticationConverter();
+        convertidor.setJwtGrantedAuthoritiesConverter(roles);
+        return convertidor;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService usuarios(PasswordEncoder encoder) {
+        return new InMemoryUserDetailsManager(
+                User.withUsername("operador")
+                        .password(encoder.encode("operador123"))
+                        .roles("OPERADOR")
+                        .build(),
+                User.withUsername("admin")
+                        .password(encoder.encode("admin123"))
+                        .roles("ADMIN", "OPERADOR")
+                        .build());
+    }
+}
+```
+
+```salida
+$ curl -s -i -X POST localhost:8080/conductores -H 'Content-Type: application/json' -d '{"nombre":"Rosa Vargas","placa":"DEF321"}' | head -1
+HTTP/1.1 401 
+
+$ curl -s -i -u operador:operador123 -X POST localhost:8080/conductores -H 'Content-Type: application/json' -d '{"nombre":"Rosa Vargas","placa":"DEF321"}' | head -1
+HTTP/1.1 403 
+
+$ curl -s -u admin:admin123 -X POST localhost:8080/conductores -H 'Content-Type: application/json' -d '{"nombre":"Rosa Vargas","placa":"DEF321"}'
+{"id":4,"nombre":"Rosa Vargas","placa":"DEF321","pedidos":[]}
+
+$ TOKEN=$(curl -s -X POST -u operador:operador123 localhost:8080/token | jq -r .token)
+
+$ curl -s -i -H "Authorization: Bearer $TOKEN" -X DELETE localhost:8080/pedidos/9 | grep -E "^HTTP|WWW"
+HTTP/1.1 403 
+WWW-Authenticate: Bearer error="insufficient_scope", error_description="The request requires higher privileges than provided by the access token.", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"
+```
+
+`401`: nadie se identificó. `403`: el operador sí, pero le falta el rol. `201`: el administrador. Con el token del operador pasa lo mismo: `403` con `error="insufficient_scope"`.
+
+**Ejemplo 2 · Las pruebas del capítulo 5 ahora fallan**
+
+No cambia ningún archivo de pruebas. `./gradlew test` (se muestran las pruebas que fallan):
+
+```salida
+$ ./gradlew test
+ConductorControllerTest > listaLosConductores() FAILED
+    expected: 200
+     but was: 401
+PedidoControllerTest > unPedidoQueNoExisteResponde404() FAILED
+    expected: 404
+     but was: 401
+PedidoControllerTest > devuelveUnPedidoComoJson() FAILED
+    expected: 200
+     but was: 401
+PedidoControllerTest > rechazaUnPedidoSinCliente() FAILED
+    expected: 400
+     but was: 403
+PedidoControllerTest > unPedidoValidoLlegaAlServicio() FAILED
+    expected: 201
+     but was: 403
+> Task :test FAILED
+13 tests completed, 5 failed
+BUILD FAILED in 19s
+```
+
+Las pruebas `@WebMvcTest` no se identifican: los GET reciben `401`. Los POST reciben `403` porque la prueba no carga `SeguridadConfig` y usa la seguridad por defecto, que tiene CSRF activo.
+
+**Ejemplo 3 · @WithMockUser y las pruebas en verde**
+
+Las dos clases de prueba web llevan `@Import(SeguridadConfig.class)` (nuestras reglas) y `@WithMockUser` (un usuario de mentira ya identificado). Se agregan dos pruebas para el `401` y el `403`.
+
+`src/test/java/co/reparto/api/pedido/PedidoControllerTest.java`
+
+```java
+package co.reparto.api.pedido;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+
+import co.reparto.api.seguridad.SeguridadConfig;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+@WebMvcTest(PedidoController.class)
+@Import(SeguridadConfig.class)
+@WithMockUser
+class PedidoControllerTest {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @MockitoBean
+    private PedidoService servicio;
+
+    @Test
+    void devuelveUnPedidoComoJson() {
+        given(servicio.buscar(1)).willReturn(new PedidoRespuesta(1L, "Ana Gómez", "Calle 80 # 15-20", 18000,
+                EstadoPedido.CREADO, LocalDateTime.of(2026, 12, 8, 12, 30), null));
+
+        assertThat(mvc.get().uri("/pedidos/1"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.cliente").isEqualTo("Ana Gómez");
+    }
+
+    @Test
+    void rechazaUnPedidoSinCliente() {
+        assertThat(mvc.post().uri("/pedidos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"cliente": "", "direccion": "Calle 13 # 7-40", "valor": 15000}
+                        """))
+                .hasStatus(400)
+                .bodyJson()
+                .extractingPath("$.errores.cliente").isEqualTo("el cliente es obligatorio");
+    }
+
+    @Test
+    void unPedidoQueNoExisteResponde404() {
+        given(servicio.buscar(9)).willThrow(new PedidoNoEncontradoException(9));
+
+        assertThat(mvc.get().uri("/pedidos/9"))
+                .hasStatus(404)
+                .bodyJson()
+                .extractingPath("$.detail").isEqualTo("No existe el pedido 9");
+    }
+
+    @Test
+    void unPedidoValidoLlegaAlServicio() {
+        given(servicio.crear(any())).willReturn(new PedidoRespuesta(5L, "Marta Ruiz", "Calle 26 # 68-35", 32000,
+                EstadoPedido.CREADO, LocalDateTime.of(2026, 12, 8, 12, 30), null));
+
+        assertThat(mvc.post().uri("/pedidos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"cliente": "Marta Ruiz", "direccion": "Calle 26 # 68-35", "valor": 32000}
+                        """))
+                .hasStatus(201)
+                .headers().hasValue("Location", "/pedidos/5");
+
+        then(servicio).should().crear(new CrearPedidoRequest("Marta Ruiz", "Calle 26 # 68-35", 32000));
+        then(servicio).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    @WithAnonymousUser
+    void sinCredencialesResponde401() {
+        assertThat(mvc.get().uri("/pedidos/1")).hasStatus(401);
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERADOR")
+    void unOperadorNoPuedeBorrarPedidos() {
+        assertThat(mvc.delete().uri("/pedidos/1")).hasStatus(403);
+    }
+}
+```
+
+`src/test/java/co/reparto/api/conductor/ConductorControllerTest.java`
+
+```java
+package co.reparto.api.conductor;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
+import co.reparto.api.seguridad.SeguridadConfig;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+@WebMvcTest(ConductorController.class)
+@Import(SeguridadConfig.class)
+@WithMockUser
+class ConductorControllerTest {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @MockitoBean
+    private ConductorService servicio;
+
+    @Test
+    void listaLosConductores() {
+        given(servicio.listar()).willReturn(List.of(new ConductorRespuesta(1L, "Carlos Rojas", "ABC123", List.of(1L, 2L))));
+
+        assertThat(mvc.get().uri("/conductores"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$[0].pedidos").asArray().hasSize(2);
+    }
+}
+```
+
+```salida
+$ ./gradlew test
+ConductorControllerTest > listaLosConductores() PASSED
+PedidoControllerTest > unPedidoQueNoExisteResponde404() PASSED
+PedidoControllerTest > devuelveUnPedidoComoJson() PASSED
+PedidoControllerTest > sinCredencialesResponde401() PASSED
+PedidoControllerTest > unOperadorNoPuedeBorrarPedidos() PASSED
+PedidoControllerTest > rechazaUnPedidoSinCliente() PASSED
+PedidoControllerTest > unPedidoValidoLlegaAlServicio() PASSED
+RepartoApiApplicationTests > contextLoads() PASSED
+PedidoRepositoryTest > buscaPorEstadoYSumaElValor() PASSED
+PedidoServiceTest > creaUnPedidoYLoEncuentraEnLaBase() PASSED
+PedidoServiceTest > asignaUnConductor() PASSED
+PedidoServiceTest > unPedidoQueNoExisteLanzaExcepcion() PASSED
+PedidoTest > asignarPoneElConductorYCambiaElEstado() PASSED
+PedidoTest > unPedidoNuevoQuedaCreadoYSinConductor() PASSED
+PasswordEncoderTest > bcryptNoGuardaLaClaveYCadaHashEsDistinto() PASSED
+BUILD SUCCESSFUL in 18s
+```
+
+Quince pruebas en verde, incluidas las que demuestran el `401` y el `403`. Este es el proyecto con el que empieza el capítulo 7.

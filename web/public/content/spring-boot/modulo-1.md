@@ -1,284 +1,1138 @@
-# Módulo 1: Inversión de Control (IoC), beans y configuración con perfiles
+# Módulo 1: Inversión de control (IoC) y beans
+
+**Objetivo:** entender qué hace el contenedor de Spring, declarar beans con `@Component`, `@Service`, `@Configuration` y `@Bean`, recibirlos por el constructor, elegir entre dos con `@Primary` y `@Qualifier`, y configurar `reparto-api` con `application.yml` y perfiles.
+
+**Fuente:** documentación oficial de Spring Framework 7.1 («The IoC Container»: Dependency Injection, Classpath Scanning, Java-based Configuration, Environment Abstraction) y de Spring Boot 4.2 («Externalized Configuration», «Profiles»). Probado el 8 de diciembre de 2026 con Java 25.0.5, Spring Boot 4.2.0 y Gradle 9.9.3: cada ejemplo se arrancó con `./gradlew bootRun` (con y sin el perfil `dev`), se consultó con `curl`, y los errores de dos beans y de bean faltante se provocaron de verdad con `bootRun` y con `./gradlew test`.
+
+**Para practicar:** sigue en el proyecto `~/reparto-api` del capítulo 0. En cada ejemplo, escribe o reemplaza los archivos que aparecen con su ruta completa y ejecuta los comandos desde esa carpeta. Para que un cambio se vea, detén la aplicación (`Ctrl+C`) y vuelve a arrancarla.
 
 ## Aprende construyendo
 
-### Tema 1: Contenedor IoC e inyección de dependencias por constructor · Básico · 50 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- explicar qué hace el contenedor IoC (`ApplicationContext`) al instanciar y conectar tus clases
-- aplicar inyección por constructor con campos `private final` en lugar de `@Autowired` sobre campos
-- probar un `@Service` con JUnit puro sin levantar Spring
-
-**Problema real:** Inyectar con `@Autowired` directo en campos privados (`@Autowired private CatalogoRepo repo;`) oculta dependencias obligatorias, impide usar `final` y te impide instanciar la clase fácilmente en pruebas unitarias.
-
-#### Cómo funciona
+En el capítulo 0, `PedidoController` devolvía una lista escrita a mano. Ahora el trabajo se reparte entre varias piezas que Spring crea y conecta: un servicio que guarda los pedidos, dos notificadores (correo y SMS), un reloj y unos pedidos de ejemplo que solo existen en el perfil `dev`. Lo nuevo está resaltado.
 
 ```mermaid
 flowchart LR
-  Ctx["ApplicationContext (Spring)"] -->|"crea bean"| Repo["@Repository CatalogoMemoria"]
-  Repo -->|"inyecta en constructor"| Svc["@Service CatalogoService"]
-  Svc -->|"inyecta en constructor"| Ctrl["@RestController CatalogoController"]
+    ctrl["PedidoController"] --> serv["PedidoService<br/>@Service"]
+    serv --> notif(["Notificador"])
+    notif -.-> correo["NotificadorCorreo<br/>@Primary"]
+    notif -.-> sms["NotificadorSms"]
+    serv --> reloj["Clock<br/>@Bean en RelojConfig"]
+    ejemplos["PedidosDeEjemplo<br/>@Profile dev"] --> serv
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class serv,notif,correo,sms,reloj,ejemplos nuevo
 ```
 
-1. **Marcar estereotipos semánticos:** `@RestController` (borde HTTP), `@Service` (reglas de negocio), `@Repository` (acceso a datos).
-2. **Declarar campos `private final`:** Garantiza inmutabilidad y dependencias obligatorias desde el nacimiento del bean.
-3. **Omitir `@Autowired` con constructor único:** Spring inyecta automáticamente el único constructor público de la clase.
+#### Ejemplos
 
-#### Conceptos clave
-- **IoC (Inversión de Control):** Principio donde el contenedor de Spring crea y enlaza las dependencias en lugar de que cada clase haga `new` manualmente.
-- **Bean singleton:** Alcance por defecto en Spring: existe una única instancia compartida del bean por `ApplicationContext`, por lo que los servicios deben ser sin estado mutable (*stateless*).
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/catalogo
+```animacion
+sb01-donde-estamos
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/catalogo/CatalogoService.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · A dónde vas a llegar**
+
+Así arranca `reparto-api` al final del capítulo, con el perfil `dev`. No escribas nada todavía.
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:59:49.637-05:00  INFO 31780 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T22:59:50.655-05:00  INFO 31780 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:59:50.660-05:00  INFO 31780 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.325 seconds (process running for 1.571)
+2026-12-08T22:59:50.664-05:00  INFO 31780 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:59:50.664-05:00  INFO 31780 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (22:59)","Pedido 2: Luis Peña (22:59)"]
+```
+
+El perfil `dev` está activo, los pedidos de ejemplo se crearon al arrancar y cada uno disparó un aviso por SMS con el remitente de pruebas `00000`.
+
+### Tema 2: El contenedor de Spring (ApplicationContext) · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** en un restaurante, el cocinero no va al mercado: el administrador le deja los ingredientes listos en la cocina. El **contenedor de Spring** (el `ApplicationContext`) es ese administrador: crea los objetos de tu aplicación, los guarda y se los entrega a quien los necesite. Cada objeto que maneja se llama **bean**. Que sea Spring y no tu código quien los crea se llama **inversión de control** (IoC).
+
+**Para qué sirve:** en `reparto-api` nunca escribiste `new PedidoController()`, y aun así responde. El contenedor lo creó al arrancar y Tomcat le pasa las peticiones.
+
+**Cómo se hace:** guardas el contenedor que devuelve `SpringApplication.run`, le preguntas cuántos beans tiene y si existe uno, y luego le pides uno con `getBean`.
+
+#### Ejemplos
+
+```animacion
+sb01-contexto
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Preguntarle al contenedor qué tiene**
+
+`SpringApplication.run` devuelve el contenedor. Cambia la clase principal para guardarlo e imprimir dos datos.
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
 
 ```java
-package com.aurora.api.catalogo;
+package co.reparto.api;
 
-import java.util.Map;
-import java.util.Optional;
-import org.springframework.stereotype.Repository;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+
+@SpringBootApplication
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		ConfigurableApplicationContext contexto = SpringApplication.run(RepartoApiApplication.class, args);
+		IO.println("Beans en el contenedor: " + contexto.getBeanDefinitionCount());
+		IO.println("¿Hay un pedidoController? " + contexto.containsBean("pedidoController"));
+		IO.println("¿Hay un clienteController? " + contexto.containsBean("clienteController"));
+	}
+
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:55:08.936-05:00  INFO 16662 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:55:11.461-05:00  INFO 16662 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:55:11.477-05:00  INFO 16662 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.3 seconds (process running for 4.073)
+Beans en el contenedor: 150
+¿Hay un pedidoController? true
+¿Hay un clienteController? false
+```
+
+Hay 150 beans: unos pocos son tuyos y el resto los agregó Spring Boot (Tomcat, Jackson, el manejo de errores). El nombre de un bean es el de su clase con la primera letra en minúscula: `pedidoController`. No hay un `clienteController` porque nadie escribió esa clase.
+
+**Ejemplo 2 · Pedirle un bean con getBean**
+
+`getBean` entrega el objeto que el contenedor ya creó. Si lo pides dos veces, ¿es el mismo?
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
+
+```java
+package co.reparto.api;
+
+import co.reparto.api.pedido.PedidoController;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+
+@SpringBootApplication
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		ConfigurableApplicationContext contexto = SpringApplication.run(RepartoApiApplication.class, args);
+		IO.println("Beans en el contenedor: " + contexto.getBeanDefinitionCount());
+		IO.println("¿Hay un pedidoController? " + contexto.containsBean("pedidoController"));
+		IO.println("¿Hay un clienteController? " + contexto.containsBean("clienteController"));
+
+		PedidoController controlador = contexto.getBean(PedidoController.class);
+		IO.println("El controlador responde: " + controlador.listar());
+		IO.println("¿Es el mismo objeto? " + (controlador == contexto.getBean(PedidoController.class)));
+	}
+
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:55:28.298-05:00  INFO 17693 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:55:30.720-05:00  INFO 17693 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:55:30.730-05:00  INFO 17693 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.442 seconds (process running for 5.071)
+Beans en el contenedor: 150
+¿Hay un pedidoController? true
+¿Hay un clienteController? false
+El controlador responde: [Pedido 1: Ana Gómez, Pedido 2: Luis Peña]
+¿Es el mismo objeto? true
+```
+
+`true`: el contenedor crea un solo objeto de cada bean y entrega siempre ese. A esto se le llama **singleton**, y es lo normal en Spring.
+
+### Tema 3: @Component y @Service · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** es la escarapela que dice «yo trabajo aquí». **`@Component`** marca una clase para que Spring la encuentre al arrancar y cree un bean con ella. **`@Service`** es lo mismo, pero dice además que la clase tiene la lógica del negocio. `@RestController` también es una de estas marcas.
+
+**Para qué sirve:** `reparto-api` necesita piezas que no son controladores: quien guarda los pedidos (`PedidoService`) y quien avisa al cliente (`NotificadorCorreo`). Con la anotación, Spring las crea; sin ella, la clase existe pero el contenedor no la conoce.
+
+**Cómo se hace:** escribes la clase con su anotación en un paquete debajo de `co.reparto.api` y, al arrancar, compruebas que el contenedor la tiene y la usas.
+
+#### Ejemplos
+
+```animacion
+sb01-component
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un notificador con @Component**
+
+Crea el paquete `notificacion` con `NotificadorCorreo`. Por ahora, «mandar un correo» es escribir una línea en el **log** (el registro de la aplicación) con `Logger`, que Spring Boot ya trae. La clase principal le pide el bean y lo usa.
+
+`src/main/java/co/reparto/api/notificacion/NotificadorCorreo.java`
+
+```java
+package co.reparto.api.notificacion;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+@Component
+public class NotificadorCorreo {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificadorCorreo.class);
+
+    public void avisar(String cliente, String mensaje) {
+        log.info("Correo para {}: {}", cliente, mensaje);
+    }
+}
+```
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
+
+```java
+package co.reparto.api;
+
+import co.reparto.api.notificacion.NotificadorCorreo;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+
+@SpringBootApplication
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		ConfigurableApplicationContext contexto = SpringApplication.run(RepartoApiApplication.class, args);
+		IO.println("¿Hay un notificadorCorreo? " + contexto.containsBean("notificadorCorreo"));
+
+		NotificadorCorreo notificador = contexto.getBean(NotificadorCorreo.class);
+		notificador.avisar("Ana Gómez", "tu pedido va en camino");
+	}
+
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:55:51.728-05:00  INFO 18428 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:55:54.368-05:00  INFO 18428 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:55:54.382-05:00  INFO 18428 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 3.64 seconds (process running for 4.752)
+¿Hay un notificadorCorreo? true
+2026-12-08T22:55:54.398-05:00  INFO 18428 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Ana Gómez: tu pedido va en camino
+```
+
+La línea del log dice la hora, el nivel (`INFO`), la clase abreviada (`c.r.api.notificacion.NotificadorCorreo`) y el mensaje. Los `{}` se reemplazan por los valores, en orden.
+
+**Ejemplo 2 · El servicio de pedidos con @Service**
+
+`PedidoService` guarda los pedidos en una lista. `CopyOnWriteArrayList` es una lista que soporta varias peticiones a la vez sin dañarse.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.stereotype.Service;
 
-@Repository
-class CatalogoRepositorio {
-    private final Map<String, Long> precios = Map.of("CAF-001", 1490L, "TAZ-002", 2990L);
-    Optional<Long> precioPorSku(String sku) { return Optional.ofNullable(precios.get(sku)); }
-}
-
 @Service
-public class CatalogoService {
-    private final CatalogoRepositorio repo;
+public class PedidoService {
 
-    public CatalogoService(CatalogoRepositorio repo) {
-        this.repo = repo;
+    private final List<String> pedidos = new CopyOnWriteArrayList<>();
+
+    public String crear(String cliente) {
+        String pedido = "Pedido " + (pedidos.size() + 1) + ": " + cliente;
+        pedidos.add(pedido);
+        return pedido;
     }
 
-    public long obtenerPrecioCentavos(String sku) {
-        return repo.precioPorSku(sku.trim().toUpperCase())
-            .orElseThrow(() -> new IllegalArgumentException("SKU no encontrado: " + sku));
+    public List<String> listar() {
+        return List.copyOf(pedidos);
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
-
-```bash
-./gradlew compileJava
-```
-
-Al usar constructor único con `private final CatalogoRepositorio repo`, puedes probar `new CatalogoService(repo)` en JUnit sin arrancar Spring, y en ejecución Spring inyecta el bean automáticamente.
-
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
-```
-
-> **Trampa común:** Guardar estado mutable de un usuario (como `private String clienteActual;`) como campo en un `@Service`: como el bean es *singleton*, dos peticiones HTTP simultáneas se sobrescribirían los datos entre sí.
-
-**Si algo falla:**
-- **`Parameter 0 of constructor required a bean of type ... that could not be found`:** Olvidaste anotar la clase colaboradora con `@Service`/`@Repository` o está fuera del paquete escaneado.
-
-#### Ejercicio verificable 1
-¿Por qué un `@Service` en Spring Boot no debe guardar datos de una petición HTTP concreta en un campo mutable de instancia?
-
-**Respuesta esperada:** Porque por defecto es un singleton compartido por todos los hilos/peticiones concurrentes
-
-</details>
-
-### Tema 2: Múltiples implementaciones (@Primary, @Qualifier) y @Bean explícitos · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- resolver el error `expected single matching bean but found 2` con `@Primary` o `@Qualifier`
-- registrar clases externas (como `Clock` o `HttpClient`) usando `@Configuration` + `@Bean`
-- inyectar listas o mapas de estrategias (`Map<String, PoliticaEnvio>`) directamente desde el contenedor
-
-**Problema real:** Añades una segunda implementación de una interfaz para pruebas o otro país y al arrancar Spring detiene el arranque con `NoUniqueBeanDefinitionException`.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Int["interface Notificador"] --> B1["@Primary ConsolaNotificador"]
-  Int --> B2["@Qualifier('smtp') SmtpNotificador"]
-  Cfg["@Configuration"] -->|"@Bean"| Clk["Clock.systemUTC()"]
-```
-
-1. **Usar `@Configuration` + `@Bean` para librerías externas:** Por ejemplo `@Bean Clock clock() { return Clock.systemUTC(); }` facilita sustituir el reloj en pruebas.
-2. **Desambiguar con `@Primary` o `@Qualifier`:** Evita ambigüedades explícitamente sin condicionales ocultos.
-3. **Inyectar `Map<String, Interfaz>` para Strategy:** Spring llena el mapa automáticamente con nombre del bean -> instancia.
-
-#### Conceptos clave
-- **`@Bean`:** Método dentro de una clase `@Configuration` cuyo valor retornado se registra como bean en el contenedor.
-- **`NoUniqueBeanDefinitionException`:** Excepción lanzada cuando Spring encuentra más de un bean candidato para un punto de inyección sin `@Primary` ni `@Qualifier`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/config
-```
-
-**Paso 2 — Escribe `src/main/java/com/aurora/api/config/TiempoConfig.java`** dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
 
 ```java
-package com.aurora.api.config;
+package co.reparto.api;
+
+import co.reparto.api.pedido.PedidoService;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+
+@SpringBootApplication
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		ConfigurableApplicationContext contexto = SpringApplication.run(RepartoApiApplication.class, args);
+		IO.println("¿Hay un pedidoService? " + contexto.containsBean("pedidoService"));
+
+		PedidoService servicio = contexto.getBean(PedidoService.class);
+		servicio.crear("Ana Gómez");
+		servicio.crear("Luis Peña");
+		IO.println("Pedidos: " + servicio.listar());
+	}
+
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:56:19.502-05:00  INFO 20321 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:56:21.565-05:00  INFO 20321 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:56:21.579-05:00  INFO 20321 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 2.783 seconds (process running for 3.416)
+¿Hay un pedidoService? true
+Pedidos: [Pedido 1: Ana Gómez, Pedido 2: Luis Peña]
+```
+
+Spring creó `pedidoService` por su `@Service`, igual que con `@Component`. `listar` devuelve una copia (`List.copyOf`) para que nadie pueda cambiar la lista desde afuera.
+
+### Tema 4: Inyección de dependencias por constructor · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** el mesero no cocina; el administrador le asigna un cocinero al empezar el turno. **Inyección de dependencias** (dependency injection) es eso: una clase pide en su constructor lo que necesita y Spring se lo pasa al crearla. Lo que pide se llama **dependencia**.
+
+**Para qué sirve:** `PedidoController` necesita a `PedidoService`, y `PedidoService` necesita al notificador. Si cada uno hiciera `new`, habría dos listas de pedidos distintas y no podrías cambiar el notificador sin tocar el servicio. Con la inyección, todos comparten el mismo bean.
+
+**Cómo se hace:** declaras la dependencia como campo `final`, la recibes en el constructor y quitas el código de la clase principal: Spring arma la cadena solo.
+
+#### Ejemplos
+
+```animacion
+sb01-inyeccion
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El controlador recibe el servicio**
+
+La clase principal vuelve a ser la del capítulo 0. `PedidoService` pide un `NotificadorCorreo` y `PedidoController` pide un `PedidoService`; ninguno usa `new`.
+
+`src/main/java/co/reparto/api/RepartoApiApplication.java`
+
+```java
+package co.reparto.api;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RepartoApiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RepartoApiApplication.class, args);
+	}
+
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.NotificadorCorreo;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private final List<String> pedidos = new CopyOnWriteArrayList<>();
+    private final NotificadorCorreo notificador;
+
+    public PedidoService(NotificadorCorreo notificador) {
+        this.notificador = notificador;
+    }
+
+    public String crear(String cliente) {
+        String pedido = "Pedido " + (pedidos.size() + 1) + ": " + cliente;
+        pedidos.add(pedido);
+        notificador.avisar(cliente, "recibimos tu pedido " + pedidos.size());
+        return pedido;
+    }
+
+    public List<String> listar() {
+        return List.copyOf(pedidos);
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @GetMapping("/pedidos")
+    public List<String> listar() {
+        return servicio.listar();
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:56:50.181-05:00  INFO 22748 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:56:51.660-05:00  INFO 22748 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:56:51.668-05:00  INFO 22748 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.963 seconds (process running for 2.302)
+
+$ curl -s localhost:8080/pedidos
+[]
+```
+
+La respuesta es `[]`: el controlador ya no tiene una lista escrita a mano, le pregunta al servicio, y el servicio todavía no tiene pedidos.
+
+**Ejemplo 2 · Pedidos de ejemplo al arrancar**
+
+Un **`CommandLineRunner`** es un bean cuyo método `run` Spring ejecuta justo después de arrancar. `PedidosDeEjemplo` recibe el mismo servicio y crea dos pedidos.
+
+`src/main/java/co/reparto/api/pedido/PedidosDeEjemplo.java`
+
+```java
+package co.reparto.api.pedido;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+@Component
+public class PedidosDeEjemplo implements CommandLineRunner {
+
+    private final PedidoService servicio;
+
+    public PedidosDeEjemplo(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @Override
+    public void run(String... args) {
+        servicio.crear("Ana Gómez");
+        servicio.crear("Luis Peña");
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:57:04.550-05:00  INFO 23847 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:57:06.188-05:00  INFO 23847 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:57:06.194-05:00  INFO 23847 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 2.295 seconds (process running for 2.93)
+2026-12-08T22:57:06.199-05:00  INFO 23847 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:57:06.199-05:00  INFO 23847 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Luis Peña: recibimos tu pedido 2
+
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez","Pedido 2: Luis Peña"]
+```
+
+El controlador muestra los pedidos que creó `PedidosDeEjemplo`: los dos recibieron el mismo `PedidoService`. Cada `crear` disparó el aviso del notificador que Spring le inyectó al servicio.
+
+### Tema 5: @Configuration y @Bean · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** a veces la pieza viene de una fábrica externa y no le puedes poner tu escarapela. Una clase con **`@Configuration`** tiene métodos con **`@Bean`**: cada método crea un objeto con `new` (o con una fábrica) y Spring guarda lo que devuelve como bean. El nombre del bean es el del método.
+
+**Para qué sirve:** `PedidoService` necesita la hora para marcar cada pedido. `Clock` es una clase de Java: no puedes abrirla para ponerle `@Component`. Con un `@Bean`, decides en un solo lugar qué reloj usa toda la aplicación (la zona de Bogotá, o uno fijo para probar).
+
+**Cómo se hace:** escribes `RelojConfig` con un método `@Bean`, pides un `Clock` en el constructor del servicio y lo usas.
+
+#### Ejemplos
+
+```animacion
+sb01-bean
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un reloj con la zona de Bogotá**
+
+`RelojConfig` va en el paquete `config`. `PedidoService` recibe el `Clock` y anota la hora de cada pedido.
+
+`src/main/java/co/reparto/api/config/RelojConfig.java`
+
+```java
+package co.reparto.api.config;
 
 import java.time.Clock;
+import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class TiempoConfig {
+public class RelojConfig {
+
     @Bean
-    public Clock relojSistema() {
-        return Clock.systemUTC();
+    public Clock reloj() {
+        return Clock.system(ZoneId.of("America/Bogota"));
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
 
-```bash
-./gradlew compileJava
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.NotificadorCorreo;
+import java.time.Clock;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final List<String> pedidos = new CopyOnWriteArrayList<>();
+    private final NotificadorCorreo notificador;
+    private final Clock reloj;
+
+    public PedidoService(NotificadorCorreo notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public String crear(String cliente) {
+        String hora = LocalTime.now(reloj).format(HORA);
+        String pedido = "Pedido " + (pedidos.size() + 1) + ": " + cliente + " (" + hora + ")";
+        pedidos.add(pedido);
+        notificador.avisar(cliente, "recibimos tu pedido " + pedidos.size());
+        return pedido;
+    }
+
+    public List<String> listar() {
+        return List.copyOf(pedidos);
+    }
+}
 ```
 
-Ahora cualquier servicio puede recibir `Clock` en su constructor (usando UTC real en producción y `Clock.fixed(...)` en pruebas unitarias).
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:57:24.596-05:00  INFO 25369 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:57:26.129-05:00  INFO 25369 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:57:26.138-05:00  INFO 25369 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.977 seconds (process running for 2.342)
+2026-12-08T22:57:26.145-05:00  INFO 25369 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:57:26.146-05:00  INFO 25369 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Luis Peña: recibimos tu pedido 2
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (22:57)","Pedido 2: Luis Peña (22:57)"]
 ```
 
-> **Trampa común:** Anotar `@Bean` dentro de una clase normal sin `@Configuration` o intentar inyectar el mismo tipo dos veces sin `@Qualifier`.
+Spring vio que el constructor de `PedidoService` pide un `Clock`, buscó un bean de ese tipo y le pasó el que devuelve `reloj()`. `DateTimeFormatter.ofPattern("HH:mm")` escribe la hora con dos cifras.
 
-**Si algo falla:**
-- **`required a single bean, but 2 were found`:** Marca uno como `@Primary` o indica `@Qualifier("nombreBean")` en el parámetro del constructor.
+**Ejemplo 2 · Cambiar el reloj en un solo lugar**
 
-#### Ejercicio verificable 2
-¿Qué anotación usas dentro de `@Configuration` para registrar como bean una clase de librería externa como `java.time.Clock`?
+Solo cambia `RelojConfig`: un reloj fijo que siempre marca las 12:30 de la tarde en Bogotá (17:30 en hora universal, `Z`).
 
-**Respuesta esperada:** @Bean
+`src/main/java/co/reparto/api/config/RelojConfig.java`
 
-</details>
+```java
+package co.reparto.api.config;
 
-### Tema 3: Configuración limpia con application.yml y perfiles (dev, test, prod) · Básico · 45 min
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+@Configuration
+public class RelojConfig {
 
-#### Objetivos
-Al terminar este tema sabrás:
-- organizar la configuración jerárquica en `src/main/resources/application.yml`
-- separar ajustes locales (`dev`) de producción (`prod`) usando perfiles de Spring
-- inyectar secretos desde variables de entorno (`${DB_PASSWORD}`) sin escribir contraseñas en Git
-
-**Problema real:** Alguien deja la contraseña de producción en `application.properties`, hace `git push` y expone las credenciales de toda la empresa.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Base["application.yml (común)"] --> Merge["Entorno Spring"]
-  Prof["SPRING_PROFILES_ACTIVE=prod -> application-prod.yml"] --> Merge
-  Env["Variables de entorno (DB_PASS)"] --> Merge
+    @Bean
+    public Clock reloj() {
+        return Clock.fixed(Instant.parse("2026-12-08T17:30:00Z"), ZoneId.of("America/Bogota"));
+    }
+}
 ```
 
-1. **Usar YAML por claridad jerárquica:** Evita repetir prefijos largos como `spring.datasource...` en cada línea.
-2. **Activar perfil externamente:** Arranca con `SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` sin editar archivos al cambiar de entorno.
-3. **Nunca committear secretos:** Usa `${AURORA_API_KEY:clave-local-dev}` solo con fallback inofensivo en `dev`, y exige `${DB_PASSWORD}` sin fallback en `prod`.
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:57:32.982-05:00  INFO 26252 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:57:34.130-05:00  INFO 26252 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:57:34.135-05:00  INFO 26252 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.498 seconds (process running for 1.804)
+2026-12-08T22:57:34.139-05:00  INFO 26252 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:57:34.140-05:00  INFO 26252 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Luis Peña: recibimos tu pedido 2
 
-#### Conceptos clave
-- **Configuración externalizada:** Práctica *12-Factor* de separar código inmutable de parámetros de entorno y secretos.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/resources
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (12:30)","Pedido 2: Luis Peña (12:30)"]
 ```
 
-**Paso 2 — Escribe `src/main/resources/application.yml`** dentro de `~/labs/spring-boot/aurora-api`:
+`PedidoService` no cambió y ahora todos los pedidos dicen `12:30`. Un reloj fijo sirve para pruebas que dependen de la hora. Antes de seguir, deja `RelojConfig` como en el ejemplo 1.
+
+### Tema 6: @Primary y @Qualifier · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** si pides «un domiciliario» y hay dos disponibles, alguien tiene que decidir. Cuando dos beans cumplen el mismo tipo, Spring no adivina: falla. **`@Primary`** marca el bean que se usa por defecto. **`@Qualifier("nombre")`** pide uno en particular por su nombre.
+
+**Para qué sirve:** `reparto-api` puede avisar por correo o por SMS. El servicio pide un `Notificador` (una **interfaz**: un contrato con el método `avisar`) y hay dos clases que lo cumplen. Con estas anotaciones decides cuál recibe, sin tocar las clases.
+
+**Cómo se hace:** creas la interfaz y las dos clases, ves el error real, marcas el correo con `@Primary` y después pides el SMS con `@Qualifier`.
+
+#### Ejemplos
+
+```animacion
+sb01-primary-qualifier
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Dos notificadores: Spring no sabe cuál usar**
+
+Crea la interfaz `Notificador` y el `NotificadorSms`. `NotificadorCorreo` ahora dice `implements Notificador`, y en `PedidoService` cambia el tipo: el campo y el parámetro del constructor pasan de `NotificadorCorreo` a `Notificador` (y el `import`).
+
+`src/main/java/co/reparto/api/notificacion/Notificador.java`
+
+```java
+package co.reparto.api.notificacion;
+
+public interface Notificador {
+
+    void avisar(String cliente, String mensaje);
+}
+```
+
+`src/main/java/co/reparto/api/notificacion/NotificadorCorreo.java` <!-- c1-dos -->
+
+```java
+package co.reparto.api.notificacion;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+@Component
+public class NotificadorCorreo implements Notificador {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificadorCorreo.class);
+
+    @Override
+    public void avisar(String cliente, String mensaje) {
+        log.info("Correo para {}: {}", cliente, mensaje);
+    }
+}
+```
+
+`src/main/java/co/reparto/api/notificacion/NotificadorSms.java`
+
+```java
+package co.reparto.api.notificacion;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+@Component
+public class NotificadorSms implements Notificador {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificadorSms.class);
+
+    @Override
+    public void avisar(String cliente, String mensaje) {
+        log.info("SMS para {}: {}", cliente, mensaje);
+    }
+}
+```
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final List<String> pedidos = new CopyOnWriteArrayList<>();
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(Notificador notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public String crear(String cliente) {
+        String hora = LocalTime.now(reloj).format(HORA);
+        String pedido = "Pedido " + (pedidos.size() + 1) + ": " + cliente + " (" + hora + ")";
+        pedidos.add(pedido);
+        notificador.avisar(cliente, "recibimos tu pedido " + pedidos.size());
+        return pedido;
+    }
+
+    public List<String> listar() {
+        return List.copyOf(pedidos);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:57:49.310-05:00  INFO 27581 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:57:50.417-05:00  WARN 27581 --- [reparto-api] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'pedidoController' defined in file [~/reparto-api/build/classes/java/main/co/reparto/api/pedido/PedidoController.class]: Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'pedidoService' defined in file [~/reparto-api/build/classes/java/main/co/reparto/api/pedido/PedidoService.class]: Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'co.reparto.api.notificacion.Notificador' available: expected single matching bean but found 2: notificadorCorreo,notificadorSms
+2026-12-08T22:57:50.448-05:00 ERROR 27581 --- [reparto-api] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+***************************
+APPLICATION FAILED TO START
+***************************
+Description:
+Parameter 0 of constructor in co.reparto.api.pedido.PedidoService required a single bean, but 2 were found:
+	- notificadorCorreo: defined in file [~/reparto-api/build/classes/java/main/co/reparto/api/notificacion/NotificadorCorreo.class]
+	- notificadorSms: defined in file [~/reparto-api/build/classes/java/main/co/reparto/api/notificacion/NotificadorSms.class]
+This may be due to missing parameter name information
+Action:
+Consider marking one of the beans as @Primary, updating the consumer to accept multiple beans, or using @Qualifier to identify the bean that should be consumed
+```
+
+«required a single bean, but 2 were found»: el constructor de `PedidoService` pide uno y hay dos. La sección `Action` propone justo las dos soluciones de este tema.
+
+**Ejemplo 2 · @Primary elige el de por defecto**
+
+Solo cambia `NotificadorCorreo`: lleva `@Primary`.
+
+`src/main/java/co/reparto/api/notificacion/NotificadorCorreo.java` <!-- c1-primary -->
+
+```java
+package co.reparto.api.notificacion;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
+
+@Component
+@Primary
+public class NotificadorCorreo implements Notificador {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificadorCorreo.class);
+
+    @Override
+    public void avisar(String cliente, String mensaje) {
+        log.info("Correo para {}: {}", cliente, mensaje);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:58:03.246-05:00  INFO 28826 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:58:04.446-05:00  INFO 28826 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:58:04.453-05:00  INFO 28826 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.586 seconds (process running for 1.961)
+2026-12-08T22:58:04.457-05:00  INFO 28826 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:58:04.457-05:00  INFO 28826 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorCorreo   : Correo para Luis Peña: recibimos tu pedido 2
+
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (22:58)","Pedido 2: Luis Peña (22:58)"]
+```
+
+La aplicación arranca y los avisos salen por correo. `NotificadorSms` sigue siendo un bean; simplemente no es el que se elige cuando alguien pide «un `Notificador`».
+
+**Ejemplo 3 · @Qualifier pide uno por su nombre**
+
+Solo cambia el constructor de `PedidoService`: el parámetro lleva `@Qualifier("notificadorSms")`.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PedidoService {
+
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final List<String> pedidos = new CopyOnWriteArrayList<>();
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(@Qualifier("notificadorSms") Notificador notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public String crear(String cliente) {
+        String hora = LocalTime.now(reloj).format(HORA);
+        String pedido = "Pedido " + (pedidos.size() + 1) + ": " + cliente + " (" + hora + ")";
+        pedidos.add(pedido);
+        notificador.avisar(cliente, "recibimos tu pedido " + pedidos.size());
+        return pedido;
+    }
+
+    public List<String> listar() {
+        return List.copyOf(pedidos);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:58:10.765-05:00  INFO 29406 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:58:11.943-05:00  INFO 29406 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:58:11.949-05:00  INFO 29406 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.535 seconds (process running for 1.866)
+2026-12-08T22:58:11.954-05:00  INFO 29406 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:58:11.954-05:00  INFO 29406 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS para Luis Peña: recibimos tu pedido 2
+
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (22:58)","Pedido 2: Luis Peña (22:58)"]
+```
+
+`@Qualifier` gana sobre `@Primary`: este servicio pidió el SMS por su nombre. Otra clase que pida un `Notificador` sin calificar seguirá recibiendo el correo.
+
+### Tema 7: application.yml y perfiles (@Profile, spring.profiles.active) · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el mismo restaurante abre con la carta del día o con la carta de prueba para los meseros nuevos. **`application.yml`** es el archivo con la configuración de la aplicación, escrita en **YAML** (claves con sangría de dos espacios). Un **perfil** (profile) es un nombre, como `dev`, que activa archivos (`application-dev.yml`) y beans marcados con **`@Profile("dev")`**.
+
+**Para qué sirve:** el número del remitente de los SMS no debe estar escrito en el código, y los pedidos de ejemplo no deben existir en producción. Con un perfil, el mismo `reparto-api` se comporta distinto en tu computador y en el servidor real.
+
+**Cómo se hace:** cambias `application.properties` por `application.yml`, lees un valor con `@Value`, marcas `PedidosDeEjemplo` con `@Profile("dev")` y arrancas con y sin el perfil.
+
+#### Ejemplos
+
+```animacion
+sb01-perfiles
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · application.yml y @Value**
+
+Borra `src/main/resources/application.properties` y crea `application.yml`. `@Value("${reparto.sms.remitente}")` le pide a Spring el valor de esa clave.
+
+`src/main/resources/application.yml`
 
 ```yaml
-server:
-  port: 8080
-  shutdown: graceful
-
 spring:
   application:
-    name: aurora-api
+    name: reparto-api
 
-aurora:
-  iva-porcentaje: 19
-
----
-spring:
-  config:
-    activate:
-      on-profile: dev
-logging:
-  level:
-    com.aurora.api: DEBUG
+reparto:
+  sms:
+    remitente: "85432"
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+`src/main/java/co/reparto/api/notificacion/NotificadorSms.java` <!-- c1-yml -->
 
-```bash
-SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun --args="--server.port=8080"
+```java
+package co.reparto.api.notificacion;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class NotificadorSms implements Notificador {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificadorSms.class);
+
+    private final String remitente;
+
+    public NotificadorSms(@Value("${reparto.sms.remitente}") String remitente) {
+        this.remitente = remitente;
+    }
+
+    @Override
+    public void avisar(String cliente, String mensaje) {
+        log.info("SMS desde {} para {}: {}", remitente, cliente, mensaje);
+    }
+}
 ```
 
-El separador `---` permite definir el bloque `dev` en el mismo archivo o en `application-dev.yml`. `server.shutdown: graceful` ya prepara el apagado limpio de peticiones en vuelo.
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:58:24.644-05:00  INFO 29782 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:58:25.702-05:00  INFO 29782 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:58:25.709-05:00  INFO 29782 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.448 seconds (process running for 1.838)
+2026-12-08T22:58:25.714-05:00  INFO 29782 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 85432 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:58:25.715-05:00  INFO 29782 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 85432 para Luis Peña: recibimos tu pedido 2
 
-**Salida esperada:**
-```text
-The following 1 profile is active: "dev"
-Started AuroraApiApplication ...
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (22:58)","Pedido 2: Luis Peña (22:58)"]
 ```
 
-**Trampa común:** Mezclar tabuladores y espacios en YAML: YAML solo permite espacios (normalmente 2 por nivel) y falla al arrancar con `ScannerException` si pegas tabs.
+La clave `reparto.sms.remitente` se escribe en YAML como tres niveles con sangría. El valor va entre comillas para que sea texto y no un número. `spring.application.name` es el nombre que sale en cada línea del log: `[reparto-api]`.
 
-**Si algo falla:**
-- **`No active profile set, falling back to 1 default profile`:** Pasa `SPRING_PROFILES_ACTIVE=dev` o `--spring.profiles.active=dev`.
+**Ejemplo 2 · @Profile: los pedidos de ejemplo solo en dev**
 
-#### Ejercicio verificable 3
-¿Qué variable de entorno estándar activa el perfil `prod` al ejecutar una aplicación Spring Boot?
+`PedidosDeEjemplo` lleva `@Profile("dev")` y se crea `application-dev.yml`, que solo se lee con ese perfil. Arranca sin perfil:
 
-**Respuesta esperada:** SPRING_PROFILES_ACTIVE=prod
+`src/main/java/co/reparto/api/pedido/PedidosDeEjemplo.java`
 
-</details>
+```java
+package co.reparto.api.pedido;
 
-#### Detecta el error
-Un `@Service` declara `private String usuarioActual;` como campo de instancia y lo modifica en cada petición HTTP; bajo concurrencia, un cliente empieza a ver el nombre de otro cliente. ¿Por qué ocurre y cómo se corrige?
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
 
+@Component
+@Profile("dev")
+public class PedidosDeEjemplo implements CommandLineRunner {
+
+    private final PedidoService servicio;
+
+    public PedidosDeEjemplo(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @Override
+    public void run(String... args) {
+        servicio.crear("Ana Gómez");
+        servicio.crear("Luis Peña");
+    }
+}
+```
+
+`src/main/resources/application-dev.yml`
+
+```yaml
+reparto:
+  sms:
+    remitente: "00000"
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:58:35.176-05:00  INFO 30103 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:58:36.218-05:00  INFO 30103 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:58:36.221-05:00  INFO 30103 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.385 seconds (process running for 1.672)
+
+$ curl -s localhost:8080/pedidos
+[]
+```
+
+«No active profile set»: sin perfil, `PedidosDeEjemplo` no se creó, no hubo avisos y la lista está vacía.
+
+**Ejemplo 3 · Arrancar con el perfil dev**
+
+Ningún archivo cambia: el perfil se activa con la opción `--spring.profiles.active=dev` (o con la variable de entorno `SPRING_PROFILES_ACTIVE=dev`).
+
+```salida
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:58:44.470-05:00  INFO 30497 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T22:58:46.165-05:00  INFO 30497 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:58:46.172-05:00  INFO 30497 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 2.436 seconds (process running for 3.28)
+2026-12-08T22:58:46.177-05:00  INFO 30497 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:58:46.178-05:00  INFO 30497 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (22:58)","Pedido 2: Luis Peña (22:58)"]
+```
+
+«The following 1 profile is active: "dev"»: se crearon los pedidos de ejemplo y el remitente es `00000`, porque `application-dev.yml` reemplaza el valor de `application.yml`.
+
+### Tema 8: El error más común: NoSuchBeanDefinitionException · Básico · 15 min
+
+#### Explicación
+
+**Qué es:** el administrador busca al cocinero de la lista y nadie lo contrató. **`NoSuchBeanDefinitionException`** es la excepción que Spring lanza cuando una clase pide una dependencia y en el contenedor no hay ningún bean de ese tipo. Al arrancar, Spring Boot la resume con «required a bean of type … that could not be found».
+
+**Para qué sirve reconocerlo:** en `reparto-api` pasa al olvidar `@Service` o `@Component`, o al poner una clase en un paquete que no está debajo de `co.reparto.api`. El mensaje dice qué clase pedía qué tipo.
+
+**Cómo se hace:** quitas `@Service` de `PedidoService`, lees el error en `bootRun` y en `./gradlew test`, y lo devuelves.
+
+#### Ejemplos
+
+```animacion
+sb01-error-bean
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Falta @Service**
+
+En `PedidoService` se borran `@Service` y su `import`. El archivo compila sin errores.
+
+`src/main/java/co/reparto/api/pedido/PedidoService.java`
+
+```java
+package co.reparto.api.pedido;
+
+import co.reparto.api.notificacion.Notificador;
+import java.time.Clock;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.beans.factory.annotation.Qualifier;
+
+public class PedidoService {
+
+    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final List<String> pedidos = new CopyOnWriteArrayList<>();
+    private final Notificador notificador;
+    private final Clock reloj;
+
+    public PedidoService(@Qualifier("notificadorSms") Notificador notificador, Clock reloj) {
+        this.notificador = notificador;
+        this.reloj = reloj;
+    }
+
+    public String crear(String cliente) {
+        String hora = LocalTime.now(reloj).format(HORA);
+        String pedido = "Pedido " + (pedidos.size() + 1) + ": " + cliente + " (" + hora + ")";
+        pedidos.add(pedido);
+        notificador.avisar(cliente, "recibimos tu pedido " + pedidos.size());
+        return pedido;
+    }
+
+    public List<String> listar() {
+        return List.copyOf(pedidos);
+    }
+}
+```
+
+```salida
+$ ./gradlew bootRun
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:58:55.494-05:00  INFO 30848 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T22:58:56.494-05:00  WARN 30848 --- [reparto-api] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'pedidoController' defined in file [~/reparto-api/build/classes/java/main/co/reparto/api/pedido/PedidoController.class]: Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'co.reparto.api.pedido.PedidoService' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+2026-12-08T22:58:56.551-05:00 ERROR 30848 --- [reparto-api] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+***************************
+APPLICATION FAILED TO START
+***************************
+Description:
+Parameter 0 of constructor in co.reparto.api.pedido.PedidoController required a bean of type 'co.reparto.api.pedido.PedidoService' that could not be found.
+Action:
+Consider defining a bean of type 'co.reparto.api.pedido.PedidoService' in your configuration.
+```
+
+Lee la `Description`: el parámetro 0 del constructor de `PedidoController` pide un `PedidoService` y no hay ninguno. La línea `WARN` de arriba trae el texto de la excepción: «No qualifying bean of type … available».
+
+**Ejemplo 2 · La prueba también lo detecta**
+
+Para ver el nombre de la excepción, agrega `testLogging` a `build.gradle.kts`: muestra cada prueba y el error completo. Ejecuta `./gradlew test`, que arranca el contenedor en la prueba que trajo el proyecto (se muestran las líneas principales).
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+	testLogging {
+		events("passed", "failed")
+		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+	}
+}
+```
+
+```salida
+$ ./gradlew test
+RepartoApiApplicationTests > contextLoads() FAILED
+            org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'co.reparto.api.pedido.PedidoService' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+1 test completed, 1 failed
+> Task :test FAILED
+BUILD FAILED in 10s
+```
+
+La prueba `contextLoads` existe para esto: falla si el contenedor no puede arrancar. La causa de fondo es `NoSuchBeanDefinitionException`.
+
+**Ejemplo 3 · El arreglo**
+
+`PedidoService` vuelve a tener `@Service`, como en el tema 6. `build.gradle.kts` se queda con `testLogging`.
+
+```salida
+$ ./gradlew test
+RepartoApiApplicationTests > contextLoads() PASSED
+
+BUILD SUCCESSFUL in 6s
+
+$ ./gradlew bootRun --args='--spring.profiles.active=dev'
+ :: Spring Boot ::                (v4.2.0)
+2026-12-08T22:59:49.637-05:00  INFO 31780 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : The following 1 profile is active: "dev"
+2026-12-08T22:59:50.655-05:00  INFO 31780 --- [reparto-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-08T22:59:50.660-05:00  INFO 31780 --- [reparto-api] [           main] co.reparto.api.RepartoApiApplication     : Started RepartoApiApplication in 1.325 seconds (process running for 1.571)
+2026-12-08T22:59:50.664-05:00  INFO 31780 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Ana Gómez: recibimos tu pedido 1
+2026-12-08T22:59:50.664-05:00  INFO 31780 --- [reparto-api] [           main] c.r.api.notificacion.NotificadorSms      : SMS desde 00000 para Luis Peña: recibimos tu pedido 2
+
+$ curl -s localhost:8080/pedidos
+["Pedido 1: Ana Gómez (22:59)","Pedido 2: Luis Peña (22:59)"]
+```
+
+La prueba pasa y la aplicación arranca con el perfil `dev`. Este es el proyecto con el que empieza el capítulo 2.

@@ -1,295 +1,714 @@
-# Módulo 16: Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos
+# Módulo 16: Spring Security II
+
+**Objetivo:** entender OAuth2 y OpenID Connect, levantar un servidor de autorización propio con Spring Authorization Server, proteger `reparto-api` como resource server que valida sus tokens, controlar cada método con `@PreAuthorize`, sacar los secretos del código y reconocer el error de un `issuer-uri` que no coincide.
+
+**Fuente:** documentación oficial de Spring Security 7.2, Spring Authorization Server y Spring Boot 4.2, y las especificaciones OAuth 2.0 (RFC 6749 y 6750) y OpenID Connect Discovery. Probado el 8 de diciembre de 2026 con Java 25, Spring Boot 4.2.0 y Gradle 9.9.3: los dos proyectos corriendo a la vez (puertos 9000 y 8080), cada `curl` con su respuesta real, los errores 401 y 403 y el arranque que falla sin la variable. Se ejecutaron con `java -jar` sobre el jar de `./gradlew bootJar` (mismo log que `./gradlew bootRun`).
+
+**Para practicar:** dos proyectos nuevos, uno al lado del otro: `reparto-auth` (el servidor de autorización) y `reparto-api` (la API, mismo nombre y paquete del curso), generados como dice el tema 1; guarda el `reparto-api` del capítulo 12 en otra carpeta. Usa tres terminales: una por aplicación (`./gradlew bootRun` en cada carpeta) y otra para los `curl`. El token dura 5 minutos: si te sale 401 sin razón, pide otro.
 
 ## Aprende construyendo
 
-### Tema 1: Prevenir BOLA/IDOR con @EnableMethodSecurity y @PreAuthorize por propietario · Avanzado · 50 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- entender por qué comprobar solo «está autenticado» permite a un usuario leer pedidos ajenos (OWASP API1: BOLA)
-- validar propiedad real del recurso (`pedido.duenoId == jwt.subject`) mediante `@PreAuthorize` o consulta filtrada por dueño
-- escribir pruebas de seguridad automatizadas verificando que otro usuario recibe `403 Forbidden`
-
-**Problema real:** Ana está autenticada y llama a `GET /api/pedidos/PED-999` (que pertenece a Luis); el servidor solo comprobó que su JWT era válido y le entrega la dirección y compras de Luis.
-
-**Modelo mental:** Tener llave del edificio (JWT válido) no te da derecho a entrar en el apartamento del vecino (`PED-999`): en cada consulta verificas que el propietario del pedido coincide con `authentication.name`.
-
-#### Cómo funciona
+En el capítulo 6, `reparto-api` firmaba sus propios tokens con una clave compartida. Funciona para una sola aplicación, pero cuando hay varias (la app del cliente, la de los conductores, el panel de la empresa) conviene que un solo servidor entregue los tokens y que cada API solo los verifique. Ese servidor aparte es el **servidor de autorización**; la API pasa a ser un **resource server**.
 
 ```mermaid
 flowchart LR
-  Req["Ana (sub=user-1) -> GET /api/pedidos/PED-999 (dueno=user-2)"] --> Check{"¿dueno == user-1 o ADMIN?"}
-  Check -->|"No"| R403["403 Forbidden (BOLA bloqueado)"]
-  Check -->|"Sí"| Ok["200 OK Pedido"]
+    app["app-reparto<br/>(cliente)"] -->|"1. client_id + secreto"| auth["reparto-auth :9000<br/>Spring Authorization Server (nuevo)"]
+    auth -->|"2. access_token (JWT)"| app
+    app -->|"3. Authorization: Bearer ..."| api["reparto-api :8080<br/>resource server (nuevo)"]
+    api -.->|"4. llaves públicas (JWKS)"| auth
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class auth,api nuevo
 ```
 
-1. **Activar `@EnableMethodSecurity`:** Habilita `@PreAuthorize` y `@PostAuthorize` en tus `@Service`.
-2. **Filtrar por dueño desde la consulta SQL cuando sea posible:** `findByCodigoAndUsuarioId(codigo, usuarioId)` ni siquiera carga registros ajenos en memoria.
-3. **Comprobar en pruebas automatizadas:** Cada endpoint de recurso privado debe tener un test con `user-1` intentando leer un recurso de `user-2` esperando `403`/`404`.
+#### Ejemplos
 
-#### Conceptos clave
-- **BOLA / IDOR:** Vulnerabilidad *Broken Object Level Authorization* (OWASP API #1) donde un usuario autenticado accede a recursos de otro manipulando el ID.
-- **`@EnableMethodSecurity`:** Anotación de Spring Security 6 que habilita expresiones `@PreAuthorize` / `@PostAuthorize` a nivel de método.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/security
+```animacion
+sb16-donde-estamos
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/security/PedidoAutorizacionService.java`** dentro de `~/labs/spring-boot/aurora-api`:
+Más ejemplos, de a un escalón:
 
-```java
-package com.aurora.api.security;
+**Ejemplo 1 · Generar el servidor de autorización**
 
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Service;
+Un proyecto aparte, `reparto-auth` (paquete `co.reparto.auth`), con la dependencia `oauth2-authorization-server`:
 
-@Service
-public class PedidoAutorizacionService {
-    public record PedidoPrivado(String codigo, String duenoId, long totalCentavos) {}
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d groupId=co.reparto -d artifactId=reparto-auth -d name=reparto-auth -d packageName=co.reparto.auth -d javaVersion=25 -d dependencies=oauth2-authorization-server -o reparto-auth.zip && unzip -q reparto-auth.zip -d reparto-auth && cd reparto-auth && find . -type f -not -path "./gradle/*" | sort
+./.gitattributes
+./.gitignore
+./HELP.md
+./build.gradle.kts
+./gradlew
+./gradlew.bat
+./settings.gradle.kts
+./src/main/java/co/reparto/auth/RepartoAuthApplication.java
+./src/main/resources/application.properties
+./src/test/java/co/reparto/auth/RepartoAuthApplicationTests.java
+```
 
-    @PreAuthorize("#duenoId == authentication.name or hasRole('ADMIN')")
-    public PedidoPrivado consultarDeUsuario(String codigo, String duenoId) {
-        return new PedidoPrivado(codigo, duenoId, 14900L);
-    }
+`reparto-auth/build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-authorization-server-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+**Ejemplo 2 · Generar la API como resource server**
 
-```bash
-./gradlew compileJava
+En otra carpeta, `reparto-api` con `web` y `oauth2-resource-server`:
+
+```salida
+$ curl -s https://start.spring.io/starter.zip -d type=gradle-project-kotlin -d language=java -d bootVersion=4.2.0 -d groupId=co.reparto -d artifactId=reparto-api -d name=reparto-api -d packageName=co.reparto.api -d javaVersion=25 -d dependencies=web,oauth2-resource-server -o reparto-api.zip && unzip -q reparto-api.zip -d reparto-api && cd reparto-api && ls
+HELP.md
+build.gradle.kts
+gradle
+gradlew
+gradlew.bat
+settings.gradle.kts
+src
 ```
 
-Antes de ejecutar el método, Spring Security evalúa la expresión SpEL `#duenoId == authentication.name or hasRole('ADMIN')`; si es falsa, lanza `AccessDeniedException` (HTTP `403`).
+`reparto-api/build.gradle.kts`
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot") version "4.2.0"
+	id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
 ```
 
-> **Trampa común:** Aceptar `duenoId` desde el JSON enviado por el cliente en lugar de obtenerlo del registro almacenado en BD y compararlo contra `authentication.name` del JWT.
+En los dos proyectos se borra `application.properties` y se usa `application.yml`, como en el resto del curso.
 
-**Si algo falla:**
-- **`@PreAuthorize` no bloquea nada:** Olvidaste anotar `@EnableMethodSecurity` en `SecurityConfig`.
+### Tema 2: OAuth2 y OpenID Connect · Básico · 15 min
 
-#### Ejercicio verificable 1
-¿Qué vulnerabilidad OWASP API #1 ocurre cuando un usuario autenticado accede a `/api/pedidos/999` de otro usuario simplemente cambiando el número en la URL?
+#### Explicación
 
-**Respuesta esperada:** BOLA (Broken Object Level Authorization) o IDOR
+**Qué es:** en un edificio, la recepción revisa tu cédula y te entrega una manilla que dice a qué pisos puedes entrar; los guardias de cada piso solo miran la manilla. **OAuth 2.0** es ese acuerdo: un **servidor de autorización** entrega un **access token** (la manilla) con unos **scopes** (los pisos), y cada API lo revisa. **OpenID Connect** (OIDC) le agrega la identidad de la persona.
 
-</details>
+**Para qué sirve:** las apps de Reparto ya no guardan claves de la API ni cada API maneja usuarios: piden un token a un solo servidor, que puede revocarlos, renovarlos y publicar sus llaves. En este capítulo se usa el flujo **client credentials**: una aplicación (no una persona) se identifica con su `client_id` y su secreto.
 
-### Tema 2: Flujo OAuth 2.1 + OIDC con PKCE y separación de roles · Avanzado · 45 min
+**Cómo se hace:** configuras el cliente `app-reparto` en `reparto-auth`, lo arrancas en el puerto 9000 y lees su **documento de descubrimiento** (`/.well-known/openid-configuration`): el mapa con todas sus direcciones.
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Ejemplos
 
-#### Objetivos
-Al terminar este tema sabrás:
-- distinguir autenticación (**OIDC** -> `ID Token`) de autorización (**OAuth 2.1** -> `Access Token`)
-- entender por qué SPAs y apps móviles usan **Authorization Code + PKCE (S256)** y nunca el viejo *Implicit Flow*
-- validar claims `aud` (audiencia) además de `iss` y `exp` en tu Resource Server
-
-**Problema real:** Una API acepta cualquier JWT firmado por el proveedor de identidad sin validar `aud` (audiencia), permitiendo usar un token emitido para otra aplicación interna.
-
-**Modelo mental:** Un `ID Token` es tu pasaporte (dice quién eres para el frontend); un `Access Token` es tu boleto de entrada a una sala concreta (`aud: aurora-api`, `scope: pedidos:read`).
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  App["App Web/Móvil (PKCE S256)"] -->|"1. Login"| IdP["Identity Provider (OIDC)"]
-  IdP -->|"2. Access Token (aud=aurora-api)"| App
-  App -->|"3. Bearer Token"| Api["aurora-api valida iss + aud + exp + firma JWKS"]
+```animacion
+sb16-oauth2-oidc
 ```
 
-1. **Validar audiencia (`aud`):** Configura un `OAuth2TokenValidator<Jwt>` personalizado en tu `JwtDecoder` exigiendo `aud.contains("aurora-api")`.
-2. **Mantener tokens de acceso cortos:** Expiración corta (5–15 min) con renovación mediante Refresh Token rotativo.
-3. **Separar scopes mínimos:** `pedidos:read` no debe permitir `pedidos:delete`.
+Más ejemplos, de a un escalón:
 
-#### Conceptos clave
-- **PKCE (Proof Key for Code Exchange):** Extensión obligatoria de OAuth 2.1 que protege el intercambio de código de autorización contra robo en apps móviles y SPAs.
-- **Claim `aud` (Audience):** Identificador de la API destinataria para la cual fue emitido el token JWT.
+**Ejemplo 1 · El cliente app-reparto y el puerto 9000**
 
-</details>
+Spring Boot configura el servidor de autorización con propiedades: un cliente registrado con su id, su secreto, el tipo de permiso y los scopes. `{noop}` significa que el secreto está sin cifrar (solo para practicar; el tema 6 lo saca del archivo).
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+`reparto-auth/src/main/resources/application.yml`
 
-#### Implementación paso a paso
+```yaml
+server:
+  port: 9000
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/java/com/aurora/api/security
+spring:
+  application:
+    name: reparto-auth
+  security:
+    oauth2:
+      authorizationserver:
+        client:
+          app-reparto:
+            registration:
+              client-id: app-reparto
+              client-secret: "{noop}secreto-de-prueba"
+              client-authentication-methods:
+                - client_secret_basic
+              authorization-grant-types:
+                - client_credentials
+              scopes:
+                - pedidos.leer
+                - pedidos.escribir
 ```
 
-**Paso 2 — Escribe `src/main/java/com/aurora/api/security/ValidadorAudienciaJwt.java`** dentro de `~/labs/spring-boot/aurora-api`:
+```salida
+$ ./gradlew bootRun
+2026-12-08T23:14:06.285-05:00  INFO 9347 --- [reparto-auth] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 9000 (http) with context path '/'
+2026-12-08T23:14:06.308-05:00  INFO 9347 --- [reparto-auth] [           main] co.reparto.auth.RepartoAuthApplication   : Started RepartoAuthApplication in 5.136 seconds (process running for 6.111)
+```
 
-```java
-package com.aurora.api.security;
+**Ejemplo 2 · El documento de descubrimiento**
 
-import org.springframework.security.oauth2.core.*;
-import org.springframework.security.oauth2.jwt.Jwt;
+En otra terminal:
 
-public class ValidadorAudienciaJwt implements OAuth2TokenValidator<Jwt> {
-    private final String audienciaEsperada;
-    public ValidadorAudienciaJwt(String audienciaEsperada) { this.audienciaEsperada = audienciaEsperada; }
+```salida
+$ curl -s localhost:9000/.well-known/openid-configuration | python3 -m json.tool | head -15
+{
+    "issuer": "http://localhost:9000",
+    "authorization_endpoint": "http://localhost:9000/oauth2/authorize",
+    "token_endpoint": "http://localhost:9000/oauth2/token",
+    "token_endpoint_auth_methods_supported": [
+        "client_secret_basic",
+        "client_secret_post",
+        "client_secret_jwt",
+        "private_key_jwt",
+        "tls_client_auth",
+        "self_signed_tls_client_auth"
+    ],
+    "jwks_uri": "http://localhost:9000/oauth2/jwks",
+    "userinfo_endpoint": "http://localhost:9000/userinfo",
+    "end_session_endpoint": "http://localhost:9000/connect/logout",
+```
 
-    @Override
-    public OAuth2TokenValidatorResult validate(Jwt jwt) {
-        if (jwt.getAudience().contains(audienciaEsperada)) {
-            return OAuth2TokenValidatorResult.success();
+`issuer` es el nombre oficial del servidor: irá dentro de cada token. `token_endpoint` es donde se piden tokens y `jwks_uri` donde publica sus **llaves públicas** (JWKS), con las que cualquiera verifica la firma de un token. `userinfo_endpoint` es la parte de OpenID Connect.
+
+**Ejemplo 3 · Las llaves públicas**
+
+```salida
+$ curl -s localhost:9000/oauth2/jwks | python3 -m json.tool
+{
+    "keys": [
+        {
+            "kty": "RSA",
+            "e": "AQAB",
+            "kid": "2f90ec12-4f9f-450a-9108-2eb38f734fe4",
+            "n": "pMKyAE9SPvGz850iW6VS64t35GSWUfr43cLQ-PmNQ7cjsJk5FFCjhkUG4HMZsnAiSIjt-vAFo-b3VY6HuM7T0MSJN72KEjBPSv-dd2-eBKe86V7CZYcc7gMrXwZny2n9410No-L2roBfMRMqb5cWIZzxOBErePCEsEr3FEEdfgcK1gi18bPT6OVNjMNWAHbD2FBjK_K18HHYsfRBN7LQR0WWVTvYCpotqMkoWX-u6W4oXYysWI2oTcsV9GVuPsJewsWcJYWZfEEPLudrzqYXXQBbasQ5K-6Mx4fTToKudqwt4SPTl3sj2QMknBiLO0n6kABJy8G8DNSXFm661XNoIQ"
         }
-        return OAuth2TokenValidatorResult.failure(
-            new OAuth2Error("invalid_token", "La audiencia del token no corresponde a " + audienciaEsperada, null)
-        );
-    }
+    ]
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+Una llave RSA con su identificador `kid`. Spring Authorization Server la genera al arrancar (cambia en cada reinicio); en producción se carga una fija. La llave privada nunca sale del servidor.
 
-```bash
-./gradlew compileJava
+### Tema 3: Spring Authorization Server · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** la recepción del edificio ya instalada y funcionando. **Spring Authorization Server** es el proyecto de Spring que implementa el servidor de autorización de OAuth 2.1 y OpenID Connect: recibe las peticiones de token, revisa el cliente y su secreto, y firma un **JWT** (JSON Web Token) con su llave privada.
+
+**Para qué sirve:** Reparto obtiene su propio servidor de tokens sin escribir criptografía a mano. Cada token dice quién lo pidió (`sub`), para qué API sirve, sus scopes, quién lo firmó (`iss`) y cuándo vence (`exp`).
+
+**Cómo se hace:** pides el token con `curl` al `/oauth2/token`, enviando el id y el secreto con `-u` (HTTP Basic) y `grant_type=client_credentials`. Después partes el JWT en sus tres pedazos (encabezado, contenido y firma) y lees el del medio.
+
+#### Ejemplos
+
+```animacion
+sb16-authorization-server
 ```
 
-Combinando este validador con `JwtValidators.createDefaultWithIssuer(issuer)` mediante `DelegatingOAuth2TokenValidator`, rechazas cualquier token destinado a otro servicio.
+Más ejemplos, de a un escalón:
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+**Ejemplo 1 · Pedir un token**
+
+Con `reparto-auth` corriendo:
+
+```salida
+$ curl -s -u app-reparto:secreto-de-prueba -d grant_type=client_credentials -d scope=pedidos.leer localhost:9000/oauth2/token | python3 -m json.tool
+{
+    "access_token": "eyJraWQiOiIyZjkwZWMxMi00ZjlmLTQ1MGEtOTEwOC0yZWIzOGY3MzRmZTQiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJhcHAtcmVwYXJ0byIsImF1ZCI6ImFwcC1yZXBhcnRvIiwibmJmIjoxNzk2Nzg5NjQ4LCJzY29wZSI6WyJwZWRpZG9zLmxlZXIiXSwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo5MDAwIiwiZXhwIjoxNzk2Nzg5OTQ4LCJpYXQiOjE3OTY3ODk2NDgsImp0aSI6ImFhMDZhZmM3LThhOWItNDQ4YS1iNDNjLWQyM2E2ZjczZTkzOCJ9.hGFtLW6ieDcHsekhjGFiuld4PVh3FV3HOe59x46EfcM-jwwRRYbiX1gdQ4IUuiuAkt9eDyytpOlfT7-hx3D5_VumvmTRbBF4cge7ygbkiJHuZghyCKbFx3-EJRTfM65CGL6UCAhJGueraTyNPJ_zhg6alxgxpr9rjEJh4TlnCW1wXSFKE21dsma42wiawI7gJhgOq4-0jVcLvUa-NZAX7-6QAsfm1TDHjf6UiunFRn2jAeSr1Av9rIP3uAEXP2ROBh9ul7Z5YjBfd5sM4VUJFASqkSEAi3mFAB6bk4tV7PmAHHjlN2TfBgS0lA8Q4yvqJ6my3xml_EkHwWqQcmxDow",
+    "scope": "pedidos.leer",
+    "token_type": "Bearer",
+    "expires_in": 299
+}
 ```
 
-> **Trampa común:** Usar `Implicit Flow` (`response_type=token` en la URL) o guardar tokens de acceso en `localStorage` sin protección contra XSS.
+El token es un texto largo en tres partes separadas por puntos. `expires_in: 299`: vence en 5 minutos. `scope` repite lo que pediste.
 
-**Si algo falla:**
-- **Todos los tokens son rechazados con `invalid_token`:** Verifica que el proveedor de identidad esté configurando el claim `aud` exactamente como `"aurora-api"`.
+**Ejemplo 2 · Leer lo que hay adentro del JWT**
 
-#### Ejercicio verificable 2
-¿Qué claim de un JWT confirma que el token fue emitido específicamente para tu API y no para otra aplicación del mismo proveedor?
+Guarda el token en la variable `TOKEN` (pidiendo ahora los dos scopes) y decodifica la parte del medio, que es JSON en Base64:
 
-**Respuesta esperada:** aud (audience)
-
-</details>
-
-### Tema 3: Secretos rotables, cabeceras de endurecimiento y cero credenciales en Git · Intermedio · 40 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- mantener cero contraseñas, claves JWT ni tokens en `application.yml` o historial Git
-- añadir cabeceras de seguridad HTTP (`X-Content-Type-Options`, `Strict-Transport-Security`, `Cache-Control`)
-- automatizar la detección de secretos filtrados en CI antes de cada merge
-
-**Problema real:** Un desarrollador sube una API key de pagos en `application-dev.yml` a un repositorio y en minutos bots automatizados la extraen y generan cargos.
-
-**Modelo mental:** El código en Git es público para cualquiera que tenga acceso al repo o al CI; los secretos entran únicamente en tiempo de ejecución desde Vault, AWS Secrets Manager o variables inyectadas por Kubernetes.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Git["Código + application.yml (solo ${VAR})"] --> CI["CI escanea secretos (gitleaks)"]
-  Vault["Secrets Manager / K8s Secret"] -->|"Inyección en runtime"| Pod["aurora-api (nunca en disco Git)"]
+```salida
+$ TOKEN=$(curl -s -u app-reparto:secreto-de-prueba -d grant_type=client_credentials --data-urlencode "scope=pedidos.leer pedidos.escribir" localhost:9000/oauth2/token | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+$ python3 -c "import sys, base64, json; p = sys.argv[1].split('.')[1]; print(json.dumps(json.loads(base64.urlsafe_b64decode(p + '==')), indent=2))" $TOKEN
+{
+  "sub": "app-reparto",
+  "aud": "app-reparto",
+  "nbf": 1796789648,
+  "scope": [
+    "pedidos.leer",
+    "pedidos.escribir"
+  ],
+  "iss": "http://localhost:9000",
+  "exp": 1796789948,
+  "iat": 1796789648,
+  "jti": "ee75749b-abc7-4e7f-9ee5-8fd1c3e12868"
+}
 ```
 
-1. **Inyectar todo secreto vía `${...}`:** En `application-prod.yml`: `password: ${DB_PASSWORD}` sin valor por defecto.
-2. **Verificar cabeceras seguras por defecto:** Spring Security añade `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Strict-Transport-Security` automáticamente en HTTPS.
-3. **Rotar claves sin caídas:** Soporta dos claves activas (actual + previa) durante la ventana de rotación.
+Cualquiera puede leer un JWT: no es secreto. Lo que no se puede es cambiarlo, porque la firma (tercera parte) ya no coincidiría. `iss` es el `issuer` del tema 2.
 
-#### Conceptos clave
-- **HSTS (`Strict-Transport-Security`):** Cabecera HTTP que obliga al navegador a comunicarse únicamente por HTTPS con tu dominio.
-- **Rotación sin caídas:** Cambio periódico de contraseñas o claves de firma aceptando temporalmente clave nueva y anterior antes de revocar la vieja.
+**Ejemplo 3 · Un secreto equivocado**
 
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p src/main/resources
+```salida
+$ curl -s -u app-reparto:otra-clave -d grant_type=client_credentials -d scope=pedidos.leer localhost:9000/oauth2/token -w "\nHTTP %{http_code}\n"
+{"error":"invalid_client"}
+HTTP 401
 ```
 
-**Paso 2 — Escribe `src/main/resources/application-prod.yml`** dentro de `~/labs/spring-boot/aurora-api`:
+El servidor no dice si falló el id o el secreto: solo `invalid_client` con estado 401.
+
+### Tema 4: La API como resource server (OAuth2 Resource Server) · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** el guardia del piso, que no emite manillas, solo las revisa. Un **resource server** es una API que acepta un **Bearer token** en el encabezado `Authorization` y lo valida: firma, fecha de vencimiento y emisor. **issuer-uri** le dice cuál es el servidor de autorización en el que confía.
+
+**Para qué sirve:** `reparto-api` deja de manejar usuarios y claves: solo confía en los tokens firmados por `reparto-auth`. Con una sola propiedad, Spring Boot descarga las llaves públicas y protege todos los endpoints.
+
+**Cómo se hace:** en `application.yml` de la API pones `spring.security.oauth2.resourceserver.jwt.issuer-uri`, escribes el controlador y lo llamas con y sin token. Con `@AuthenticationPrincipal Jwt` lees el contenido del token dentro de un método.
+
+#### Ejemplos
+
+```animacion
+sb16-resource-server
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Sin token: 401**
+
+`reparto-api/src/main/resources/application.yml`
 
 ```yaml
 spring:
-  datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-  jpa:
-    open-in-view: false
-    hibernate:
-      ddl-auto: validate
+  application:
+    name: reparto-api
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
+```
 
+`reparto-api/src/main/java/co/reparto/api/pedido/PedidoController.java`
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import java.util.Map;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+class PedidoController {
+
+    @GetMapping("/pedidos")
+    List<String> listar() {
+        return List.of("Pedido 1 de Ana Gómez", "Pedido 2 de Luis Peña");
+    }
+
+    @GetMapping("/yo")
+    Map<String, Object> yo(@AuthenticationPrincipal Jwt jwt) {
+        return Map.of("sub", jwt.getSubject(), "scope", jwt.getClaimAsStringList("scope"),
+                "iss", jwt.getIssuer().toString());
+    }
+}
+```
+
+Con `reparto-auth` corriendo en el 9000 y `reparto-api` en el 8080:
+
+```salida
+$ curl -s -i localhost:8080/pedidos | grep -E "HTTP/|WWW-Authenticate"
+HTTP/1.1 401 
+WWW-Authenticate: Bearer resource_metadata="http://localhost:8080/.well-known/oauth-protected-resource"
+```
+
+**401 Unauthorized**: no hay token. El encabezado `WWW-Authenticate: Bearer` le dice al cliente qué tipo de credencial espera.
+
+**Ejemplo 2 · Con token: 200**
+
+```salida
+$ TOKEN=$(curl -s -u app-reparto:secreto-de-prueba -d grant_type=client_credentials --data-urlencode "scope=pedidos.leer" localhost:9000/oauth2/token | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+$ curl -s -H "Authorization: Bearer $TOKEN" localhost:8080/pedidos
+["Pedido 1 de Ana Gómez","Pedido 2 de Luis Peña"]
+$ curl -s -H "Authorization: Bearer $TOKEN" localhost:8080/yo
+{"scope":["pedidos.leer"],"iss":"http://localhost:9000","sub":"app-reparto"}
+```
+
+La API aceptó el token y, en `/yo`, muestra lo que leyó de él: quién lo pidió, sus scopes y quién lo firmó. No le preguntó a `reparto-auth` si el token era válido: lo comprobó con la llave pública que descargó de él.
+
+**Ejemplo 3 · Un token inventado**
+
+```salida
+$ curl -s -i -H "Authorization: Bearer abc.def.ghi" localhost:8080/pedidos | grep -E "HTTP/|WWW-Authenticate"
+HTTP/1.1 401 
+WWW-Authenticate: Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Malformed token", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1", resource_metadata="http://localhost:8080/.well-known/oauth-protected-resource"
+```
+
+Otra vez 401, pero ahora con `error="invalid_token"` y la razón: el texto no es un JWT.
+
+### Tema 5: @PreAuthorize y seguridad por método · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** dentro del piso, algunas puertas piden además una tarjeta especial. **@PreAuthorize** pone una regla sobre un método: antes de ejecutarlo, Spring evalúa una expresión, por ejemplo si el token tiene un scope. Cada scope llega como una **autoridad** con el prefijo `SCOPE_`.
+
+**Para qué sirve:** en Reparto, la app de seguimiento solo puede leer pedidos y la de ventas puede crearlos. Con `@PreAuthorize` cada método declara el permiso que necesita, al lado del código, y un token sin ese scope recibe **403 Forbidden**.
+
+**Cómo se hace:** activas la seguridad por método con `@EnableMethodSecurity` en una clase `@Configuration`, y pones `@PreAuthorize("hasAuthority('SCOPE_pedidos.escribir')")` en el método. Lo pruebas con un token de cada tipo.
+
+#### Ejemplos
+
+```animacion
+sb16-pre-authorize
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un token que solo puede leer**
+
+`reparto-api/src/main/java/co/reparto/api/seguridad/SeguridadConfig.java`
+
+```java
+package co.reparto.api.seguridad;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+
+@Configuration
+@EnableMethodSecurity
+class SeguridadConfig {
+}
+```
+
+`reparto-api/src/main/java/co/reparto/api/pedido/PedidoController.java` <!-- sb16-373 -->
+
+```java
+package co.reparto.api.pedido;
+
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+class PedidoController {
+
+    @GetMapping("/pedidos")
+    @PreAuthorize("hasAuthority('SCOPE_pedidos.leer')")
+    List<String> listar() {
+        return List.of("Pedido 1 de Ana Gómez", "Pedido 2 de Luis Peña");
+    }
+
+    @PostMapping("/pedidos")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('SCOPE_pedidos.escribir')")
+    String crear(@RequestBody String cliente) {
+        return "Pedido creado para " + cliente;
+    }
+
+    @GetMapping("/yo")
+    Map<String, Object> yo(@AuthenticationPrincipal Jwt jwt) {
+        return Map.of("sub", jwt.getSubject(), "scope", jwt.getClaimAsStringList("scope"),
+                "iss", jwt.getIssuer().toString());
+    }
+}
+```
+
+```salida
+$ TOKEN=$(curl -s -u app-reparto:secreto-de-prueba -d grant_type=client_credentials --data-urlencode "scope=pedidos.leer" localhost:9000/oauth2/token | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+$ curl -s -H "Authorization: Bearer $TOKEN" localhost:8080/pedidos
+["Pedido 1 de Ana Gómez","Pedido 2 de Luis Peña"]
+$ curl -s -i -H "Authorization: Bearer $TOKEN" -H "Content-Type: text/plain" -d "Marta Ríos" localhost:8080/pedidos | grep -E "HTTP/|WWW-Authenticate"
+HTTP/1.1 403 
+WWW-Authenticate: Bearer error="insufficient_scope", error_description="The request requires higher privileges than provided by the access token.", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1"
+```
+
+Leer funciona; crear da **403 Forbidden** con `error="insufficient_scope"`. No es 401: la API sabe quién eres, pero no tienes permiso.
+
+**Ejemplo 2 · Un token que también puede escribir**
+
+```salida
+$ TOKEN=$(curl -s -u app-reparto:secreto-de-prueba -d grant_type=client_credentials --data-urlencode "scope=pedidos.leer pedidos.escribir" localhost:9000/oauth2/token | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+$ curl -s -i -H "Authorization: Bearer $TOKEN" -H "Content-Type: text/plain" -d "Marta Ríos" localhost:8080/pedidos | grep -E "HTTP/|Pedido"
+HTTP/1.1 201 
+Pedido creado para Marta Ríos
+```
+
+El mismo cliente pidió los dos scopes y el `POST` respondió **201 Created**.
+
+### Tema 6: Secretos fuera del código (variables de entorno) · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** no pegar la clave del cajero en la tarjeta. Un **secreto** (contraseña, clave de cliente, llave) no va escrito en los archivos del proyecto, porque esos archivos se suben a Git y los lee todo el equipo. Va en una **variable de entorno** del sistema donde corre la aplicación, y el código solo la nombra con `${...}`.
+
+**Para qué sirve:** si `secreto-de-prueba` llega a GitHub, cualquiera puede pedir tokens de `app-reparto`. Con la variable de entorno, cada ambiente (tu computador, pruebas, producción) tiene su propio secreto y cambiarlo no exige tocar el código.
+
+**Cómo se hace:** en el `application.yml` cambias el valor por `${REPARTO_CLIENT_SECRET}`, defines la variable antes de arrancar y compruebas que exista: si falta, Spring deja el texto `${...}` tal cual, sin avisar.
+
+#### Ejemplos
+
+```animacion
+sb16-secretos
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El secreto viene de una variable**
+
+`reparto-auth/src/main/resources/application.yml` <!-- sb16-448 -->
+
+```yaml
 server:
-  forward-headers-strategy: framework
-  error:
-    include-stacktrace: never
-    include-message: never
+  port: 9000
+
+spring:
+  application:
+    name: reparto-auth
+  security:
+    oauth2:
+      authorizationserver:
+        client:
+          app-reparto:
+            registration:
+              client-id: app-reparto
+              client-secret: "{noop}${REPARTO_CLIENT_SECRET}"
+              client-authentication-methods:
+                - client_secret_basic
+              authorization-grant-types:
+                - client_credentials
+              scopes:
+                - pedidos.leer
+                - pedidos.escribir
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-boot/aurora-api`:
+Arranca `reparto-auth` con la variable definida (en Windows PowerShell: `$env:REPARTO_CLIENT_SECRET="..."` antes de `gradlew bootRun`):
 
-```bash
-./gradlew compileJava
+```salida
+$ export REPARTO_CLIENT_SECRET=k7Qm2vX9pLr4Tz8W
+$ ./gradlew bootRun
 ```
 
-`include-stacktrace: never` y `include-message: never` impiden fugas accidentales de detalles internos en respuestas de error de producción.
+Y en la terminal de los `curl`, con la misma variable definida:
 
-**Salida esperada:**
-```text
-Configuración de producción endurecida y libre de secretos en código
+```salida
+$ curl -s -u app-reparto:secreto-de-prueba -d grant_type=client_credentials -d scope=pedidos.leer localhost:9000/oauth2/token -w "\nHTTP %{http_code}\n"
+{"error":"invalid_client"}
+HTTP 401
+
+$ curl -s -u app-reparto:$REPARTO_CLIENT_SECRET -d grant_type=client_credentials -d scope=pedidos.leer localhost:9000/oauth2/token -w "\nHTTP %{http_code}\n" | cut -c1-60
+{"access_token":"eyJraWQiOiI3ZmIxNWQyYi00MWUzLTRlNDAtOTkzNi0
+HTTP 200
 ```
 
-**Trampa común:** Dejar `server.error.include-stacktrace: always` en producción: le entrega al atacante la arquitectura exacta de clases y versiones de librerías.
+El secreto viejo ya no sirve. El nuevo funciona y no aparece en ningún archivo del proyecto.
 
-**Si algo falla:**
-- **El servicio falla al arrancar en `prod` por `${DB_PASSWORD}`:** Es lo esperado (fail-fast); inyecta la variable en el entorno del contenedor/servidor.
+**Ejemplo 2 · El peligro: arrancar sin la variable**
 
-#### Ejercicio verificable 3
-¿Qué dos propiedades bajo `server.error` evitan filtrar stack traces y mensajes internos de excepción en producción?
+Arranca `reparto-auth` en una terminal donde no definiste `REPARTO_CLIENT_SECRET`. Arranca sin errores, y pasa esto:
 
-**Respuesta esperada:** include-stacktrace: never e include-message: never
+```salida
+$ curl -s -u 'app-reparto:${REPARTO_CLIENT_SECRET}' -d grant_type=client_credentials -d scope=pedidos.leer localhost:9000/oauth2/token -w '\nHTTP %{http_code}\n' | cut -c1-60
+{"access_token":"eyJraWQiOiIyZWY5Y2YxMC1mMTMyLTQyZjctODcwMC0
+HTTP 200
+```
 
-</details>
+Como no encontró la variable, Spring dejó el texto `${REPARTO_CLIENT_SECRET}` como secreto, y cualquiera que lea el `application.yml` en Git lo puede usar.
 
-#### Detecta el error
-Un método `@Transactional` captura la excepción `RuntimeException` con `try/catch` sin relanzarla ni marcar rollback, y los cambios parciales quedan guardados. Explica por qué.
+**Ejemplo 3 · Negarse a arrancar sin el secreto**
 
-## Ejercicios propuestos (con solución paso a paso)
+Antes de arrancar Spring, el `main` comprueba que la variable exista:
 
-#### Ejercicio 1 (Nivel 2 · Intermedio)
-Provoca de forma controlada un caso de error o entrada límite relacionado con **Spring Security II: OAuth2/OIDC, @PreAuthorize por recurso y secretos** y corrígelo con una validación explícita.
+`reparto-auth/src/main/java/co/reparto/auth/RepartoAuthApplication.java`
 
-<details>
-<summary>Ver solución paso a paso</summary>
+```java
+package co.reparto.auth;
 
-- **Regla aplicada y por qué (teoría):** Un Resource Server OAuth2/OIDC debe validar firma JWKS, emisor (`iss`), expiración (`exp`) y audiencia (`aud`) para rechazar tokens emitidos para otras aplicaciones.
-- **Paso 1 · Desarrollo paso a paso:** 1. Crea un `Jwt` de prueba con audiencia distinta a `"aurora-api"` y pásalo por `ValidadorAudienciaJwt`.
-2. Comprueba que devuelve `OAuth2TokenValidatorResult.failure(...)` con error `invalid_token`.
-3. Re-ejecuta con audiencia `"aurora-api"` para confirmar validación exitosa.
-- **Comprobación:** Verifica que el token rechazado nunca llega al controlador y devuelve `401 Unauthorized`.
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-</details>
+@SpringBootApplication
+public class RepartoAuthApplication {
 
+	public static void main(String[] args) {
+		if (System.getenv("REPARTO_CLIENT_SECRET") == null) {
+			throw new IllegalStateException("Falta la variable de entorno REPARTO_CLIENT_SECRET");
+		}
+		SpringApplication.run(RepartoAuthApplication.class, args);
+	}
+
+}
+```
+
+```salida
+$ ./gradlew bootRun
+> Task :bootRun FAILED
+Exception in thread "main" java.lang.IllegalStateException: Falta la variable de entorno REPARTO_CLIENT_SECRET
+BUILD FAILED in 1s
+```
+
+Ahora el olvido se nota al instante y con un mensaje claro, en vez de dejar abierta la puerta.
+
+### Tema 7: El error más común: el issuer-uri no coincide · Intermedio · 15 min
+
+#### Explicación
+
+**Qué es:** el guardia espera manillas de «Recepción Torre A» y la tuya dice «Recepción Torre A, entrada norte»: es la misma recepción, pero el texto no es igual y no te deja pasar. El resource server compara el `iss` del token, letra por letra, con su `issuer-uri`. Si no son idénticos, responde 401 con **The iss claim is not valid**.
+
+**Para qué sirve reconocerlo:** en Reparto pasa al escribir `127.0.0.1` en un lado y `localhost` en el otro, o al cambiar de puerto o de dominio en producción. Todo parece bien configurado y aun así cada petición da 401.
+
+**Cómo se hace:** provocas el error poniendo `127.0.0.1` en la API, comparas el `issuer` que anuncia el servidor según cómo lo llames, y lo arreglas fijando el `issuer` en `reparto-auth` y usando exactamente ese valor en la API.
+
+#### Ejemplos
+
+```animacion
+sb16-error-issuer
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · 127.0.0.1 en vez de localhost**
+
+`reparto-api/src/main/resources/application.yml` <!-- sb16-553 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://127.0.0.1:9000
+```
+
+Con las dos aplicaciones reiniciadas (y `REPARTO_CLIENT_SECRET` definida):
+
+```salida
+$ TOKEN=$(curl -s -u app-reparto:$REPARTO_CLIENT_SECRET -d grant_type=client_credentials -d scope=pedidos.leer localhost:9000/oauth2/token | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+$ curl -s -i -H "Authorization: Bearer $TOKEN" localhost:8080/pedidos | grep -E "HTTP/|WWW-Authenticate"
+HTTP/1.1 401 
+WWW-Authenticate: Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: The iss claim is not valid", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1", resource_metadata="http://localhost:8080/.well-known/oauth-protected-resource"
+```
+
+La API arrancó bien, el token es válido y aun así: `The iss claim is not valid`. La causa se ve al preguntar por el `issuer` de dos formas:
+
+```salida
+$ curl -s localhost:9000/.well-known/openid-configuration | python3 -m json.tool | head -2
+{
+    "issuer": "http://localhost:9000",
+$ curl -s 127.0.0.1:9000/.well-known/openid-configuration | python3 -m json.tool | head -2
+{
+    "issuer": "http://127.0.0.1:9000",
+```
+
+Sin un `issuer` fijo, el servidor lo arma con la dirección por la que lo llamaron. El token se pidió por `localhost` y la API confía en `127.0.0.1`: no coinciden.
+
+**Ejemplo 2 · El arreglo: un issuer fijo y el mismo en los dos lados**
+
+`reparto-auth/src/main/resources/application.yml` <!-- sb16-582 -->
+
+```yaml
+server:
+  port: 9000
+
+spring:
+  application:
+    name: reparto-auth
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: http://localhost:9000
+        client:
+          app-reparto:
+            registration:
+              client-id: app-reparto
+              client-secret: "{noop}${REPARTO_CLIENT_SECRET}"
+              client-authentication-methods:
+                - client_secret_basic
+              authorization-grant-types:
+                - client_credentials
+              scopes:
+                - pedidos.leer
+                - pedidos.escribir
+```
+
+`reparto-api/src/main/resources/application.yml` <!-- sb16-609 -->
+
+```yaml
+spring:
+  application:
+    name: reparto-api
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
+```
+
+```salida
+$ TOKEN=$(curl -s -u app-reparto:$REPARTO_CLIENT_SECRET -d grant_type=client_credentials -d scope=pedidos.leer localhost:9000/oauth2/token | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+$ curl -s -i -H "Authorization: Bearer $TOKEN" localhost:8080/pedidos | grep -E "HTTP/|Pedido"
+HTTP/1.1 200 
+["Pedido 1 de Ana Gómez","Pedido 2 de Luis Peña"]
+
+$ curl -s 127.0.0.1:9000/.well-known/openid-configuration | python3 -m json.tool | head -2
+{
+    "issuer": "http://localhost:9000",
+```
+
+Ahora el servidor responde `http://localhost:9000` aunque lo llamen por `127.0.0.1`, y la API usa ese mismo texto: 200. Regla: copia el `issuer-uri` del campo `issuer` del documento de descubrimiento, sin cambiarle nada.
