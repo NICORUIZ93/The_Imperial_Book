@@ -472,37 +472,81 @@
    "id": "6",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 7,
    "topics": [
     {
-     "title": "Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 1,
-      "fragment": "tema-1-circuit-breaker-con-resilience4j-estados-closed-open-y-half-open"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Presupuesto de timeouts (Timeout Budget) y reintentos sin tormentas",
+     "title": "Circuit Breaker con Resilience4j",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 2,
-      "fragment": "tema-2-presupuesto-de-timeouts-timeout-budget-y-reintentos-sin-tormentas"
+      "fragment": "tema-2-circuit-breaker-con-resilience4j"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Aislamiento con Bulkhead y estrategias reales de Fallback",
+     "title": "Fallback",
      "status": "actual",
      "current": {
       "module": "6",
       "order": 3,
-      "fragment": "tema-3-aislamiento-con-bulkhead-y-estrategias-reales-de-fallback"
+      "fragment": "tema-3-fallback"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Retry con espera",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 4,
+      "fragment": "tema-4-retry-con-espera"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "TimeLimiter",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 5,
+      "fragment": "tema-5-timelimiter"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Bulkhead",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 6,
+      "fragment": "tema-6-bulkhead"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: reintentos que tumban al servicio que ya estaba mal",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 7,
+      "fragment": "tema-7-el-error-mas-comun-reintentos-que-tumban-al-servicio-que-ya-estaba-mal"
      },
      "sources": [],
      "courseSources": []
@@ -718,37 +762,70 @@
    "id": "12",
    "kind": "current",
    "title": null,
-   "topicCount": 3,
+   "topicCount": 6,
    "topics": [
     {
-     "title": "Manifiesto Kubernetes completo para un microservicio Spring Boot",
+     "title": "Dónde estamos",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 1,
-      "fragment": "tema-1-manifiesto-kubernetes-completo-para-un-microservicio-spring-boot"
+      "fragment": "tema-1-donde-estamos"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Empaquetado repetible con Helm y separación de entornos",
+     "title": "Una imagen por servicio: el Dockerfile por capas",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 2,
-      "fragment": "tema-2-empaquetado-repetible-con-helm-y-separacion-de-entornos"
+      "fragment": "tema-2-una-imagen-por-servicio-el-dockerfile-por-capas"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Autoescalado HPA y entregas progresivas Canary sin cortes",
+     "title": "Docker Compose con todo el sistema",
      "status": "actual",
      "current": {
       "module": "12",
       "order": 3,
-      "fragment": "tema-3-autoescalado-hpa-y-entregas-progresivas-canary-sin-cortes"
+      "fragment": "tema-3-docker-compose-con-todo-el-sistema"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Variables de entorno por servicio",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 4,
+      "fragment": "tema-4-variables-de-entorno-por-servicio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Healthchecks y depends_on",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 5,
+      "fragment": "tema-5-healthchecks-y-depends-on"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "El error más común: el servicio arranca antes que su base de datos",
+     "status": "actual",
+     "current": {
+      "module": "12",
+      "order": 6,
+      "fragment": "tema-6-el-error-mas-comun-el-servicio-arranca-antes-que-su-base-de-datos"
      },
      "sources": [],
      "courseSources": []

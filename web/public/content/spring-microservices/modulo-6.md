@@ -1,291 +1,1728 @@
-# Módulo 6: Resiliencia con Resilience4j: timeouts, retries y Circuit Breaker
+# Módulo 6: Resiliencia
+
+**Objetivo:** hacer que `pedidos-service` aguante cuando `conductores-service` se cae, falla a ratos o se pone lento: cortar las llamadas con un Circuit Breaker de Resilience4j, responder algo útil con un fallback, reintentar con espera, poner un límite de tiempo con TimeLimiter, limitar las llamadas simultáneas con Bulkhead y reconocer los reintentos que empeoran la caída.
+
+**Para practicar:** el proyecto `reparto-ms` del capítulo 5, con `docker compose up -d` en la raíz. Usa tres terminales en la carpeta `reparto-ms`: una para `./gradlew :conductores-service:bootRun --args='--spring.profiles.active=caos'`, otra para `./gradlew :pedidos-service:bootRun` y otra para los `curl`. Cada vez que cambies un archivo de `pedidos-service`, detén ese servicio con Ctrl+C y vuelve a arrancarlo.
 
 ## Aprende construyendo
 
-### Tema 1: Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN · Intermedio · 50 min
+### Tema 1: Dónde estamos · Básico · 10 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- proteger la llamada `pedidos -> catalogo` con `@CircuitBreaker(name = "catalogo", fallbackMethod = ...)`
-- entender la máquina de estados `CLOSED -> OPEN -> HALF_OPEN` y cuándo abre el circuito
-- evitar que un `catalogo-service` lento agote todos los hilos de `pedidos-service`
-
-**Problema real:** Una degradación en `catalogo-service` provoca un efecto dominó que tumba `pedidos-service` y `gateway-service` en menos de 60 segundos.
-
-**Modelo mental:** Un **Circuit Breaker** es el taco eléctrico de tu casa: mientras todo va bien está cerrado (`CLOSED`); si detecta cortocircuito (>50 % de fallos), se abre (`OPEN`) y corta el paso de inmediato (fail-fast en 1 ms) protegiendo la casa; tras 15 s deja pasar unas pocas pruebas (`HALF_OPEN`) para ver si ya se reparó.
-
-#### Cómo funciona
+Hasta el capítulo 5, `pedidos-service` le pregunta a `conductores-service` por el conductor cada vez que asignas un pedido. Si ese servicio está apagado, la asignación responde 500 y el cliente no sabe qué pasó. En este capítulo pones una capa de **resiliencia** (aguantar las fallas de otros sin caerte tú) entre los dos servicios, con la librería **Resilience4j**. Para practicar agregas a `conductores-service` un interruptor de fallas que solo existe con el perfil `caos`.
 
 ```mermaid
-stateDiagram-v2
-  [*] --> CLOSED
-  CLOSED --> OPEN: tasa fallos >= 50%
-  OPEN --> HALF_OPEN: tras waitDurationInOpenState
-  HALF_OPEN --> CLOSED: pruebas exitosas
-  HALF_OPEN --> OPEN: pruebas siguen fallando
+flowchart LR
+    cli["curl"] --> ped["pedidos-service<br/>:8081"]
+    ped --> rem["ConductoresRemotos<br/>Resilience4j (nuevo)"]
+    rem -->|"GET /conductores/1"| con["conductores-service<br/>:8082"]
+    caos["CaosFilter<br/>perfil caos (nuevo)"] -.-> con
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class rem,caos nuevo
 ```
 
-1. **Añadir `resilience4j-spring-boot3` y `spring-boot-starter-aop`:** Habilita anotaciones y métricas automáticas en Actuator.
-2. **Configurar ventana deslizante en `application.yml`:** `slidingWindowSize: 10`, `failureRateThreshold: 50`, `waitDurationInOpenState: 15s`.
-3. **Ignorar errores `4xx` de negocio:** Un `404` porque el cliente escribió mal un SKU NO significa que `catalogo-service` esté caído; exclúyelo con `ignoreExceptions`.
+#### Ejemplos
 
-#### Conceptos clave
-- **Circuit Breaker:** Patrón de resiliencia que detiene temporalmente llamadas hacia una dependencia degradada para fallar rápido y darle respiro para recuperarse.
-- **Fallo en cascada:** Propagación de la lentitud o caída de un servicio hacia todos los servicios que dependen de él.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+```animacion
+ms06-donde-estamos
 ```
 
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/CatalogoResilienteService.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El punto de partida**
+
+Con los dos servicios del capítulo 5 arrancados, creas un conductor y un pedido, y asignas el conductor al pedido.
+
+```salida
+$ curl -s -X POST localhost:8082/conductores -H "Content-Type: application/json" -d '{"nombre":"Carlos Ruiz","placa":"ABC123"}'
+{"id":1,"nombre":"Carlos Ruiz","placa":"ABC123"}
+
+$ curl -s -X POST localhost:8081/pedidos -H "Content-Type: application/json" -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","conductorId":null,"conductor":null}
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"}
+```
+
+`pedidos-service` consultó el conductor 1 en `conductores-service` y guardó su id en el pedido.
+
+**Ejemplo 2 · El otro servicio se apaga**
+
+Detén `conductores-service` con Ctrl+C y repite la asignación.
+
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"timestamp":"2026-12-09T07:55:09.027Z","status":500,"error":"Internal Server Error","path":"/pedidos/1/conductor/1"} -> HTTP 500 en 0.068184s
+```
+
+En la terminal de `pedidos-service`:
+
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T02:55:09.005-05:00 ERROR 7252 --- [pedidos-service] [o-8081-exec-10] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8082/conductores/1": null] with root cause
+```
+
+Un 500 sin explicación: `pedidos-service` no sabe qué hacer cuando su vecino no contesta.
+
+**Ejemplo 3 · Un interruptor de fallas para practicar**
+
+Dos clases nuevas en `conductores-service`, activas solo con el perfil `caos`. `POST /caos?modo=falla&valor=2` hace que las 2 peticiones siguientes respondan 503; `modo=lento&valor=3000` demora cada respuesta 3 segundos; `modo=normal` lo apaga.
+
+`conductores-service/src/main/java/co/reparto/conductores/caos/CaosFilter.java`
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.conductores.caos;
 
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
-import java.util.Optional;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
 
-@Service
-public class CatalogoResilienteService {
-    private static final Logger log = LoggerFactory.getLogger(CatalogoResilienteService.class);
-    private final CatalogoRestClient cliente;
+/**
+ * Solo para practicar (perfil «caos»): hace que /conductores responda lento o con 503.
+ * El modo se cambia con POST /caos?modo=normal|lento|falla&valor=N.
+ */
+@Component
+@Profile("caos")
+public class CaosFilter extends OncePerRequestFilter {
 
-    public CatalogoResilienteService(CatalogoRestClient cliente) { this.cliente = cliente; }
+    private static final Logger log = LoggerFactory.getLogger(CaosFilter.class);
 
-    @CircuitBreaker(name = "catalogo", fallbackMethod = "fallbackProducto")
-    public Optional<CatalogoRestClient.ProductoCatalogo> obtenerSeguro(String sku) {
-        return cliente.buscarProducto(sku);
+    private final AtomicInteger peticiones = new AtomicInteger();
+    private volatile String modo = "normal";
+    private volatile int valor;
+    private final AtomicInteger fallasPendientes = new AtomicInteger();
+
+    public void cambiar(String modo, int valor) {
+        this.modo = modo;
+        this.valor = valor;
+        this.fallasPendientes.set(valor);
+        this.peticiones.set(0);
     }
 
-    @SuppressWarnings("unused")
-    private Optional<CatalogoRestClient.ProductoCatalogo> fallbackProducto(String sku, Throwable causa) {
-        log.warn("CircuitBreaker activo para catalogo sku={} causa={}", sku, causa.getMessage());
-        return Optional.empty();
+    public String modo() {
+        return modo;
+    }
+
+    public int valor() {
+        return valor;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return !request.getRequestURI().startsWith("/conductores");
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        int n = peticiones.incrementAndGet();
+        String ruta = request.getMethod() + " " + request.getRequestURI();
+        if (modo.equals("lento")) {
+            try {
+                Thread.sleep(valor);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        boolean falla = modo.equals("falla") && (valor == 0 || fallasPendientes.getAndDecrement() > 0);
+        if (falla) {
+            log.info("Petición {}: {} -> 503 (caos)", n, ruta);
+            response.sendError(503, "conductores-service en modo caos");
+            return;
+        }
+        chain.doFilter(request, response);
+        log.info("Petición {}: {} -> {}", n, ruta, response.getStatus());
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`conductores-service/src/main/java/co/reparto/conductores/caos/CaosController.java`
 
-```bash
-./gradlew compileJava
+```java
+package co.reparto.conductores.caos;
+
+import org.springframework.context.annotation.Profile;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@Profile("caos")
+public class CaosController {
+
+    private final CaosFilter caos;
+
+    public CaosController(CaosFilter caos) {
+        this.caos = caos;
+    }
+
+    public record Modo(String modo, int valor) {
+    }
+
+    /** modo=normal | lento (valor = milisegundos) | falla (valor = cuántas peticiones fallan; 0 = todas). */
+    @PostMapping("/caos")
+    public Modo cambiar(@RequestParam String modo, @RequestParam(defaultValue = "0") int valor) {
+        caos.cambiar(modo, valor);
+        return new Modo(caos.modo(), caos.valor());
+    }
+}
 ```
 
-El método `fallbackProducto` recibe exactamente los mismos parámetros que `obtenerSeguro` más `Throwable` al final, permitiendo degradar limpiamente cuando el circuito está `OPEN`.
+Arranca `conductores-service` con el perfil y pídele dos fallas:
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=falla&valor=2'
+{"modo":"falla","valor":2}
+
+$ for i in 1 2 3; do curl -s -o /dev/null -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"; done
+ -> HTTP 500 en 0.064882s
+ -> HTTP 500 en 0.020514s
+ -> HTTP 200 en 0.144647s
 ```
 
-> **Trampa común:** Contabilizar errores `400 Bad Request` o `404 Not Found` como fallos del Circuit Breaker: un cliente enviando SKUs inválidos abriría el circuito bloqueando a todos los usuarios sanos.
+En la terminal de `conductores-service`:
 
-**Si algo falla:**
-- **`NoSuchMethodException` en `fallbackMethod`:** El fallback debe devolver exactamente el mismo tipo (`Optional<ProductoCatalogo>`) y aceptar los mismos parámetros + `Throwable`.
-
-#### Ejercicio verificable 1
-¿Por qué debemos excluir excepciones de negocio (`404 Not Found` / `400 Bad Request`) del conteo de fallos de un Circuit Breaker?
-
-**Respuesta esperada:** Porque son errores del cliente y no indican que el servicio destino esté caído; contarlos abriría el circuito innecesariamente
-
-</details>
-
-### Tema 2: Presupuesto de timeouts (Timeout Budget) y reintentos sin tormentas · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- calcular el presupuesto de timeout de extremo a extremo (`Gateway > Pedidos > Catalogo`)
-- respetar el orden correcto de decoradores Resilience4j (`Retry` envuelve a `CircuitBreaker` o viceversa según estrategia)
-- evitar amplificación de reintentos multiplicando `3 x 3 x 3 = 27` llamadas en cascada
-
-**Problema real:** Cada capa de 3 microservicios configura 3 reintentos sin límite: un pequeño fallo en la capa 3 genera `3 * 3 * 3 = 27x` tráfico simultáneo rematando el servicio.
-
-**Modelo mental:** El **Timeout Budget** es un reloj de ajedrez compartido: el tiempo del servicio externo (`Gateway: 3 s`) siempre debe ser MAYOR que la suma de intentos internos (`Pedidos -> Catalogo: 800 ms x 2 intentos`).
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  GW["Gateway (budget 3.0 s)"] --> Ped["Pedidos (timeout 1.5 s)"]
-  Ped -->|"max 2 intentos x 500ms"| Cat["Catalogo (timeout 500 ms)"]
+```salida
+$ ./gradlew :conductores-service:bootRun --args='--spring.profiles.active=caos'
+2026-12-09T02:55:20.100-05:00  INFO 8488 --- [conductores-service] [io-8082-exec-3] co.reparto.conductores.caos.CaosFilter   : Petición 1: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:55:20.158-05:00  INFO 8488 --- [conductores-service] [io-8082-exec-4] co.reparto.conductores.caos.CaosFilter   : Petición 2: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:55:20.315-05:00  INFO 8488 --- [conductores-service] [io-8082-exec-5] co.reparto.conductores.caos.CaosFilter   : Petición 3: GET /conductores/1 -> 200
 ```
 
-1. **Fijar timeouts decrecientes hacia adentro:** Gateway (3 s) > Pedidos (1.5 s) > Catalogo (500 ms).
-2. **Reintentar solo en el borde más cercano al fallo:** Nunca apiles reintentos automáticos en todas las capas de una cadena.
-3. **Exigir backoff + jitter:** `enableExponentialBackoff: true` + `enableRandomizedWait: true` en `resilience4j.retry`.
+El filtro cuenta cada petición y la escribe en el log: así vas a ver, en todo el capítulo, cuántas llamadas llegan de verdad al otro servicio.
 
-#### Conceptos clave
-- **Timeout Budget:** Asignación decreciente de tiempos máximos a lo largo de una cadena de llamadas para no desperdiciar trabajo después de que el cliente ya canceló.
-- **Retry Storm:** Amplificación exponencial de tráfico producida cuando múltiples capas reintentan simultáneamente contra un servicio degradado.
+#### Comprueba que funciona
 
-</details>
+1. Con los dos servicios arrancados, crea el conductor y el pedido, y ejecuta `curl -s -X PUT localhost:8081/pedidos/1/conductor/1`. Debes ver: `"estado":"ASIGNADO"` y `"conductor":"Carlos Ruiz"`.
+2. Detén `conductores-service` y repite el `curl` con `-w`. Debes ver: `"status":500` y `HTTP 500`.
+3. Arranca `conductores-service` con `--args='--spring.profiles.active=caos'` y ejecuta `curl -s -X POST 'localhost:8082/caos?modo=falla&valor=2'`. Debes ver: `{"modo":"falla","valor":2}`.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**Si no ves eso:** si `/caos` responde 404, arrancaste `conductores-service` sin el perfil `caos`: detenlo y arráncalo con `--args='--spring.profiles.active=caos'`. Si el primer `curl` da `Connection refused`, falta `docker compose up -d` o el servicio todavía está arrancando: espera la línea `Started`.
 
-#### Implementación paso a paso
+### Tema 2: Circuit Breaker con Resilience4j · Intermedio · 25 min
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+#### Explicación
 
-```bash
-mkdir -p pedidos-service/src/main/resources
+**Qué es:** el taco (breaker) de la luz de tu casa salta cuando hay un corto y corta la corriente para que no se queme nada. Un **Circuit Breaker** hace lo mismo con las llamadas a otro servicio. Tiene tres estados: **CLOSED** (cerrado: las llamadas pasan), **OPEN** (abierto: se rechazan sin intentar) y **HALF_OPEN** (medio abierto: deja pasar unas pocas de prueba).
+
+**Para qué sirve:** si `conductores-service` está caído, cada asignación de `pedidos-service` gasta un hilo y tiempo esperando una respuesta que no va a llegar. Con el circuito abierto, la llamada falla en milisegundos, el servicio caído descansa y `pedidos-service` sigue atendiendo lo demás.
+
+**Cómo se hace:** agregas `spring-cloud-starter-circuitbreaker-resilience4j` y `spring-boot-starter-aspectj`, envuelves la llamada en un bean `ConductoresRemotos` con `@CircuitBreaker(name = "conductores")` y configuras la instancia en `application.yml`: tamaño de la ventana, porcentaje de fallas que lo abre y cuánto espera abierto. El estado se consulta en `/actuator/circuitbreakers`.
+
+#### Ejemplos
+
+```animacion
+ms06-circuit-breaker
 ```
 
-**Paso 2 — Escribe `pedidos-service/src/main/resources/application-resiliencia.yml`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El circuito se abre (CLOSED → OPEN)**
+
+Cambian `build.gradle.kts`, `application.yml` y `PedidoService.java` (ahora usa `ConductoresRemotos`); `ConductoresRemotos.java` es nuevo. La anotación funciona porque Spring envuelve el bean en un proxy: por eso va en una clase aparte y no dentro de `PedidoService`.
+
+`pedidos-service/build.gradle.kts`
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+extra["springCloudVersion"] = "2026.0.0"
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-aspectj")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-kafka")
+	implementation("org.springframework.boot:spring-boot-starter-restclient")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	implementation("org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+dependencyManagement {
+	imports {
+		mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+	}
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ConductoresRemotos.java`
+
+```java
+package co.reparto.pedidos.conductor;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.springframework.stereotype.Component;
+
+/** Las llamadas a conductores-service, protegidas con Resilience4j. */
+@Component
+public class ConductoresRemotos {
+
+    private final ConductoresClient conductores;
+
+    public ConductoresRemotos(ConductoresClient conductores) {
+        this.conductores = conductores;
+    }
+
+    @CircuitBreaker(name = "conductores")
+    public Conductor buscar(long id) {
+        return conductores.buscar(id);
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java`
+
+```java
+package co.reparto.pedidos.pedido;
+
+import co.reparto.pedidos.conductor.Conductor;
+import co.reparto.pedidos.conductor.ConductoresRemotos;
+import co.reparto.pedidos.evento.PedidoCreado;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class PedidoService {
+
+    private final PedidoRepository pedidos;
+    private final ConductoresRemotos conductores;
+    private final KafkaTemplate<String, Object> kafka;
+
+    public PedidoService(PedidoRepository pedidos, ConductoresRemotos conductores, KafkaTemplate<String, Object> kafka) {
+        this.pedidos = pedidos;
+        this.conductores = conductores;
+        this.kafka = kafka;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = pedidos.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        kafka.send("pedidos", String.valueOf(pedido.getId()),
+                new PedidoCreado(pedido.getId(), pedido.getCliente(), pedido.getDireccion(), pedido.getValor()));
+        return PedidoRespuesta.desde(pedido, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoRespuesta> listar() {
+        return pedidos.findAll().stream().map(p -> PedidoRespuesta.desde(p, null)).toList();
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = pedidos.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+        Conductor conductor = conductores.buscar(conductorId);
+        pedido.asignar(conductor.id());
+        return PedidoRespuesta.desde(pedido, conductor.nombre());
+    }
+}
+```
+
+`pedidos-service/src/main/resources/application.yml`
 
 ```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: reparto
+    password: reparto
+  jpa:
+    open-in-view: false
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+reparto:
+  conductores-url: http://localhost:8082
+
 resilience4j:
   circuitbreaker:
     instances:
-      catalogo:
-        slidingWindowSize: 10
-        failureRateThreshold: 50
-        waitDurationInOpenState: 15s
-        permittedNumberOfCallsInHalfOpenState: 3
-  retry:
-    instances:
-      catalogo:
-        maxAttempts: 2
-        waitDuration: 200ms
-        enableExponentialBackoff: true
-        enableRandomizedWait: true
+      conductores:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Con `conductores-service` detenido, asigna seis veces seguidas:
 
-```bash
-cat pedidos-service/src/main/resources/application-resiliencia.yml
+```salida
+$ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"; done
+ -> HTTP 500 en 0.235153s
+ -> HTTP 500 en 0.015497s
+ -> HTTP 500 en 0.012618s
+ -> HTTP 500 en 0.017114s
+ -> HTTP 500 en 0.012613s
+ -> HTTP 500 en 0.011407s
 ```
 
-Limitar `maxAttempts: 2` (1 llamada + 1 reintento con jitter) sobre `GET` idempotente recupera microcortes sin multiplicar el tráfico.
+En la terminal de `pedidos-service`, la cuarta y la quinta falla:
 
-**Salida esperada:**
-```text
-Configuración Resilience4j acotada con backoff y jitter
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T03:02:23.886-05:00 ERROR 9396 --- [pedidos-service] [io-8081-exec-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8082/conductores/1": null] with root cause
+2026-12-09T03:02:23.906-05:00 ERROR 9396 --- [pedidos-service] [io-8081-exec-6] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: io.github.resilience4j.circuitbreaker.CallNotPermittedException: CircuitBreaker 'conductores' is OPEN and does not permit further calls] with root cause
 ```
 
-> **Trampa común:** Poner `maxAttempts: 5` con `waitDuration: 3s` en un endpoint síncrono: el usuario espera 15 segundos congelado antes de recibir respuesta.
-
-**Si algo falla:**
-- **El orden de `Retry` y `CircuitBreaker` importa:** Por defecto en Resilience4j `Retry` es externo a `CircuitBreaker`, pero si abres el circuito quieres fallar rápido sin reintentar sobre `CallNotPermittedException` (configura `ignoreExceptions: [io.github.resilience4j.circuitbreaker.CallNotPermittedException]`).
-
-#### Ejercicio verificable 2
-Si `Gateway` tiene un timeout de 2 segundos y `Pedidos -> Catalogo` tiene 3 intentos de 2 segundos cada uno, ¿qué problema ocurre?
-
-**Respuesta esperada:** El Gateway cancela y responde error al cliente a los 2 s mientras Pedidos sigue haciendo trabajo inútil y saturando a Catalogo
-
-</details>
-
-### Tema 3: Aislamiento con Bulkhead y estrategias reales de Fallback · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- aislar llamadas a dependencias lentas con `@Bulkhead` (mamparo estanco) para proteger el resto de endpoints
-- clasificar los 4 fallbacks válidos: caché degradada, valor por defecto seguro, encolado diferido o error rápido `503`
-- saber cuándo NO inventar un fallback falso (nunca inventar un precio ni aprobar un pago a ciegas)
-
-**Problema real:** Un servicio secundario de recomendaciones se vuelve lento y deja sin hilos al endpoint principal de checkout.
-
-**Modelo mental:** Un **Bulkhead** es como los compartimentos estancos de un barco: si entra agua en el compartimento de «recomendaciones» (límite máximo `10` llamadas concurrentes), el resto del barco («checkout y pedidos») sigue navegando intacto.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Req["Tráfico pedidos-service"] --> B1["Bulkhead recomendaciones (maxConcurrentCalls=5)"]
-  Req --> B2["Checkout principal (100% protegido)"]
+```salida
+$ curl -s localhost:8081/actuator/circuitbreakers
+{"circuitBreakers":{"conductores":{"bufferedCalls":4,"failedCalls":4,"failureRate":"100.0%","failureRateThreshold":"50.0%","notPermittedCalls":2,"slowCallRate":"0.0%","slowCallRateThreshold":"100.0%","slowCalls":0,"slowFailedCalls":0,"state":"OPEN"}}}
 ```
 
-1. **Aplicar `@Bulkhead(name = "recomendaciones")`:** Acota cuántas llamadas simultáneas pueden esperar a ese servicio secundario.
-2. **Elegir fallback honesto según criticidad:** Recomendaciones caídas -> lista vacía `[]`. Precio de pago caído -> fallar rápido con `503` (jamás inventar un precio `$0`).
-3. **Emitir métrica cuando se activa un fallback:** Si un fallback es silencioso, puedes pasar días degradado sin enterarte.
+Las cuatro primeras llamadas intentaron conectarse y fallaron: 4 de 4 es más del 50 %, y el circuito pasó a `OPEN`. La quinta y la sexta ni lo intentaron (`notPermittedCalls: 2`): `CallNotPermittedException`.
 
-#### Conceptos clave
-- **Bulkhead:** Patrón que limita la concurrencia o hilos dedicados a una dependencia para contener fallos en un solo compartimento.
-- **Degradación silenciosa:** Error operativo de devolver un fallback sin emitir métricas ni alertas visibles.
+**Ejemplo 2 · El circuito se recupera (OPEN → HALF_OPEN → CLOSED)**
 
-</details>
+Sin cambiar código: arranca `conductores-service`, espera los 10 segundos de `wait-duration-in-open-state` y asigna tres veces.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+```salida
+$ for i in 1 2 3; do curl -s -o /dev/null -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"; done
+ -> HTTP 200 en 0.190771s
+ -> HTTP 200 en 0.021402s
+ -> HTTP 200 en 0.021678s
 
-#### Implementación paso a paso
+$ curl -s localhost:8081/actuator/circuitbreakers
+{"circuitBreakers":{"conductores":{"bufferedCalls":1,"failedCalls":0,"failureRate":"-1.0%","failureRateThreshold":"50.0%","notPermittedCalls":0,"slowCallRate":"-1.0%","slowCallRateThreshold":"100.0%","slowCalls":0,"slowFailedCalls":0,"state":"CLOSED"}}}
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p pedidos-service/src/main/java/com/aurora/pedidos
+$ curl -s localhost:8081/actuator/circuitbreakerevents/conductores/STATE_TRANSITION | python3 -m json.tool | grep stateTransition
+            "stateTransition": "State transition from CLOSED to OPEN",
+            "stateTransition": "State transition from OPEN to HALF_OPEN",
+            "stateTransition": "State transition from HALF_OPEN to CLOSED",
 ```
 
-**Paso 2 — Escribe `pedidos-service/src/main/java/com/aurora/pedidos/RecomendacionesClient.java`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Pasados los 10 segundos, la siguiente llamada encuentra el circuito en `HALF_OPEN`. Las 2 llamadas de prueba (`permitted-number-of-calls-in-half-open-state`) salieron bien y el circuito volvió a `CLOSED`. Si hubieran fallado, habría vuelto a `OPEN` otros 10 segundos.
+
+#### Comprueba que funciona
+
+1. Aplica el ejemplo 1, reinicia `pedidos-service`, detén `conductores-service` y ejecuta el `for` de seis asignaciones. Debes ver: seis líneas `HTTP 500`.
+2. Ejecuta `curl -s localhost:8081/actuator/circuitbreakers`. Debes ver: `"state":"OPEN"` y `"notPermittedCalls":2`.
+3. Arranca `conductores-service`, espera 10 segundos, asigna tres veces y consulta de nuevo `/actuator/circuitbreakers`. Debes ver: tres `HTTP 200` y `"state":"CLOSED"`.
+
+**Si no ves eso:** si el estado sigue en `CLOSED` después de seis fallas, la anotación no se aplicó: falta `spring-boot-starter-aspectj` o `PedidoService` sigue usando `ConductoresClient` directo. Si `/actuator/circuitbreakers` da 404, falta `circuitbreakers` en `management.endpoints.web.exposure.include`. Si a los 10 segundos sigue dando 500, `conductores-service` todavía no terminó de arrancar.
+
+### Tema 3: Fallback · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** cuando en el restaurante se acaba el plato que pediste, el mesero no se queda callado: te ofrece otro o te dice «hoy no hay». Un **fallback** es eso: un método de respaldo que Resilience4j ejecuta cuando la llamada protegida falla o el circuito está abierto, en lugar de dejar salir la excepción.
+
+**Para qué sirve:** al consultar un pedido, el nombre del conductor es un dato de adorno: si no se puede traer, respondes el pedido con `(no disponible)`. Al asignar, en cambio, no puedes inventarte al conductor: respondes un 503 claro en vez de un 500 mudo.
+
+**Cómo se hace:** agregas `fallbackMethod = "..."` a la anotación y escribes un método público con los mismos parámetros más la excepción. Resilience4j elige el fallback cuyo tipo de excepción sea el más específico: así un 404 del otro servicio no se confunde con una caída.
+
+#### Ejemplos
+
+```animacion
+ms06-fallback
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Un respaldo para cada caso**
+
+Cambian `ConductoresRemotos.java`, `PedidoService.java` (método `buscar`) y `PedidoController.java` (`GET /pedidos/{id}`). `build.gradle.kts` y `application.yml` quedan igual que en el tema 2.
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ConductoresRemotos.java` <!-- v2 -->
 
 ```java
-package com.aurora.pedidos;
+package co.reparto.pedidos.conductor;
 
-import io.github.resilience4j.bulkhead.annotation.Bulkhead;
-import java.util.List;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
+/** Las llamadas a conductores-service, protegidas con Resilience4j. */
 @Component
-public class RecomendacionesClient {
-    @Bulkhead(name = "recomendaciones", fallbackMethod = "sinRecomendaciones")
-    public List<String> sugerirSkus(String sku) {
-        return List.of("TAZ-002");
+public class ConductoresRemotos {
+
+    private static final Logger log = LoggerFactory.getLogger(ConductoresRemotos.class);
+
+    private final ConductoresClient conductores;
+
+    public ConductoresRemotos(ConductoresClient conductores) {
+        this.conductores = conductores;
     }
 
-    @SuppressWarnings("unused")
-    private List<String> sinRecomendaciones(String sku, Throwable ex) {
-        return List.of(); // degradación válida: el checkout sigue sin sugerencias
+    @CircuitBreaker(name = "conductores", fallbackMethod = "sinConductores")
+    public Conductor buscar(long id) {
+        return conductores.buscar(id);
+    }
+
+    @CircuitBreaker(name = "conductores", fallbackMethod = "nombreNoDisponible")
+    public String nombre(long id) {
+        return conductores.buscar(id).nombre();
+    }
+
+    public Conductor sinConductores(long id, Throwable error) {
+        log.warn("Fallback: no se pudo consultar el conductor {}: {}", id, error.toString());
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service no responde; intenta de nuevo en unos segundos");
+    }
+
+    public String nombreNoDisponible(long id, Throwable error) {
+        log.warn("Fallback: nombre del conductor {} no disponible: {}", id, error.toString());
+        return "(no disponible)";
     }
 }
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java` <!-- v2 -->
 
-```bash
-./gradlew compileJava
+```java
+package co.reparto.pedidos.pedido;
+
+import co.reparto.pedidos.conductor.Conductor;
+import co.reparto.pedidos.conductor.ConductoresRemotos;
+import co.reparto.pedidos.evento.PedidoCreado;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class PedidoService {
+
+    private final PedidoRepository pedidos;
+    private final ConductoresRemotos conductores;
+    private final KafkaTemplate<String, Object> kafka;
+
+    public PedidoService(PedidoRepository pedidos, ConductoresRemotos conductores, KafkaTemplate<String, Object> kafka) {
+        this.pedidos = pedidos;
+        this.conductores = conductores;
+        this.kafka = kafka;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = pedidos.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        kafka.send("pedidos", String.valueOf(pedido.getId()),
+                new PedidoCreado(pedido.getId(), pedido.getCliente(), pedido.getDireccion(), pedido.getValor()));
+        return PedidoRespuesta.desde(pedido, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoRespuesta> listar() {
+        return pedidos.findAll().stream().map(p -> PedidoRespuesta.desde(p, null)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PedidoRespuesta buscar(long id) {
+        Pedido pedido = pedidos.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+        String conductor = pedido.getConductorId() == null ? null : conductores.nombre(pedido.getConductorId());
+        return PedidoRespuesta.desde(pedido, conductor);
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = pedidos.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+        Conductor conductor = conductores.buscar(conductorId);
+        pedido.asignar(conductor.id());
+        return PedidoRespuesta.desde(pedido, conductor.nombre());
+    }
+}
 ```
 
-Si el servicio de recomendaciones se satura, el Bulkhead rechaza el exceso y devuelve `List.of()` sin afectar jamás la creación de pedidos.
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoController.java`
 
-**Salida esperada:**
-```text
-BUILD SUCCESSFUL
+```java
+package co.reparto.pedidos.pedido;
+
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+    private final PedidoService servicio;
+
+    public PedidoController(PedidoService servicio) {
+        this.servicio = servicio;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public PedidoRespuesta crear(@Valid @RequestBody CrearPedidoRequest datos) {
+        return servicio.crear(datos);
+    }
+
+    @GetMapping
+    public List<PedidoRespuesta> listar() {
+        return servicio.listar();
+    }
+
+    @GetMapping("/{id}")
+    public PedidoRespuesta buscar(@PathVariable long id) {
+        return servicio.buscar(id);
+    }
+
+    @PutMapping("/{id}/conductor/{conductorId}")
+    public PedidoRespuesta asignar(@PathVariable long id, @PathVariable long conductorId) {
+        return servicio.asignar(id, conductorId);
+    }
+}
 ```
 
-**Trampa común:** Devolver un fallback que aprueba una operación crítica (como un pago o validación de fraude) cuando el servicio remoto no respondió.
+Con `conductores-service` detenido:
 
-**Si algo falla:**
-- **`BulkheadFullException` en carga normal:** Mide la concurrencia p95 real antes de ajustar `maxConcurrentCalls`.
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"detail":"conductores-service no responde; intenta de nuevo en unos segundos","status":503,"title":"Service Unavailable"} -> HTTP 503 en 0.269517s
 
-#### Ejercicio verificable 3
-¿Por qué devolver lista vacía `[]` es un buen fallback para recomendaciones, pero devolver `true` sería un error crítico para una verificación antifraude?
+$ curl -s localhost:8081/pedidos/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"(no disponible)"}
+```
 
-**Respuesta esperada:** Porque las recomendaciones son opcionales, mientras aprobar fraude sin verificar compromete la seguridad y las finanzas
+En la terminal de `pedidos-service`:
 
-</details>
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T02:56:31.668-05:00  WARN 13494 --- [pedidos-service] [io-8081-exec-2] c.r.p.conductor.ConductoresRemotos       : Fallback: no se pudo consultar el conductor 1: org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8082/conductores/1": null
+2026-12-09T02:56:31.730-05:00  WARN 13494 --- [pedidos-service] [io-8081-exec-3] c.r.p.conductor.ConductoresRemotos       : Fallback: nombre del conductor 1 no disponible: org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8082/conductores/1": null
+```
 
-#### Detecta el error
-Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
+La asignación responde 503 con un mensaje que el cliente entiende, y la consulta responde 200 con todo lo que sí sabe.
 
+**Ejemplo 2 · El fallback que se traga un 404**
+
+Con `conductores-service` arrancado, asigna un conductor que no existe:
+
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/99 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"detail":"conductores-service no responde; intenta de nuevo en unos segundos","status":503,"title":"Service Unavailable"} -> HTTP 503 en 0.655315s
+```
+
+Mal: el servicio sí respondió (404), pero el fallback general lo convirtió en «no responde». Además, el circuito contó ese 404 como falla. El arreglo son un fallback más específico para `HttpClientErrorException.NotFound` y la lista `ignore-exceptions` del circuito.
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ConductoresRemotos.java` <!-- v3 -->
+
+```java
+package co.reparto.pedidos.conductor;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Las llamadas a conductores-service, protegidas con Resilience4j. */
+@Component
+public class ConductoresRemotos {
+
+    private static final Logger log = LoggerFactory.getLogger(ConductoresRemotos.class);
+
+    private final ConductoresClient conductores;
+
+    public ConductoresRemotos(ConductoresClient conductores) {
+        this.conductores = conductores;
+    }
+
+    @CircuitBreaker(name = "conductores", fallbackMethod = "sinConductores")
+    public Conductor buscar(long id) {
+        return conductores.buscar(id);
+    }
+
+    @CircuitBreaker(name = "conductores", fallbackMethod = "nombreNoDisponible")
+    public String nombre(long id) {
+        return conductores.buscar(id).nombre();
+    }
+
+    public Conductor sinConductores(long id, HttpClientErrorException.NotFound error) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el conductor " + id);
+    }
+
+    public Conductor sinConductores(long id, Throwable error) {
+        log.warn("Fallback: no se pudo consultar el conductor {}: {}", id, error.toString());
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service no responde; intenta de nuevo en unos segundos");
+    }
+
+    public String nombreNoDisponible(long id, Throwable error) {
+        log.warn("Fallback: nombre del conductor {} no disponible: {}", id, error.toString());
+        return "(no disponible)";
+    }
+}
+```
+
+`pedidos-service/src/main/resources/application.yml` <!-- v2 -->
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: reparto
+    password: reparto
+  jpa:
+    open-in-view: false
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+reparto:
+  conductores-url: http://localhost:8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      conductores:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+```
+
+```salida
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/99 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"detail":"No existe el conductor 99","status":404,"title":"Not Found"} -> HTTP 404 en 0.257158s
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"} -> HTTP 200 en 0.083659s
+```
+
+Ahora el 404 llega como 404 y no cuenta para abrir el circuito: los errores 4xx son culpa de quien pregunta, no señal de que el otro servicio esté mal.
+
+#### Comprueba que funciona
+
+1. Aplica el ejemplo 1, reinicia `pedidos-service`, detén `conductores-service` y asigna. Debes ver: `"detail":"conductores-service no responde; intenta de nuevo en unos segundos"` y `HTTP 503`.
+2. Ejecuta `curl -s localhost:8081/pedidos/1`. Debes ver: `"conductor":"(no disponible)"`.
+3. Aplica el ejemplo 2, arranca los dos servicios y asigna el conductor 99. Debes ver: `"detail":"No existe el conductor 99"` y `HTTP 404`.
+
+**Si no ves eso:** si sale un 500, revisa el fallback: debe ser público, llamarse igual que en `fallbackMethod` y recibir los mismos parámetros más la excepción. Si el conductor 99 sigue dando 503, el circuito quedó abierto por las pruebas anteriores: espera 10 segundos o reinicia `pedidos-service`.
+
+### Tema 4: Retry con espera · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** si llamas a alguien y suena ocupado, no te rindes: esperas un momento y marcas otra vez. **Retry** repite una llamada que falló, hasta un número máximo de intentos, esperando un tiempo entre uno y otro. Con **espera exponencial** (exponential backoff) cada pausa es más larga que la anterior.
+
+**Para qué sirve:** muchas fallas duran un instante: un reinicio, un pico de carga, un paquete perdido. Si `conductores-service` responde 503 una vez y medio segundo después ya está bien, reintentar le evita al operador de Reparto un error que no era necesario.
+
+**Cómo se hace:** anotas el método con `@Retry(name = "conductores")` y configuras `max-attempts`, `wait-duration` y `retry-exceptions` (solo errores 5xx y de conexión). Retry envuelve al Circuit Breaker, así que el `fallbackMethod` se muda a `@Retry`: si quedara en el circuito, Retry nunca vería la falla.
+
+#### Ejemplos
+
+```animacion
+ms06-retry
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Tres intentos con medio segundo de espera**
+
+Cambian `ConductoresRemotos.java` (`@Retry` y una línea de log por intento) y `application.yml` (bloque `retry` y los endpoints `retries` y `retryevents`).
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ConductoresRemotos.java` <!-- v4 -->
+
+```java
+package co.reparto.pedidos.conductor;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Las llamadas a conductores-service, protegidas con Resilience4j. */
+@Component
+public class ConductoresRemotos {
+
+    private static final Logger log = LoggerFactory.getLogger(ConductoresRemotos.class);
+
+    private final ConductoresClient conductores;
+
+    public ConductoresRemotos(ConductoresClient conductores) {
+        this.conductores = conductores;
+    }
+
+    @Retry(name = "conductores", fallbackMethod = "sinConductores")
+    @CircuitBreaker(name = "conductores")
+    public Conductor buscar(long id) {
+        log.info("Consultando el conductor {}", id);
+        return conductores.buscar(id);
+    }
+
+    @CircuitBreaker(name = "conductores", fallbackMethod = "nombreNoDisponible")
+    public String nombre(long id) {
+        return conductores.buscar(id).nombre();
+    }
+
+    public Conductor sinConductores(long id, HttpClientErrorException.NotFound error) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el conductor " + id);
+    }
+
+    public Conductor sinConductores(long id, Throwable error) {
+        log.warn("Fallback: no se pudo consultar el conductor {}: {}", id, error.toString());
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service no responde; intenta de nuevo en unos segundos");
+    }
+
+    public String nombreNoDisponible(long id, Throwable error) {
+        log.warn("Fallback: nombre del conductor {} no disponible: {}", id, error.toString());
+        return "(no disponible)";
+    }
+}
+```
+
+`pedidos-service/src/main/resources/application.yml` <!-- v3 -->
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: reparto
+    password: reparto
+  jpa:
+    open-in-view: false
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+reparto:
+  conductores-url: http://localhost:8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      conductores:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  retry:
+    instances:
+      conductores:
+        max-attempts: 3
+        wait-duration: 500ms
+        retry-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents,retries,retryevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+```
+
+Pide dos fallas y asigna una sola vez:
+
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=falla&valor=2'
+{"modo":"falla","valor":2}
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"} -> HTTP 200 en 1.339675s
+```
+
+En la terminal de `pedidos-service`:
+
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T02:57:46.909-05:00  INFO 20727 --- [pedidos-service] [io-8081-exec-2] c.r.p.conductor.ConductoresRemotos       : Consultando el conductor 1
+2026-12-09T02:57:47.549-05:00  INFO 20727 --- [pedidos-service] [io-8081-exec-2] c.r.p.conductor.ConductoresRemotos       : Consultando el conductor 1
+2026-12-09T02:57:48.060-05:00  INFO 20727 --- [pedidos-service] [io-8081-exec-2] c.r.p.conductor.ConductoresRemotos       : Consultando el conductor 1
+```
+
+En la terminal de `conductores-service`:
+
+```salida
+$ ./gradlew :conductores-service:bootRun --args='--spring.profiles.active=caos'
+2026-12-09T02:57:46.992-05:00  INFO 14637 --- [conductores-service] [o-8082-exec-10] co.reparto.conductores.caos.CaosFilter   : Petición 1: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:57:47.554-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-9] co.reparto.conductores.caos.CaosFilter   : Petición 2: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:57:48.070-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-1] co.reparto.conductores.caos.CaosFilter   : Petición 3: GET /conductores/1 -> 200
+```
+
+Un solo `curl`, tres llamadas: dos fallaron, la tercera salió bien y el cliente recibió su 200 sin enterarse, apenas un segundo más tarde.
+
+**Ejemplo 2 · Espera exponencial**
+
+Solo cambia el bloque `retry` de `application.yml`: cuatro intentos y cada espera es el doble de la anterior (0,5 s, 1 s, 2 s).
+
+`pedidos-service/src/main/resources/application.yml` <!-- v4 -->
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: reparto
+    password: reparto
+  jpa:
+    open-in-view: false
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+reparto:
+  conductores-url: http://localhost:8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      conductores:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  retry:
+    instances:
+      conductores:
+        max-attempts: 4
+        wait-duration: 500ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents,retries,retryevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+```
+
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=falla&valor=3'
+{"modo":"falla","valor":3}
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"} -> HTTP 200 en 3.842750s
+```
+
+En la terminal de `conductores-service`:
+
+```salida
+$ ./gradlew :conductores-service:bootRun --args='--spring.profiles.active=caos'
+2026-12-09T02:58:07.087-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-3] co.reparto.conductores.caos.CaosFilter   : Petición 1: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:58:07.628-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-5] co.reparto.conductores.caos.CaosFilter   : Petición 2: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:58:08.640-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-6] co.reparto.conductores.caos.CaosFilter   : Petición 3: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:58:10.661-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-7] co.reparto.conductores.caos.CaosFilter   : Petición 4: GET /conductores/1 -> 200
+```
+
+Mira las horas: entre la petición 1 y la 2 pasa medio segundo; entre la 2 y la 3, un segundo; entre la 3 y la 4, dos. Un servicio que se está recuperando recibe cada vez menos presión.
+
+#### Comprueba que funciona
+
+1. Aplica el ejemplo 1, reinicia `pedidos-service`, ejecuta `curl -s -X POST 'localhost:8082/caos?modo=falla&valor=2'` y asigna una vez. Debes ver: `"estado":"ASIGNADO"` y `HTTP 200`.
+2. Mira la terminal de `conductores-service`. Debes ver: `Petición 1: GET /conductores/1 -> 503 (caos)`, `Petición 2: … -> 503 (caos)` y `Petición 3: … -> 200`.
+3. Aplica el ejemplo 2, reinicia, pide `modo=falla&valor=3` y asigna. Debes ver: `HTTP 200` después de casi 4 segundos y cuatro peticiones en `conductores-service`.
+
+**Si no ves eso:** si llega una sola petición y responde 503, el `fallbackMethod` sigue en `@CircuitBreaker`: muévelo a `@Retry`. Si responde 503 al instante, el circuito quedó abierto por la prueba anterior: reinicia `pedidos-service`. Si no hay reintentos, revisa que las clases de `retry-exceptions` estén bien escritas.
+
+### Tema 5: TimeLimiter · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** cuando pides un domicilio y a los 40 minutos no llega, cancelas y resuelves con otra cosa. **TimeLimiter** le pone ese tope a una operación: si no termina en el tiempo fijado, la corta con una `TimeoutException`. Funciona sobre operaciones asíncronas, que en Java se representan con `CompletableFuture`.
+
+**Para qué sirve:** un servicio lento hace más daño que uno caído, porque cada consulta de un pedido se queda esperando. Con un límite de 1 segundo, `GET /pedidos/1` responde rápido con `(no disponible)` aunque `conductores-service` tarde 3 segundos.
+
+**Cómo se hace:** el método `nombre` pasa a devolver `CompletableFuture<String>` (con `supplyAsync`), lo anotas con `@TimeLimiter(name = "conductores", fallbackMethod = ...)` y configuras `timeout-duration` en `application.yml`. `PedidoService` espera el resultado con `join()`. La asignación sigue protegida por el `read-timeout` de `RestClient` del capítulo 2.
+
+#### Ejemplos
+
+```animacion
+ms06-timelimiter
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Sin límite, la lentitud se contagia**
+
+Con el código del tema 4, pon `conductores-service` en modo lento y consulta el pedido:
+
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=lento&valor=3000'
+{"modo":"lento","valor":3000}
+
+$ curl -s localhost:8081/pedidos/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"} -> HTTP 200 en 3.273857s
+```
+
+`pedidos-service` tardó lo mismo que su vecino: más de 3 segundos para un dato de adorno.
+
+**Ejemplo 2 · Un segundo como máximo**
+
+Cambian `ConductoresRemotos.java` (método `nombre` y su fallback), `PedidoService.java` (`join()`) y `application.yml` (bloque `timelimiter`).
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ConductoresRemotos.java` <!-- v5 -->
+
+```java
+package co.reparto.pedidos.conductor;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+import io.github.resilience4j.timelimiter.annotation.TimeLimiter;
+import java.util.concurrent.CompletableFuture;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Las llamadas a conductores-service, protegidas con Resilience4j. */
+@Component
+public class ConductoresRemotos {
+
+    private static final Logger log = LoggerFactory.getLogger(ConductoresRemotos.class);
+
+    private final ConductoresClient conductores;
+
+    public ConductoresRemotos(ConductoresClient conductores) {
+        this.conductores = conductores;
+    }
+
+    @Retry(name = "conductores", fallbackMethod = "sinConductores")
+    @CircuitBreaker(name = "conductores")
+    public Conductor buscar(long id) {
+        log.info("Consultando el conductor {}", id);
+        return conductores.buscar(id);
+    }
+
+    @TimeLimiter(name = "conductores", fallbackMethod = "nombreNoDisponible")
+    @CircuitBreaker(name = "conductores")
+    public CompletableFuture<String> nombre(long id) {
+        return CompletableFuture.supplyAsync(() -> conductores.buscar(id).nombre());
+    }
+
+    public Conductor sinConductores(long id, HttpClientErrorException.NotFound error) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el conductor " + id);
+    }
+
+    public Conductor sinConductores(long id, Throwable error) {
+        log.warn("Fallback: no se pudo consultar el conductor {}: {}", id, error.toString());
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service no responde; intenta de nuevo en unos segundos");
+    }
+
+    public CompletableFuture<String> nombreNoDisponible(long id, Throwable error) {
+        log.warn("Fallback: nombre del conductor {} no disponible: {}", id, error.toString());
+        return CompletableFuture.completedFuture("(no disponible)");
+    }
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/pedido/PedidoService.java` <!-- v3 -->
+
+```java
+package co.reparto.pedidos.pedido;
+
+import co.reparto.pedidos.conductor.Conductor;
+import co.reparto.pedidos.conductor.ConductoresRemotos;
+import co.reparto.pedidos.evento.PedidoCreado;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class PedidoService {
+
+    private final PedidoRepository pedidos;
+    private final ConductoresRemotos conductores;
+    private final KafkaTemplate<String, Object> kafka;
+
+    public PedidoService(PedidoRepository pedidos, ConductoresRemotos conductores, KafkaTemplate<String, Object> kafka) {
+        this.pedidos = pedidos;
+        this.conductores = conductores;
+        this.kafka = kafka;
+    }
+
+    @Transactional
+    public PedidoRespuesta crear(CrearPedidoRequest datos) {
+        Pedido pedido = pedidos.save(new Pedido(datos.cliente(), datos.direccion(), datos.valor()));
+        kafka.send("pedidos", String.valueOf(pedido.getId()),
+                new PedidoCreado(pedido.getId(), pedido.getCliente(), pedido.getDireccion(), pedido.getValor()));
+        return PedidoRespuesta.desde(pedido, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoRespuesta> listar() {
+        return pedidos.findAll().stream().map(p -> PedidoRespuesta.desde(p, null)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PedidoRespuesta buscar(long id) {
+        Pedido pedido = pedidos.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+        String conductor = pedido.getConductorId() == null ? null : conductores.nombre(pedido.getConductorId()).join();
+        return PedidoRespuesta.desde(pedido, conductor);
+    }
+
+    @Transactional
+    public PedidoRespuesta asignar(long id, long conductorId) {
+        Pedido pedido = pedidos.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el pedido " + id));
+        Conductor conductor = conductores.buscar(conductorId);
+        pedido.asignar(conductor.id());
+        return PedidoRespuesta.desde(pedido, conductor.nombre());
+    }
+}
+```
+
+`pedidos-service/src/main/resources/application.yml` <!-- v5 -->
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: reparto
+    password: reparto
+  jpa:
+    open-in-view: false
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+reparto:
+  conductores-url: http://localhost:8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      conductores:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  retry:
+    instances:
+      conductores:
+        max-attempts: 4
+        wait-duration: 500ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+  timelimiter:
+    instances:
+      conductores:
+        timeout-duration: 1s
+        cancel-running-future: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents,retries,retryevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+```
+
+```salida
+$ curl -s localhost:8081/pedidos/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"(no disponible)"} -> HTTP 200 en 1.303293s
+```
+
+En la terminal de `pedidos-service`:
+
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T02:58:35.326-05:00  WARN 23686 --- [pedidos-service] [pool-3-thread-1] c.r.p.conductor.ConductoresRemotos       : Fallback: nombre del conductor 1 no disponible: java.util.concurrent.TimeoutException: TimeLimiter 'conductores' recorded a timeout exception.
+```
+
+Al segundo, TimeLimiter cortó la espera y el fallback completó la respuesta. `cancel-running-future: true` cancela además la tarea que seguía esperando.
+
+#### Comprueba que funciona
+
+1. Con el código del tema 4, ejecuta `curl -s -X POST 'localhost:8082/caos?modo=lento&valor=3000'` y consulta `localhost:8081/pedidos/1` con `-w`. Debes ver: `"conductor":"Carlos Ruiz"` y un tiempo de más de 3 segundos.
+2. Aplica el ejemplo 2, reinicia `pedidos-service` y repite la consulta. Debes ver: `"conductor":"(no disponible)"` y un tiempo cercano a 1 segundo.
+3. Mira la terminal de `pedidos-service`. Debes ver: `TimeLimiter 'conductores' recorded a timeout exception.`
+
+**Si no ves eso:** si `PedidoService` no compila, falta el `.join()` después de `conductores.nombre(...)`. Si sigue tardando 3 segundos, el nombre de la instancia en `@TimeLimiter` no es `conductores` o no reiniciaste `pedidos-service`. Si responde enseguida con el conductor, el modo lento no está activo: repite el `POST /caos`.
+
+### Tema 6: Bulkhead · Avanzado · 20 min
+
+#### Explicación
+
+**Qué es:** un barco está dividido en compartimentos cerrados (mamparos, *bulkheads*): si uno se inunda, el agua no pasa a los demás y el barco sigue a flote. En software, **Bulkhead** limita cuántas llamadas simultáneas pueden ir a un mismo destino; las que sobran se rechazan de inmediato con `BulkheadFullException`.
+
+**Para qué sirve:** `pedidos-service` tiene un número limitado de hilos. Si `conductores-service` se pone lento y todas las peticiones se quedan esperándolo, tampoco se pueden crear ni listar pedidos. Con un tope de 2 llamadas simultáneas, el resto del servicio sigue libre.
+
+**Cómo se hace:** agregas la dependencia `resilience4j-bulkhead`, anotas `buscar` con `@Bulkhead(name = "conductores")` y configuras `max-concurrent-calls` y `max-wait-duration`. Un fallback específico para `BulkheadFullException` responde «está ocupado», y esa excepción se agrega a `ignore-exceptions` para que un rechazo propio no abra el circuito.
+
+#### Ejemplos
+
+```animacion
+ms06-bulkhead
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Solo dos llamadas a la vez**
+
+Cambian `build.gradle.kts`, `ConductoresRemotos.java` y `application.yml`.
+
+`pedidos-service/build.gradle.kts` <!-- v2 -->
+
+```kotlin
+plugins {
+	java
+	id("org.springframework.boot")
+	id("io.spring.dependency-management")
+}
+
+group = "co.reparto"
+version = "0.0.1-SNAPSHOT"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+extra["springCloudVersion"] = "2026.0.0"
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-aspectj")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-kafka")
+	implementation("org.springframework.boot:spring-boot-starter-restclient")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
+	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.flywaydb:flyway-database-postgresql")
+	implementation("org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j")
+	implementation("io.github.resilience4j:resilience4j-bulkhead")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+dependencyManagement {
+	imports {
+		mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+	}
+}
+
+tasks.withType<Test> {
+	useJUnitPlatform()
+}
+```
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ConductoresRemotos.java` <!-- v6 -->
+
+```java
+package co.reparto.pedidos.conductor;
+
+import io.github.resilience4j.bulkhead.BulkheadFullException;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+import io.github.resilience4j.timelimiter.annotation.TimeLimiter;
+import java.util.concurrent.CompletableFuture;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Las llamadas a conductores-service, protegidas con Resilience4j. */
+@Component
+public class ConductoresRemotos {
+
+    private static final Logger log = LoggerFactory.getLogger(ConductoresRemotos.class);
+
+    private final ConductoresClient conductores;
+
+    public ConductoresRemotos(ConductoresClient conductores) {
+        this.conductores = conductores;
+    }
+
+    @Retry(name = "conductores", fallbackMethod = "sinConductores")
+    @CircuitBreaker(name = "conductores")
+    @Bulkhead(name = "conductores")
+    public Conductor buscar(long id) {
+        log.info("Consultando el conductor {}", id);
+        return conductores.buscar(id);
+    }
+
+    @TimeLimiter(name = "conductores", fallbackMethod = "nombreNoDisponible")
+    @CircuitBreaker(name = "conductores")
+    public CompletableFuture<String> nombre(long id) {
+        return CompletableFuture.supplyAsync(() -> conductores.buscar(id).nombre());
+    }
+
+    public Conductor sinConductores(long id, HttpClientErrorException.NotFound error) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el conductor " + id);
+    }
+
+    public Conductor sinConductores(long id, BulkheadFullException error) {
+        log.warn("Fallback: conductores-service ya tiene 2 consultas en curso; se rechaza el conductor {}", id);
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service está ocupado; intenta de nuevo en unos segundos");
+    }
+
+    public Conductor sinConductores(long id, Throwable error) {
+        log.warn("Fallback: no se pudo consultar el conductor {}: {}", id, error.toString());
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service no responde; intenta de nuevo en unos segundos");
+    }
+
+    public CompletableFuture<String> nombreNoDisponible(long id, Throwable error) {
+        log.warn("Fallback: nombre del conductor {} no disponible: {}", id, error.toString());
+        return CompletableFuture.completedFuture("(no disponible)");
+    }
+}
+```
+
+`pedidos-service/src/main/resources/application.yml` <!-- v6 -->
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: reparto
+    password: reparto
+  jpa:
+    open-in-view: false
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+reparto:
+  conductores-url: http://localhost:8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      conductores:
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        register-health-indicator: true
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+  retry:
+    instances:
+      conductores:
+        max-attempts: 4
+        wait-duration: 500ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+  timelimiter:
+    instances:
+      conductores:
+        timeout-duration: 1s
+        cancel-running-future: true
+  bulkhead:
+    instances:
+      conductores:
+        max-concurrent-calls: 2
+        max-wait-duration: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents,retries,retryevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+```
+
+Con `conductores-service` tardando 2 segundos por respuesta y cuatro pedidos creados, lanza cuatro asignaciones al mismo tiempo (el `&` las deja en segundo plano):
+
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=lento&valor=2000'
+{"modo":"lento","valor":2000}
+
+$ for i in 1 2 3 4; do curl -s -X PUT localhost:8081/pedidos/$i/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n" & done; wait
+{"detail":"conductores-service está ocupado; intenta de nuevo en unos segundos","status":503,"title":"Service Unavailable"} -> HTTP 503 en 0.188886s
+{"detail":"conductores-service está ocupado; intenta de nuevo en unos segundos","status":503,"title":"Service Unavailable"} -> HTTP 503 en 0.185952s
+{"id":3,"cliente":"Cliente 3","direccion":"Calle 3 # 10-20","valor":12000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"} -> HTTP 200 en 2.349424s
+{"id":4,"cliente":"Cliente 4","direccion":"Calle 4 # 10-20","valor":12000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"} -> HTTP 200 en 2.342966s
+
+$ curl -s localhost:8081/actuator/circuitbreakers
+{"circuitBreakers":{"conductores":{"bufferedCalls":2,"failedCalls":0,"failureRate":"-1.0%","failureRateThreshold":"50.0%","notPermittedCalls":0,"slowCallRate":"-1.0%","slowCallRateThreshold":"100.0%","slowCalls":0,"slowFailedCalls":0,"state":"CLOSED"}}}
+```
+
+En la terminal de `pedidos-service`:
+
+```salida
+$ ./gradlew :pedidos-service:bootRun
+2026-12-09T02:58:52.989-05:00  WARN 25060 --- [pedidos-service] [io-8081-exec-5] c.r.p.conductor.ConductoresRemotos       : Fallback: conductores-service ya tiene 2 consultas en curso; se rechaza el conductor 1
+2026-12-09T02:58:52.989-05:00  WARN 25060 --- [pedidos-service] [io-8081-exec-3] c.r.p.conductor.ConductoresRemotos       : Fallback: conductores-service ya tiene 2 consultas en curso; se rechaza el conductor 1
+```
+
+Dos asignaciones entraron y esperaron sus 2 segundos; las otras dos fueron rechazadas en menos de medio segundo, sin ocupar un hilo. El circuito sigue en `CLOSED` con cero fallas: los rechazos del Bulkhead no cuentan.
+
+#### Comprueba que funciona
+
+1. Aplica el ejemplo 1, reinicia `pedidos-service`, crea pedidos hasta tener cuatro y ejecuta `curl -s -X POST 'localhost:8082/caos?modo=lento&valor=2000'`. Debes ver: `{"modo":"lento","valor":2000}`.
+2. Ejecuta el `for` de cuatro asignaciones con `&` y `wait`. Debes ver: dos respuestas con `HTTP 200` y dos con `"detail":"conductores-service está ocupado; intenta de nuevo en unos segundos"` y `HTTP 503`.
+3. Ejecuta `curl -s localhost:8081/actuator/circuitbreakers`. Debes ver: `"failedCalls":0` y `"state":"CLOSED"`.
+
+**Si no ves eso:** si no compila porque no encuentra `BulkheadFullException`, falta `resilience4j-bulkhead` en `build.gradle.kts`. Si las cuatro dan 200, las lanzaste una tras otra: revisa el `&` antes de `done`. Si alguna da 404, ese pedido no existe: créalo con `POST /pedidos`.
+
+### Tema 7: El error más común: reintentos que tumban al servicio que ya estaba mal · Avanzado · 20 min
+
+#### Explicación
+
+**Qué es:** cuando un ascensor se demora, hundir el botón veinte veces no lo hace llegar antes. Con los servicios pasa algo peor: si cada cliente reintenta enseguida y sin límite, un servicio que ya estaba mal recibe varias veces más carga justo cuando menos puede atenderla. Se llama **tormenta de reintentos** (retry storm).
+
+**Para qué sirve:** reconocerla evita convertir una falla corta en una caída larga. Si `conductores-service` falla y `pedidos-service` reintenta cinco veces cada asignación, diez asignaciones se vuelven cincuenta peticiones contra un servicio que no puede con una.
+
+**Cómo se hace:** provocas el error dejando solo `@Retry` con cinco intentos casi sin espera y cuentas las peticiones en el log de `conductores-service`. Lo arreglas con la configuración del tema 6: pocos intentos, espera exponencial, reintentar solo errores 5xx y de conexión, y el Circuit Breaker por dentro para cortar del todo.
+
+#### Ejemplos
+
+```animacion
+ms06-error-reintentos
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El error: cinco intentos seguidos y sin circuito**
+
+Así queda el código cuando alguien «arregla» los 503 subiendo los reintentos y quitando el resto:
+
+`pedidos-service/src/main/java/co/reparto/pedidos/conductor/ConductoresRemotos.java` <!-- v7 -->
+
+```java
+package co.reparto.pedidos.conductor;
+
+import io.github.resilience4j.retry.annotation.Retry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Así NO: reintentos sin espera y sin Circuit Breaker. */
+@Component
+public class ConductoresRemotos {
+
+    private static final Logger log = LoggerFactory.getLogger(ConductoresRemotos.class);
+
+    private final ConductoresClient conductores;
+
+    public ConductoresRemotos(ConductoresClient conductores) {
+        this.conductores = conductores;
+    }
+
+    @Retry(name = "conductores", fallbackMethod = "sinConductores")
+    public Conductor buscar(long id) {
+        log.info("Consultando el conductor {}", id);
+        return conductores.buscar(id);
+    }
+
+    public String nombre(long id) {
+        return conductores.buscar(id).nombre();
+    }
+
+    public Conductor sinConductores(long id, Throwable error) {
+        log.warn("Fallback: no se pudo consultar el conductor {}: {}", id, error.toString());
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "conductores-service no responde; intenta de nuevo en unos segundos");
+    }
+}
+```
+
+`pedidos-service/src/main/resources/application.yml` <!-- v7 -->
+
+```yaml
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos
+    username: reparto
+    password: reparto
+  jpa:
+    open-in-view: false
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8081
+
+reparto:
+  conductores-url: http://localhost:8082
+
+resilience4j:
+  retry:
+    instances:
+      conductores:
+        max-attempts: 5
+        wait-duration: 10ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,circuitbreakerevents,retries,retryevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+```
+
+Con `conductores-service` fallando siempre (`valor=0`), diez asignaciones:
+
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=falla&valor=0'
+{"modo":"falla","valor":0}
+
+$ for i in $(seq 1 10); do curl -s -o /dev/null -X PUT localhost:8081/pedidos/1/conductor/1 -w '%{http_code} '; done; echo
+503 503 503 503 503 503 503 503 503 503 
+```
+
+En la terminal de `conductores-service`, las dos últimas líneas:
+
+```salida
+$ ./gradlew :conductores-service:bootRun --args='--spring.profiles.active=caos'
+2026-12-09T02:59:15.924-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-6] co.reparto.conductores.caos.CaosFilter   : Petición 49: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:59:15.943-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-7] co.reparto.conductores.caos.CaosFilter   : Petición 50: GET /conductores/1 -> 503 (caos)
+```
+
+Diez asignaciones, cincuenta peticiones. El cliente recibió los mismos diez 503 y el servicio enfermo recibió cinco veces más trabajo.
+
+**Ejemplo 2 · El arreglo: pocos intentos, espera y circuito**
+
+Vuelve a dejar `ConductoresRemotos.java` y `application.yml` como en el tema 6 (`build.gradle.kts` no cambió) y repite la prueba:
+
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=falla&valor=0'
+{"modo":"falla","valor":0}
+
+$ for i in $(seq 1 10); do curl -s -o /dev/null -X PUT localhost:8081/pedidos/1/conductor/1 -w '%{http_code} '; done; echo
+503 000 000 000 000 000 000 000 000 000 
+```
+
+En la terminal de `conductores-service`, todo lo que llegó:
+
+```salida
+$ ./gradlew :conductores-service:bootRun --args='--spring.profiles.active=caos'
+2026-12-09T02:59:33.519-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-9] co.reparto.conductores.caos.CaosFilter   : Petición 1: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:59:34.060-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-1] co.reparto.conductores.caos.CaosFilter   : Petición 2: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:59:35.072-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-2] co.reparto.conductores.caos.CaosFilter   : Petición 3: GET /conductores/1 -> 503 (caos)
+2026-12-09T02:59:37.083-05:00  INFO 14637 --- [conductores-service] [io-8082-exec-3] co.reparto.conductores.caos.CaosFilter   : Petición 4: GET /conductores/1 -> 503 (caos)
+```
+
+Y cuando `conductores-service` se recupera, a los 10 segundos todo vuelve solo a la normalidad:
+
+```salida
+$ curl -s -X POST 'localhost:8082/caos?modo=normal'
+{"modo":"normal","valor":0}
+
+$ curl -s -X PUT localhost:8081/pedidos/1/conductor/1 -w " -> HTTP %{http_code} en %{time_total}s\n"
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1,"conductor":"Carlos Ruiz"} -> HTTP 200 en 0.436540s
+```
+
+Solo cuatro peticiones, cada una más espaciada. A la cuarta falla el circuito se abrió y las otras nueve asignaciones respondieron 503 al instante, sin tocar a `conductores-service`: `CallNotPermittedException` no está en `retry-exceptions`, así que no se reintenta.
+
+#### Comprueba que funciona
+
+1. Aplica el ejemplo 1, reinicia `pedidos-service`, ejecuta `curl -s -X POST 'localhost:8082/caos?modo=falla&valor=0'` y el `for` de diez asignaciones. Debes ver: diez veces `503` y, en la terminal de `conductores-service`, `Petición 50: GET /conductores/1 -> 503 (caos)`.
+2. Aplica el arreglo, reinicia `pedidos-service`, repite el `POST /caos` y el `for`. Debes ver: diez veces `503` y, en `conductores-service`, la última línea `Petición 4: GET /conductores/1 -> 503 (caos)`.
+3. Ejecuta `curl -s -X POST 'localhost:8082/caos?modo=normal'`, espera 10 segundos y asigna. Debes ver: `{"modo":"normal","valor":0}` y después `"estado":"ASIGNADO"` con `HTTP 200`.
+
+**Si no ves eso:** si el contador no empieza en 1, no repetiste el `POST /caos` (cada cambio de modo lo reinicia). Si con el arreglo llegan más de cuatro peticiones, `retry-exceptions` quedó vacío y se está reintentando también `CallNotPermittedException`. Si el paso 3 da 503, el circuito sigue abierto: espera los 10 segundos completos.

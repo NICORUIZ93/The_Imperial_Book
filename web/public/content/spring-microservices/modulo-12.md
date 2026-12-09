@@ -1,300 +1,816 @@
-# Módulo 12: Contenedores multi-stage, Kubernetes, Helm y Canary
+# Módulo 12: Contenedores y Docker Compose
+
+**Objetivo:** meter cada servicio de `reparto-ms` en su propia imagen Docker por capas, levantar el sistema entero con un solo `docker compose up -d`, darle a cada contenedor su configuración con variables de entorno y hacer que cada servicio espere a lo que necesita con `healthcheck` y `depends_on`.
+
+**Para practicar:** el proyecto `reparto-ms` del capítulo 11. Todos los comandos se ejecutan desde la carpeta `reparto-ms`. Antes de empezar, cierra los servicios que tengas abiertos con `java -jar` en otras terminales.
 
 ## Aprende construyendo
 
-### Tema 1: Manifiesto Kubernetes completo para un microservicio Spring Boot · Intermedio · 50 min
+### Tema 1: Dónde estamos · Básico · 5 min
 
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
+#### Explicación
 
-#### Objetivos
-Al terminar este tema sabrás:
-- escribir un `Deployment` y `Service` real para `pedidos-service` con `readinessProbe`, `livenessProbe` y `startupProbe`
-- configurar `resources.requests` y `limits` coherentes con `-XX:MaxRAMPercentage=75.0`
-- endurecer el pod con `runAsNonRoot: true` y `readOnlyRootFilesystem: true`
-
-**Problema real:** Al desplegar una nueva versión de `pedidos-service`, durante 15 segundos los usuarios reciben `502 Bad Gateway` porque Kubernetes envió tráfico antes de que Tomcat terminara de arrancar.
-
-**Modelo mental:** `startupProbe` espera pacientemente a que Spring Boot arranque; `readinessProbe` avisa cuándo abrir la puerta al tráfico; y `livenessProbe` detecta si el proceso se quedó congelado y necesita reinicio.
-
-#### Cómo funciona
+Hasta ahora Docker solo corría la infraestructura (las dos bases de datos, Kafka y Redis) y tú abrías una terminal por cada servicio con `java -jar`. Seis terminales, en orden y sin equivocarte. En este capítulo cada servicio pasa a ser un contenedor más del mismo `compose.yaml`: el sistema completo arranca con un comando y se apaga con otro.
 
 ```mermaid
 flowchart LR
-  Pod["Pod pedidos-service"] --> S["startupProbe -> espera arranque JVM"]
-  S --> R["readinessProbe (/actuator/health/readiness) -> recibe tráfico"]
-  S --> L["livenessProbe (/actuator/health/liveness) -> reinicia si se cuelga"]
+    jar["6 archivos .jar<br/>(una terminal cada uno)"] --> img["6 imágenes Docker<br/>(nuevo)"]
+    img --> comp["compose.yaml<br/>10 contenedores (nuevo)"]
+    comp --> salud["healthcheck + depends_on<br/>(nuevo)"]
+    classDef nuevo fill:#fff3bf,stroke:#e8590c,stroke-width:2px,color:#222
+    class img,comp,salud nuevo
 ```
 
-1. **Añadir `startupProbe`:** Evita que `livenessProbe` mate pods Spring Boot antes de que acaben de arrancar.
-2. **Igualar `requests` y `limits` de memoria:** Otorga calidad de servicio predecible y evita expulsiones inesperadas (`OOMKilled`).
-3. **Añadir `preStop` breve + `graceful shutdown`:** Da tiempo a `kube-proxy`/Ingress a sacar el pod de la rotación antes de cerrar conexiones.
+#### Ejemplos
 
-#### Conceptos clave
-- **`startupProbe`:** Sonda inicial que desactiva `liveness` y `readiness` hasta confirmar que el contenedor arrancó por primera vez.
-- **`OOMKilled` (código 137):** Terminación forzada por el kernel cuando el contenedor supera su `limits.memory`.
-
-</details>
-
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p k8s
+```animacion
+ms12-donde-estamos
 ```
 
-**Paso 2 — Escribe `k8s/pedidos-deployment.yaml`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El punto de partida: seis archivos .jar**
+
+Empaqueta todos los servicios con `./gradlew bootJar` y mira lo que quedó:
+
+```salida
+$ ls -1 */build/libs/*.jar
+conductores-service/build/libs/conductores-service-0.0.1-SNAPSHOT.jar
+config-server/build/libs/config-server-0.0.1-SNAPSHOT.jar
+eureka-server/build/libs/eureka-server-0.0.1-SNAPSHOT.jar
+gateway/build/libs/gateway-0.0.1-SNAPSHOT.jar
+notificaciones-service/build/libs/notificaciones-service-0.0.1-SNAPSHOT.jar
+pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar
+```
+
+Cada `.jar` es un servicio completo. Hoy los arrancas a mano; al final del capítulo cada uno vivirá dentro de su imagen y Docker Compose los arrancará por ti.
+
+#### Comprueba que funciona
+
+1. En la carpeta `reparto-ms` ejecuta `./gradlew bootJar`. Debes ver: `BUILD SUCCESSFUL`.
+2. Ejecuta `ls -1 */build/libs/*.jar`. Debes ver: seis líneas, entre ellas `pedidos-service/build/libs/pedidos-service-0.0.1-SNAPSHOT.jar` y `gateway/build/libs/gateway-0.0.1-SNAPSHOT.jar`.
+
+**Si no ves eso:** si `ls` dice que no hay archivos, no estás en la carpeta raíz `reparto-ms` (entra con `cd reparto-ms`) o `bootJar` falló: lee el primer error en rojo. Si `./gradlew` dice `Permission denied`, ejecuta `chmod +x gradlew`.
+
+### Tema 2: Una imagen por servicio: el Dockerfile por capas · Básico · 20 min
+
+#### Explicación
+
+**Qué es:** una **imagen** Docker es como una lonchera cerrada: trae el programa y todo lo que necesita para correr (aquí, Java 25 y el `.jar`). Un **contenedor** es esa lonchera abierta y funcionando. La imagen se arma por **capas** (layers): cada instrucción del `Dockerfile` agrega una, y Docker guarda cada capa para no repetirla.
+
+**Para qué sirve:** sin imagen, quien quiera correr `conductores-service` debe instalar el mismo Java que tú. Con imagen, corre igual en tu computador, en el de tu compañera y en el servidor. Y con capas, cuando cambias una línea de código Docker solo rehace la capa pequeña de tu código, no la de las librerías.
+
+**Cómo se hace:** el `Dockerfile` tiene dos etapas. La primera abre el `.jar` con `java -Djarmode=tools … extract --layers`, que lo separa en librerías y código. La segunda copia primero las librerías (casi nunca cambian) y al final tu código. Construyes con `docker build`.
+
+#### Ejemplos
+
+```animacion
+ms12-imagen
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · La imagen de conductores-service**
+
+Crea este archivo dentro de la carpeta `conductores-service`. Sirve igual para cualquier servicio porque copia «el `.jar` que haya» en `build/libs`.
+
+`conductores-service/Dockerfile`
+
+```dockerfile
+FROM eclipse-temurin:25-jre AS builder
+WORKDIR /builder
+COPY build/libs/*-SNAPSHOT.jar application.jar
+RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
+
+FROM eclipse-temurin:25-jre
+WORKDIR /application
+COPY --from=builder /builder/extracted/dependencies/ ./
+COPY --from=builder /builder/extracted/spring-boot-loader/ ./
+COPY --from=builder /builder/extracted/snapshot-dependencies/ ./
+COPY --from=builder /builder/extracted/application/ ./
+ENTRYPOINT ["java", "-jar", "application.jar"]
+```
+
+```salida
+$ docker build -t reparto/conductores-service:0.0.1 conductores-service
+#5 [builder 1/4] FROM docker.io/library/eclipse-temurin:25-jre@sha256:9d77fb5aea608a432ba5d27f56955e785b8f7f2f646672f702d1c662d4de556c
+#6 [builder 2/4] WORKDIR /builder
+#7 [stage-1 2/6] WORKDIR /application
+#8 [builder 3/4] COPY build/libs/*-SNAPSHOT.jar application.jar
+#9 [builder 4/4] RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
+#10 [stage-1 3/6] COPY --from=builder /builder/extracted/dependencies/ ./
+#11 [stage-1 4/6] COPY --from=builder /builder/extracted/spring-boot-loader/ ./
+#12 [stage-1 5/6] COPY --from=builder /builder/extracted/snapshot-dependencies/ ./
+#13 [stage-1 6/6] COPY --from=builder /builder/extracted/application/ ./
+#14 naming to docker.io/reparto/conductores-service:0.0.1 done
+$ docker image ls reparto/conductores-service
+IMAGE                               ID             DISK USAGE   CONTENT SIZE   EXTRA
+reparto/conductores-service:0.0.1   4e58b088cf21        623MB          187MB        
+```
+
+`naming to …/reparto/conductores-service:0.0.1`: la imagen quedó con ese nombre y la etiqueta `0.0.1`.
+
+**Ejemplo 2 · Mirar las capas**
+
+`docker history` lista las capas de la imagen, de la más nueva a la más vieja:
+
+```salida
+$ docker history --format 'table {{.CreatedBy}}\t{{.Size}}' reparto/conductores-service:0.0.1 | head -7
+CREATED BY                                      SIZE
+ENTRYPOINT ["java" "-jar" "application.jar"]    0B
+COPY /builder/extracted/application/ ./ # bu…   20.5kB
+COPY /builder/extracted/snapshot-dependencie…   4.1kB
+COPY /builder/extracted/spring-boot-loader/ …   4.1kB
+COPY /builder/extracted/dependencies/ ./ # b…   78.4MB
+WORKDIR /application                            8.19kB
+```
+
+Las librerías pesan 78.4 MB y tu código 20.5 kB. Si vuelves a construir sin haber cambiado nada, Docker reutiliza todo:
+
+```salida
+$ docker build -t reparto/conductores-service:0.0.1 conductores-service
+#4 [builder 1/4] FROM docker.io/library/eclipse-temurin:25-jre@sha256:9d77fb5aea608a432ba5d27f56955e785b8f7f2f646672f702d1c662d4de556c
+#6 [stage-1 4/6] COPY --from=builder /builder/extracted/spring-boot-loader/ ./
+#6 CACHED
+#7 [stage-1 3/6] COPY --from=builder /builder/extracted/dependencies/ ./
+#7 CACHED
+#8 [stage-1 2/6] WORKDIR /application
+#8 CACHED
+#9 [builder 2/4] WORKDIR /builder
+#9 CACHED
+#10 [stage-1 5/6] COPY --from=builder /builder/extracted/snapshot-dependencies/ ./
+#10 CACHED
+#11 [builder 4/4] RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
+#11 CACHED
+#12 [builder 3/4] COPY build/libs/*-SNAPSHOT.jar application.jar
+#12 CACHED
+#13 [stage-1 6/6] COPY --from=builder /builder/extracted/application/ ./
+#13 CACHED
+```
+
+`CACHED` en cada paso: no rehízo ninguna capa. Cuando cambies código, solo se rehará la última.
+
+**Ejemplo 3 · Las seis imágenes**
+
+Copia el mismo `Dockerfile` a las otras cinco carpetas (`config-server`, `eureka-server`, `pedidos-service`, `notificaciones-service` y `gateway`) y construye todas:
+
+```salida
+$ for s in config-server eureka-server conductores-service pedidos-service notificaciones-service gateway; do docker build -q -t reparto/$s:0.0.1 $s; done
+sha256:25f0bbeec932e160764b5cb86e4724ff681cf021b68aaa0cfda314a2e008f570
+sha256:767f6c3dde0cb38873349e0b190248261579d308f2c71dada72dc7a9b6fc686b
+sha256:fe74da3f38b32b53e828802611199398bd57ab0c8e8a7a3cffa6fca3dea9a164
+sha256:7a8862cc0c0f0e0a4b53adf1305ac18c91feafa5dee0ba4379644f1360f54185
+sha256:b68d73db853d913045aaf7b67dd4d2801e323316608a0953c662c81f2192b50a
+sha256:a417576e8858bbb940c3a06e48a983a228dbebac2d8484a6c79a33a8563ba99d
+$ docker image ls --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}' 'reparto/*'
+REPOSITORY                       TAG       SIZE
+reparto/conductores-service      0.0.1     623MB
+reparto/config-server            0.0.1     552MB
+reparto/eureka-server            0.0.1     584MB
+reparto/gateway                  0.0.1     608MB
+reparto/notificaciones-service   0.0.1     603MB
+reparto/pedidos-service          0.0.1     667MB
+```
+
+Todas parten de `eclipse-temurin:25-jre`; esa base (unos 480 MB) se guarda una sola vez en disco y la comparten las seis.
+
+#### Comprueba que funciona
+
+1. Guarda `conductores-service/Dockerfile` y ejecuta `docker build -t reparto/conductores-service:0.0.1 conductores-service`. Debes ver: una línea que termina en `naming to docker.io/reparto/conductores-service:0.0.1 done`.
+2. Ejecuta el mismo `docker build` otra vez. Debes ver: `CACHED` debajo de cada paso `COPY`.
+3. Copia el `Dockerfile` a las otras cinco carpetas, construye con el `for` del ejemplo 3 y ejecuta `docker image ls 'reparto/*'`. Debes ver: seis imágenes con la etiqueta `0.0.1`.
+
+**Si no ves eso:** si el paso `COPY build/libs/*-SNAPSHOT.jar` falla, falta el `.jar` de ese servicio: ejecuta `./gradlew bootJar`. Si `docker build` no logra conectarse a Docker, está apagado: ábrelo y repite.
+
+### Tema 3: Docker Compose con todo el sistema · Intermedio · 25 min
+
+#### Explicación
+
+**Qué es:** **Docker Compose** es la lista de invitados de una fiesta: un archivo, `compose.yaml`, que dice qué contenedores hay, con qué imagen, en qué puerto y qué necesita cada uno. Cada entrada de `services` es un contenedor, y su nombre (`kafka`, `pedidos-service`) también es su dirección dentro de la red que Compose crea.
+
+**Para qué sirve:** `reparto-ms` ya son diez piezas: dos bases de datos, Kafka, Redis, el servidor de configuración, Eureka, tres servicios y el gateway. Arrancarlas a mano en orden es lento y fácil de dañar. Con Compose, cualquiera clona el repositorio, ejecuta un comando y tiene el sistema completo.
+
+**Cómo se hace:** agregas los seis servicios a `compose.yaml` con `build` (la carpeta de su `Dockerfile`), `image`, `ports`, `environment` y `depends_on`. Kafka recibe un segundo *listener* (`DOCKER://kafka:19092`) para que lo encuentren los otros contenedores. Arrancas con `docker compose up -d`.
+
+#### Ejemplos
+
+```animacion
+ms12-compose
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Diez contenedores con un comando**
+
+`compose.yaml` crece: los cuatro primeros servicios ya estaban (Kafka cambia) y los seis últimos son nuevos. El `volumes` de `config-server` le presta la carpeta `config` del proyecto.
+
+`compose.yaml`
 
 ```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: pedidos-service
-spec:
-  replicas: 2
-  selector:
-    matchLabels: { app: pedidos-service }
-  template:
-    metadata:
-      labels: { app: pedidos-service }
-    spec:
-      terminationGracePeriodSeconds: 35
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 10001
-      containers:
-        - name: pedidos
-          image: aurora-pedidos:1.0.0
-          ports: [{ containerPort: 8082 }]
-          env:
-            - name: JAVA_TOOL_OPTIONS
-              value: "-XX:MaxRAMPercentage=75.0"
-          resources:
-            requests: { cpu: "250m", memory: "512Mi" }
-            limits:   { cpu: "1000m", memory: "512Mi" }
-          startupProbe:
-            httpGet: { path: /actuator/health/liveness, port: 8082 }
-            failureThreshold: 30
-            periodSeconds: 2
-          readinessProbe:
-            httpGet: { path: /actuator/health/readiness, port: 8082 }
-            periodSeconds: 5
-          livenessProbe:
-            httpGet: { path: /actuator/health/liveness, port: 8082 }
-            periodSeconds: 10
+services:
+  postgres-pedidos:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=pedidos'
+      - 'POSTGRES_USER=pedidos'
+      - 'POSTGRES_PASSWORD=pedidos'
+    ports:
+      - '5433:5432'
+  postgres-conductores:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=conductores'
+      - 'POSTGRES_USER=conductores'
+      - 'POSTGRES_PASSWORD=conductores'
+    ports:
+      - '5434:5432'
+  kafka:
+    image: 'apache/kafka:4.1.1'
+    ports:
+      - '9092:9092'
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: HOST://:9092,DOCKER://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,DOCKER://kafka:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,DOCKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+  redis:
+    image: 'redis:8-alpine'
+    ports:
+      - '6379:6379'
+  config-server:
+    build: ./config-server
+    image: 'reparto/config-server:0.0.1'
+    ports:
+      - '8888:8888'
+    volumes:
+      - './config:/application/config:ro'
+  eureka-server:
+    build: ./eureka-server
+    image: 'reparto/eureka-server:0.0.1'
+    ports:
+      - '8761:8761'
+  conductores-service:
+    build: ./conductores-service
+    image: 'reparto/conductores-service:0.0.1'
+    ports:
+      - '8082:8082'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-conductores:5432/conductores
+    depends_on:
+      - config-server
+      - eureka-server
+      - postgres-conductores
+  pedidos-service:
+    build: ./pedidos-service
+    image: 'reparto/pedidos-service:0.0.1'
+    ports:
+      - '8081:8081'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-pedidos:5432/pedidos
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    depends_on:
+      - config-server
+      - eureka-server
+      - postgres-pedidos
+      - kafka
+  notificaciones-service:
+    build: ./notificaciones-service
+    image: 'reparto/notificaciones-service:0.0.1'
+    ports:
+      - '8083:8083'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    depends_on:
+      - config-server
+      - eureka-server
+      - kafka
+  gateway:
+    build: ./gateway
+    image: 'reparto/gateway:0.0.1'
+    ports:
+      - '8080:8080'
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATA_REDIS_HOST: redis
+    depends_on:
+      - eureka-server
+      - redis
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
-
-```bash
-kubectl apply --dry-run=client -f k8s/pedidos-deployment.yaml
+```salida
+$ docker compose up -d
+ Network reparto-ms_default Created 
+ Container reparto-ms-config-server-1 Started 
+ Container reparto-ms-eureka-server-1 Started 
+ Container reparto-ms-kafka-1 Started 
+ Container reparto-ms-postgres-conductores-1 Started 
+ Container reparto-ms-conductores-service-1 Started 
+ Container reparto-ms-postgres-pedidos-1 Started 
+ Container reparto-ms-redis-1 Started 
+ Container reparto-ms-notificaciones-service-1 Started 
+ Container reparto-ms-pedidos-service-1 Started 
+ Container reparto-ms-gateway-1 Started 
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
+SERVICE                  STATUS         PORTS
+conductores-service      Up 3 minutes   0.0.0.0:8082->8082/tcp
+config-server            Up 3 minutes   0.0.0.0:8888->8888/tcp
+eureka-server            Up 3 minutes   0.0.0.0:8761->8761/tcp
+gateway                  Up 2 minutes   0.0.0.0:8080->8080/tcp
+kafka                    Up 3 minutes   0.0.0.0:9092->9092/tcp
+notificaciones-service   Up 3 minutes   0.0.0.0:8083->8083/tcp
+pedidos-service          Up 2 minutes   0.0.0.0:8081->8081/tcp
+postgres-conductores     Up 3 minutes   0.0.0.0:5434->5432/tcp
+postgres-pedidos         Up 3 minutes   0.0.0.0:5433->5432/tcp
+redis                    Up 3 minutes   0.0.0.0:6379->6379/tcp
 ```
 
-Fíjate en la coherencia: `memory: 512Mi` + `MaxRAMPercentage=75.0` deja ~384 MiB para Heap y ~128 MiB para Metaspace/Stacks, evitando `OOMKilled`; `terminationGracePeriodSeconds: 35` cubre holgadamente el `graceful shutdown` de 30 s.
+Los diez dicen `Up`. Dale un minuto al sistema: cada servicio tarda en registrarse en Eureka.
 
-**Salida esperada:**
-```text
-deployment.apps/pedidos-service configured (dry run)
+**Ejemplo 2 · El flujo completo, por el gateway**
+
+Pregúntale a Eureka quién se registró y recorre el flujo: crear un conductor, crear un pedido, asignarlo y entregarlo.
+
+```salida
+$ curl -s -H 'Accept: application/json' localhost:8761/eureka/apps | grep -o '"app":"[A-Z-]*"'
+"app":"NOTIFICACIONES-SERVICE"
+"app":"GATEWAY"
+"app":"CONDUCTORES-SERVICE"
+"app":"PEDIDOS-SERVICE"
+$ curl -s -X POST localhost:8082/conductores -H 'Content-Type: application/json' -d '{"nombre":"Carlos Ruiz","placa":"ABC123"}'
+{"id":1,"nombre":"Carlos Ruiz","placa":"ABC123"}
+$ curl -s -X POST localhost:8080/api/pedidos -H 'Content-Type: application/json' -d '{"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000}'
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"CREADO","conductorId":null}
+$ curl -s -X PUT localhost:8080/api/pedidos/1/conductor/1
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ASIGNADO","conductorId":1}
+$ curl -s -X PUT localhost:8080/api/pedidos/1/entrega
+{"id":1,"cliente":"Ana Gómez","direccion":"Calle 80 # 15-20","valor":18000,"estado":"ENTREGADO","conductorId":1}
 ```
 
-> **Trampa común:** Poner `image: aurora-pedidos:latest` en Kubernetes: hace imposible saber qué versión corre o hacer un rollback fiable.
+El pedido pasó por el gateway, `pedidos-service` consultó a `conductores-service` y publicó dos eventos en Kafka. `notificaciones-service` los recibió:
 
-**Si algo falla:**
-- **Pod entra en `CrashLoopBackOff` por `OOMKilled`:** Sube `limits.memory` o baja `-XX:MaxRAMPercentage` (por ejemplo a `70.0`).
-
-#### Ejercicio verificable 1
-¿Por qué es importante incluir `startupProbe` en un `Deployment` de Spring Boot en Kubernetes?
-
-**Respuesta esperada:** Para evitar que livenessProbe reinicie prematuramente el pod mientras Spring Boot aún está arrancando
-
-</details>
-
-### Tema 2: Empaquetado repetible con Helm y separación de entornos · Intermedio · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- evitar copiar y pegar YAML entre `dev`, `staging` y `prod` usando un chart Helm parametrizado
-- separar `values.yaml` base de `values-prod.yaml` (réplicas, recursos, hosts)
-- validar el YAML generado antes de aplicar con `helm template` y `helm upgrade --atomic`
-
-**Problema real:** Un ingeniero copia el `Deployment` de `dev` a `prod` y olvida cambiar `replicas: 1` y el nivel de log `DEBUG`.
-
-**Modelo mental:** Un **Helm Chart** es una plantilla de microservicio (`templates/`) combinada con un archivo corto de parámetros por entorno (`values-prod.yaml`): un solo molde para toda la flota.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Chart["Chart aurora-service (templates/)"] --> Merge["helm upgrade --atomic"]
-  Val["values-prod.yaml (replicas=3, tag=1.2.0)"] --> Merge
-  Merge --> K8s["Despliegue en Kubernetes (rollback automático si falla)"]
+```salida
+$ docker compose logs notificaciones-service | grep -i pedido | tail -3
+notificaciones-service-1  | 2026-12-09T08:53:02.825Z  INFO 1 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso a Ana Gómez: recibimos tu pedido 1 para Calle 80 # 15-20
+notificaciones-service-1  | 2026-12-09T08:53:08.876Z  INFO 1 --- [notificaciones-service] [ntainer#0-0-C-1] c.r.n.NotificacionesListener             : Aviso: el pedido 1 fue entregado por el conductor 1
 ```
 
-1. **Parametrizar tag inmutable:** `--set image.tag=$GIT_SHA` asegura trazabilidad exacta al commit.
-2. **Usar `helm upgrade --install --atomic`:** Si los nuevos pods no pasan `readinessProbe`, Helm hace rollback automático a la versión anterior sana.
-3. **Auditar con `helm template` en CI:** Permite pasar linters como `kubeconform` o `conftest` antes de tocar el clúster.
+Nada de esto corre en tu computador directamente: todo son contenedores hablándose por sus nombres.
 
-#### Conceptos clave
-- **Helm Chart:** Paquete de plantillas Kubernetes parametrizables con historial de releases y rollback integrado.
-- **`helm upgrade --atomic`:** Despliegue Helm que revierte automáticamente a la release previa si la actualización no llega a estado saludable dentro del timeout.
+#### Comprueba que funciona
 
-</details>
+1. Guarda `compose.yaml` y ejecuta `docker compose up -d`. Debes ver: diez líneas `Container reparto-ms-…-1 Started`.
+2. Espera un minuto y ejecuta `curl -s -H 'Accept: application/json' localhost:8761/eureka/apps | grep -o '"app":"[A-Z-]*"'`. Debes ver: cuatro líneas, entre ellas `"app":"PEDIDOS-SERVICE"` y `"app":"GATEWAY"`.
+3. Crea el conductor y el pedido del ejemplo 2 y asígnalo. Debes ver: `"estado":"ASIGNADO","conductorId":1`.
+4. Ejecuta `docker compose logs notificaciones-service | grep -i pedido | tail -3`. Debes ver: `Aviso a Ana Gómez: recibimos tu pedido 1 para Calle 80 # 15-20`.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
+**Si no ves eso:** si `up` se queja de que un puerto ya está ocupado, todavía tienes un servicio abierto con `java -jar`: ciérralo. Si el gateway responde `503`, el servicio aún no aparece en Eureka: espera 30 segundos y repite. Si un contenedor dice `Exited`, mira por qué con `docker compose logs <servicio>`.
 
-#### Implementación paso a paso
+### Tema 4: Variables de entorno por servicio · Intermedio · 15 min
 
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
+#### Explicación
 
-```bash
-mkdir -p helm/pedidos
+**Qué es:** una **variable de entorno** es una nota pegada en la puerta del contenedor: un dato que el programa lee al arrancar. Spring Boot las convierte en propiedades con una regla fija (el *relaxed binding*): mayúsculas y guiones bajos en lugar de puntos y guiones. `SPRING_DATASOURCE_URL` reemplaza a `spring.datasource.url`.
+
+**Para qué sirve:** en `application.yml` la base de datos está en `localhost:5434`. Dentro de un contenedor, `localhost` es el propio contenedor, y ahí no hay ninguna base. Con variables, la misma imagen sirve en tu computador, en Compose y en producción: solo cambian las notas de la puerta, no el `.jar`.
+
+**Cómo se hace:** en el bloque `environment` de cada servicio pones las direcciones con nombres de Compose: `postgres-conductores:5432`, `kafka:19092`, `config-server:8888`, `eureka-server:8761`. Lo compruebas con `docker compose exec <servicio> env` y en el log de arranque.
+
+#### Ejemplos
+
+```animacion
+ms12-variables
 ```
 
-**Paso 2 — Escribe `helm/pedidos/values-prod.yaml`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · Qué variables recibió pedidos-service**
+
+`compose.yaml` queda igual que en el tema 3. Mira las variables dentro del contenedor y a qué base se conectó:
+
+```salida
+$ docker compose exec pedidos-service env | grep -E '^(SPRING|EUREKA)_' | sort
+EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-pedidos:5432/pedidos
+SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:19092
+$ docker compose logs pedidos-service | grep 'Database: jdbc'
+pedidos-service-1  | 2026-12-09T08:51:12.115Z  INFO 1 --- [pedidos-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://postgres-pedidos:5432/pedidos (PostgreSQL 17.12)
+```
+
+El `application.yml` del `.jar` sigue diciendo `localhost:5433`, pero ganó la variable: Flyway se conectó a `postgres-pedidos:5432`.
+
+**Ejemplo 2 · Sin la variable, localhost no es lo que crees**
+
+Borra la línea `SPRING_DATASOURCE_URL` de `conductores-service`. El bloque queda así (lo demás de `compose.yaml` no cambia):
+
+`compose.yaml`
 
 ```yaml
-replicaCount: 3
-image:
-  repository: ghcr.io/aurora/pedidos-service
-  tag: "1.0.0"
-resources:
-  requests: { cpu: "500m", memory: "768Mi" }
-  limits:   { cpu: "1500m", memory: "768Mi" }
-autoscaling:
-  enabled: true
-  minReplicas: 3
-  maxReplicas: 10
-  targetCPUUtilizationPercentage: 70
+services:
+  conductores-service:
+    build: ./conductores-service
+    image: 'reparto/conductores-service:0.0.1'
+    ports:
+      - '8082:8082'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      postgres-conductores:
+        condition: service_healthy
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
-
-```bash
-cat helm/pedidos/values-prod.yaml
+```salida
+$ docker compose up -d conductores-service
+ Container reparto-ms-conductores-service-1 Recreate 
+ Container reparto-ms-conductores-service-1 Recreated 
+ Container reparto-ms-conductores-service-1 Starting 
+ Container reparto-ms-conductores-service-1 Started 
+$ docker compose ps -a conductores-service --format 'table {{.Service}}\t{{.Status}}'
+SERVICE               STATUS
+conductores-service   Exited (1) 14 seconds ago
+$ docker compose logs conductores-service | grep 'Caused by' | tail -2
+conductores-service-1  | Caused by: org.postgresql.util.PSQLException: Connection to localhost:5434 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+conductores-service-1  | Caused by: java.net.ConnectException: Connection refused (connect failed)
 ```
 
-Todas las diferencias de producción (3 réplicas mínimas, HPA hasta 10, tag inmutable `1.0.0`) viven en 12 líneas limpias.
+`Connection to localhost:5434 refused`: el servicio buscó la base dentro de su propio contenedor. Devuelve la línea `SPRING_DATASOURCE_URL` a su sitio antes de seguir.
 
-**Salida esperada:**
-```text
-Archivo values-prod.yaml parametrizado y listo para helm upgrade --atomic
+#### Comprueba que funciona
+
+1. Ejecuta `docker compose exec pedidos-service env | grep -E '^(SPRING|EUREKA)_' | sort`. Debes ver: cuatro variables, entre ellas `SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:19092`.
+2. Ejecuta `docker compose logs pedidos-service | grep 'Database: jdbc'`. Debes ver: `Database: jdbc:postgresql://postgres-pedidos:5432/pedidos`.
+3. Borra `SPRING_DATASOURCE_URL` de `conductores-service`, ejecuta `docker compose up -d conductores-service` y, medio minuto después, `docker compose logs conductores-service | grep 'Caused by' | tail -2`. Debes ver: `Connection to localhost:5434 refused`. Devuelve la línea y repite el `up`: el servicio vuelve a quedar `Up`.
+
+**Si no ves eso:** si `exec` dice que el servicio no está corriendo, el contenedor se cayó: mira `docker compose logs pedidos-service`. Si la variable no aparece, quedó mal sangrada en `compose.yaml`: debe ir debajo de `environment:`, con dos espacios más.
+
+### Tema 5: Healthchecks y depends_on · Intermedio · 20 min
+
+#### Explicación
+
+**Qué es:** un **healthcheck** es el enfermero que pasa cada cinco segundos y pregunta «¿ya puedes atender?»: un comando que Docker ejecuta dentro del contenedor para marcarlo `healthy`. **`depends_on`** dice de quién depende un servicio, y con `condition: service_healthy` lo hace esperar hasta que ese otro esté sano.
+
+**Para qué sirve:** en el tema 3 todos arrancaron a la vez. `pedidos-service` le pidió su configuración a `config-server` cuando este aún no atendía; como la importación es `optional:`, siguió sin ella y nadie lo notó: `/actuator/info` responde 404. Un contenedor «encendido» no es un contenedor «listo».
+
+**Cómo se hace:** a las bases les pones `pg_isready`; a Kafka, `config-server` y `eureka-server`, una prueba de que su puerto ya abre (`bash -c '</dev/tcp/localhost/8888'`, porque la imagen no trae `curl`). En los servicios cambias la lista de `depends_on` por `condition: service_healthy`.
+
+#### Ejemplos
+
+```animacion
+ms12-healthcheck
 ```
 
-> **Trampa común:** Guardar contraseñas reales en texto plano dentro de `values-prod.yaml` en Git: inyecta referencias a External Secrets Operator / Vault.
+Más ejemplos, de a un escalón:
 
-**Si algo falla:**
-- **`helm upgrade` se queda bloqueado:** Usa `--timeout 3m --atomic` y revisa `kubectl describe pod` para ver por qué no pasó `readinessProbe`.
+**Ejemplo 1 · El problema: encendido no es listo**
 
-#### Ejercicio verificable 2
-¿Qué efecto tiene pasar la bandera `--atomic` a `helm upgrade` cuando la nueva versión falla su `readinessProbe`?
+Con el `compose.yaml` del tema 3, pídele a `pedidos-service` su información y mira su log de arranque:
 
-**Respuesta esperada:** Helm revierte automáticamente el despliegue a la release anterior sana
-
-</details>
-
-### Tema 3: Autoescalado HPA y entregas progresivas Canary sin cortes · Avanzado · 45 min
-
-<details open>
-<summary><strong>Capa 1 — Lectura</strong></summary>
-
-#### Objetivos
-Al terminar este tema sabrás:
-- configurar un `HorizontalPodAutoscaler` (HPA) con `requests` definidos para escalar bajo picos
-- reducir el radio de impacto de un bug liberando la v2 primero al 10 % del tráfico (Canary)
-- automatizar el rollback si la tasa de errores `5xx` del Canary supera el umbral SLO
-
-**Problema real:** Se despliega v2 de `pedidos-service` con un bug en descuentos de cupones y afecta al 100 % de las ventas antes de que nadie reaccione.
-
-**Modelo mental:** Un despliegue **Canary** prueba la v2 primero con el 10 % del tráfico durante 5 minutos mirando Prometheus (`5xx` y `p99`): si todo va bien sube a 50 % y 100 %; si suben errores, regresa a 0 % automáticamente.
-
-#### Cómo funciona
-
-```mermaid
-flowchart LR
-  Tr["Tráfico entrante"] -->|"90%"| V1["pedidos v1 (estable)"]
-  Tr -->|"10%"| V2["pedidos v2 (Canary)"]
-  V2 -->|"¿5xx < 0.5% en Prometheus?"| Prom{"Argo Rollouts"}
-  Prom -->|"Sí"| Full["Promover 100%"]
-  Prom -->|"No"| Back["Rollback automático a v1"]
+```salida
+$ curl -s -o /dev/null -w '%{http_code}\n' localhost:8081/actuator/info
+404
+$ docker compose logs pedidos-service | grep -i 'config server' | head -3
+pedidos-service-1  | 2026-12-09T08:50:21.010Z  INFO 1 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Fetching config from server at : http://config-server:8888
+pedidos-service-1  | 2026-12-09T08:50:21.049Z  INFO 1 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Exception on Url - http://config-server:8888:org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://config-server:8888/application/default": Connection refused (connect failed). Will be trying the next url if available
+pedidos-service-1  | 2026-12-09T08:50:21.052Z  WARN 1 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Could not locate PropertySource ([ConfigServerConfigDataResource@3bde62ff uris = array<String>['http://config-server:8888'], optional = true, profiles = 'default']): I/O error on GET request for "http://config-server:8888/application/default": Connection refused (connect failed)
 ```
 
-1. **Declarar `resources.requests.cpu`:** Sin `requests`, el HPA no puede calcular el porcentaje de uso y permanece inactivo.
-2. **Separar métricas por versión (`version=v1|v2`):** Permite comparar `5xx` y latencia del Canary frente a la versión estable.
-3. **Automatizar promoción/rollback:** Herramientas como Argo Rollouts o Flagger evalúan PromQL automáticamente en cada etapa (10 % -> 30 % -> 100 %).
+`Connection refused` contra `config-server:8888`: arrancó antes que él y se quedó sin la configuración central (la que publica `/actuator/info`).
 
-#### Conceptos clave
-- **Canary Deployment:** Estrategia de entrega progresiva que desvía un pequeño porcentaje inicial de tráfico a la nueva versión antes de promoverla al 100 %.
-- **HPA (HorizontalPodAutoscaler):** Controlador de Kubernetes que ajusta automáticamente el número de réplicas según CPU, memoria o métricas personalizadas.
+**Ejemplo 2 · Cada uno espera a quien necesita**
 
-</details>
+Agrega los `healthcheck` y cambia los `depends_on`. Apaga todo con `docker compose down` y vuelve a subir.
 
-<details>
-<summary><strong>Capa 2 — Construcción</strong></summary>
-
-#### Implementación paso a paso
-
-**Paso 1 — Prepara la carpeta o dependencia** (ejecuta en tu terminal):
-
-```bash
-mkdir -p k8s
-```
-
-**Paso 2 — Escribe `k8s/pedidos-hpa.yaml`** dentro de `~/labs/spring-microservices/aurora-spring-ms`:
+`compose.yaml`
 
 ```yaml
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: pedidos-service-hpa
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: pedidos-service
-  minReplicas: 2
-  maxReplicas: 8
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70
+services:
+  postgres-pedidos:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=pedidos'
+      - 'POSTGRES_USER=pedidos'
+      - 'POSTGRES_PASSWORD=pedidos'
+    ports:
+      - '5433:5432'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'pedidos', '-d', 'pedidos']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  postgres-conductores:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=conductores'
+      - 'POSTGRES_USER=conductores'
+      - 'POSTGRES_PASSWORD=conductores'
+    ports:
+      - '5434:5432'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'conductores', '-d', 'conductores']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  kafka:
+    image: 'apache/kafka:4.1.1'
+    ports:
+      - '9092:9092'
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: HOST://:9092,DOCKER://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:9092,DOCKER://kafka:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,DOCKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    healthcheck:
+      test: ['CMD', 'bash', '-c', '</dev/tcp/localhost/9092']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: 'redis:8-alpine'
+    ports:
+      - '6379:6379'
+  config-server:
+    build: ./config-server
+    image: 'reparto/config-server:0.0.1'
+    ports:
+      - '8888:8888'
+    volumes:
+      - './config:/application/config:ro'
+    healthcheck:
+      test: ['CMD', 'bash', '-c', '</dev/tcp/localhost/8888']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  eureka-server:
+    build: ./eureka-server
+    image: 'reparto/eureka-server:0.0.1'
+    ports:
+      - '8761:8761'
+    healthcheck:
+      test: ['CMD', 'bash', '-c', '</dev/tcp/localhost/8761']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  conductores-service:
+    build: ./conductores-service
+    image: 'reparto/conductores-service:0.0.1'
+    ports:
+      - '8082:8082'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-conductores:5432/conductores
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      postgres-conductores:
+        condition: service_healthy
+  pedidos-service:
+    build: ./pedidos-service
+    image: 'reparto/pedidos-service:0.0.1'
+    ports:
+      - '8081:8081'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-pedidos:5432/pedidos
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      postgres-pedidos:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+  notificaciones-service:
+    build: ./notificaciones-service
+    image: 'reparto/notificaciones-service:0.0.1'
+    ports:
+      - '8083:8083'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+  gateway:
+    build: ./gateway
+    image: 'reparto/gateway:0.0.1'
+    ports:
+      - '8080:8080'
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATA_REDIS_HOST: redis
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      redis:
+        condition: service_started
 ```
 
-Ejecuta en tu terminal dentro de `~/labs/spring-microservices/aurora-spring-ms`:
-
-```bash
-kubectl apply --dry-run=client -f k8s/pedidos-hpa.yaml
+```salida
+$ docker compose up -d
+ Container reparto-ms-config-server-1 Started 
+ Container reparto-ms-config-server-1 Waiting 
+ Container reparto-ms-eureka-server-1 Started 
+ Container reparto-ms-eureka-server-1 Waiting 
+ Container reparto-ms-kafka-1 Started 
+ Container reparto-ms-kafka-1 Waiting 
+ Container reparto-ms-postgres-conductores-1 Started 
+ Container reparto-ms-postgres-conductores-1 Waiting 
+ Container reparto-ms-postgres-pedidos-1 Started 
+ Container reparto-ms-postgres-pedidos-1 Waiting 
+ Container reparto-ms-redis-1 Started 
+ Container reparto-ms-postgres-conductores-1 Healthy 
+ Container reparto-ms-postgres-pedidos-1 Healthy 
+ Container reparto-ms-config-server-1 Healthy 
+ Container reparto-ms-kafka-1 Healthy 
+ Container reparto-ms-eureka-server-1 Healthy 
+ Container reparto-ms-gateway-1 Started 
+ Container reparto-ms-pedidos-service-1 Started 
+ Container reparto-ms-conductores-service-1 Started 
+ Container reparto-ms-notificaciones-service-1 Started 
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE                  STATUS
+conductores-service      Up 2 minutes
+config-server            Up 3 minutes (healthy)
+eureka-server            Up 3 minutes (healthy)
+gateway                  Up 2 minutes
+kafka                    Up 3 minutes (healthy)
+notificaciones-service   Up 2 minutes
+pedidos-service          Up 2 minutes
+postgres-conductores     Up 3 minutes (healthy)
+postgres-pedidos         Up 3 minutes (healthy)
+redis                    Up 3 minutes
 ```
 
-Cuando el consumo medio de CPU supera el 70 % de los `250m` solicitados en `requests`, Kubernetes añade réplicas hasta un techo seguro de `8`.
+Primero `Waiting`, después `Healthy` y solo entonces `Started` para los servicios. Ahora `pedidos-service` sí encontró su configuración:
 
-**Salida esperada:**
-```text
-horizontalpodautoscaler.autoscaling/pedidos-service-hpa configured (dry run)
+```salida
+$ docker compose logs pedidos-service | grep -i 'config server' | head -2
+pedidos-service-1  | 2026-12-09T08:56:10.917Z  INFO 1 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Fetching config from server at : http://config-server:8888
+pedidos-service-1  | 2026-12-09T08:56:10.943Z  INFO 1 --- [pedidos-service] [           main] o.s.c.c.c.ConfigServerConfigDataLoader   : Located environment: name=application, profiles=[default], label=null, version=null, state=null
+$ curl -s localhost:8081/actuator/info
+{"entorno":"desarrollo","soporte":"soporte-pedidos@reparto.co","sistema":"reparto-ms"}
 ```
 
-**Trampa común:** Olvidar que el Canary requiere migraciones de base de datos compatibles con v1 y v2 simultáneamente (*Expand & Contract* del Módulo 22).
+#### Comprueba que funciona
 
-**Si algo falla:**
-- **HPA muestra `<unknown>/70%`:** Verifica que el `Deployment` tiene `resources.requests.cpu` definido y que `metrics-server` está instalado en el clúster.
+1. Con el `compose.yaml` del tema 3 ejecuta `curl -s -o /dev/null -w '%{http_code}\n' localhost:8081/actuator/info`. Debes ver: `404`.
+2. Guarda el `compose.yaml` con los `healthcheck`, ejecuta `docker compose down` y luego `docker compose up -d`. Debes ver: líneas `Waiting`, después `Container reparto-ms-config-server-1 Healthy` y al final los cuatro servicios `Started`.
+3. Espera un minuto y ejecuta `curl -s localhost:8081/actuator/info`. Debes ver: `{"entorno":"desarrollo","soporte":"soporte-pedidos@reparto.co","sistema":"reparto-ms"}`.
+4. Ejecuta `docker compose ps --format 'table {{.Service}}\t{{.Status}}'`. Debes ver: `(healthy)` en `config-server`, `eureka-server`, `kafka` y las dos bases.
 
-#### Ejercicio verificable 3
-¿Por qué un `HorizontalPodAutoscaler` basado en CPU no puede funcionar si el `Deployment` omite `resources.requests.cpu`?
+**Si no ves eso:** si `up` se queda en `Waiting` y termina diciendo que una dependencia no quedó sana, el `test` del healthcheck está mal escrito: revisa el usuario de `pg_isready` y el puerto de `/dev/tcp/localhost/…`. Si `info` sigue en 404, no hiciste `down` antes del `up`.
 
-**Respuesta esperada:** Porque el porcentaje objetivo (ej. 70 %) se calcula respecto al valor declarado en resources.requests.cpu
+### Tema 6: El error más común: el servicio arranca antes que su base de datos · Intermedio · 15 min
 
-</details>
+#### Explicación
 
-#### Detecta el error
-Un servicio A llama síncronamente al servicio B sin `timeout` ni `Circuit Breaker`; cuando B se ralentiza, A agota todos sus hilos y cae en cascada.
+**Qué es:** es llegar a trabajar antes de que abran la oficina. Sin `depends_on` hacia su base, Compose arranca `conductores-service` sin esperarla (o sin encenderla siquiera). El servicio intenta conectarse durante el arranque, Flyway no encuentra la base y la aplicación se cierra con `Unable to obtain connection from database`.
 
+**Para qué sirve:** reconocer este error te ahorra horas. El síntoma engaña: `docker compose up` dice `Started` y parece que todo salió bien, pero medio minuto después el contenedor está `Exited (1)`. La pista está en la última línea `Caused by` del log, no en la salida de `up`.
+
+**Cómo se hace:** provocas el error quitando `postgres-conductores` del `depends_on` y subiendo solo ese servicio; lees el estado con `docker compose ps -a` y la causa con `docker compose logs`. Lo arreglas devolviendo la dependencia con `condition: service_healthy`.
+
+#### Ejemplos
+
+```animacion
+ms12-error-base
+```
+
+Más ejemplos, de a un escalón:
+
+**Ejemplo 1 · El error**
+
+Apaga todo con `docker compose down`. En `compose.yaml`, deja el `depends_on` de `conductores-service` sin su base (lo demás no cambia):
+
+`compose.yaml`
+
+```yaml
+services:
+  conductores-service:
+    build: ./conductores-service
+    image: 'reparto/conductores-service:0.0.1'
+    ports:
+      - '8082:8082'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-conductores:5432/conductores
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+```
+
+```salida
+$ docker compose up -d conductores-service
+ Container reparto-ms-config-server-1 Started 
+ Container reparto-ms-eureka-server-1 Started 
+ Container reparto-ms-config-server-1 Healthy 
+ Container reparto-ms-eureka-server-1 Healthy 
+ Container reparto-ms-conductores-service-1 Started 
+$ docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+SERVICE               STATUS
+conductores-service   Exited (1) 32 seconds ago
+config-server         Up About a minute (healthy)
+eureka-server         Up About a minute (healthy)
+$ docker compose logs conductores-service | grep 'Caused by' | tail -3
+conductores-service-1  | Caused by: org.flywaydb.core.internal.exception.sqlExceptions.FlywaySqlUnableToConnectToDbException: Unable to obtain connection from database: The connection attempt failed.
+conductores-service-1  | Caused by: org.postgresql.util.PSQLException: The connection attempt failed.
+conductores-service-1  | Caused by: java.net.UnknownHostException: postgres-conductores
+```
+
+Compose encendió lo que el servicio declaró (`config-server` y `eureka-server`) y nada más. `UnknownHostException: postgres-conductores`: la base ni siquiera existe en la red. Y el servicio no se queda esperando: se cierra.
+
+**Ejemplo 2 · El arreglo**
+
+Devuelve la dependencia con su condición:
+
+`compose.yaml`
+
+```yaml
+services:
+  conductores-service:
+    build: ./conductores-service
+    image: 'reparto/conductores-service:0.0.1'
+    ports:
+      - '8082:8082'
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-conductores:5432/conductores
+    depends_on:
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      postgres-conductores:
+        condition: service_healthy
+```
+
+```salida
+$ docker compose up -d conductores-service
+ Container reparto-ms-eureka-server-1 Waiting 
+ Container reparto-ms-config-server-1 Waiting 
+ Container reparto-ms-config-server-1 Healthy 
+ Container reparto-ms-eureka-server-1 Healthy 
+ Container reparto-ms-postgres-conductores-1 Started 
+ Container reparto-ms-postgres-conductores-1 Waiting 
+ Container reparto-ms-postgres-conductores-1 Healthy 
+ Container reparto-ms-conductores-service-1 Started 
+$ docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+SERVICE                STATUS
+conductores-service    Up 36 seconds
+config-server          Up 2 minutes (healthy)
+eureka-server          Up 2 minutes (healthy)
+postgres-conductores   Up 42 seconds (healthy)
+$ curl -s localhost:8082/conductores
+[]
+```
+
+Ahora Compose enciende la base, espera su `Healthy` y solo entonces arranca el servicio. La lista sale vacía porque `down` y `up` crearon una base nueva.
+
+#### Comprueba que funciona
+
+1. Ejecuta `docker compose down`, quita `postgres-conductores` del `depends_on` de `conductores-service` y ejecuta `docker compose up -d conductores-service`. Debes ver: `Container reparto-ms-conductores-service-1 Started`, sin ninguna línea de `postgres-conductores`.
+2. Espera un minuto y ejecuta `docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'`. Debes ver: `conductores-service   Exited (1)`.
+3. Ejecuta `docker compose logs conductores-service | grep 'Caused by' | tail -3`. Debes ver: `Caused by: java.net.UnknownHostException: postgres-conductores`.
+4. Devuelve la dependencia con `condition: service_healthy` y repite el `up`. Debes ver: `Container reparto-ms-postgres-conductores-1 Healthy` antes de `conductores-service-1 Started`, y `curl -s localhost:8082/conductores` responde `[]`.
+
+**Si no ves eso:** si en el paso 2 el servicio sigue `Up`, no hiciste `docker compose down` y la base seguía encendida de antes. Si después del arreglo sigue `Exited`, revisa la sangría: `condition:` va debajo del nombre del servicio, no al lado.

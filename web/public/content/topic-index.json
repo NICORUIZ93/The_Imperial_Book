@@ -6358,16 +6358,32 @@
     ],
     "6": [
       {
-        "title": "Circuit Breaker con Resilience4j: estados CLOSED, OPEN y HALF_OPEN",
-        "fragment": "tema-1-circuit-breaker-con-resilience4j-estados-closed-open-y-half-open"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Presupuesto de timeouts (Timeout Budget) y reintentos sin tormentas",
-        "fragment": "tema-2-presupuesto-de-timeouts-timeout-budget-y-reintentos-sin-tormentas"
+        "title": "Circuit Breaker con Resilience4j",
+        "fragment": "tema-2-circuit-breaker-con-resilience4j"
       },
       {
-        "title": "Aislamiento con Bulkhead y estrategias reales de Fallback",
-        "fragment": "tema-3-aislamiento-con-bulkhead-y-estrategias-reales-de-fallback"
+        "title": "Fallback",
+        "fragment": "tema-3-fallback"
+      },
+      {
+        "title": "Retry con espera",
+        "fragment": "tema-4-retry-con-espera"
+      },
+      {
+        "title": "TimeLimiter",
+        "fragment": "tema-5-timelimiter"
+      },
+      {
+        "title": "Bulkhead",
+        "fragment": "tema-6-bulkhead"
+      },
+      {
+        "title": "El error más común: reintentos que tumban al servicio que ya estaba mal",
+        "fragment": "tema-7-el-error-mas-comun-reintentos-que-tumban-al-servicio-que-ya-estaba-mal"
       }
     ],
     "7": [
@@ -6442,16 +6458,28 @@
     ],
     "12": [
       {
-        "title": "Manifiesto Kubernetes completo para un microservicio Spring Boot",
-        "fragment": "tema-1-manifiesto-kubernetes-completo-para-un-microservicio-spring-boot"
+        "title": "Dónde estamos",
+        "fragment": "tema-1-donde-estamos"
       },
       {
-        "title": "Empaquetado repetible con Helm y separación de entornos",
-        "fragment": "tema-2-empaquetado-repetible-con-helm-y-separacion-de-entornos"
+        "title": "Una imagen por servicio: el Dockerfile por capas",
+        "fragment": "tema-2-una-imagen-por-servicio-el-dockerfile-por-capas"
       },
       {
-        "title": "Autoescalado HPA y entregas progresivas Canary sin cortes",
-        "fragment": "tema-3-autoescalado-hpa-y-entregas-progresivas-canary-sin-cortes"
+        "title": "Docker Compose con todo el sistema",
+        "fragment": "tema-3-docker-compose-con-todo-el-sistema"
+      },
+      {
+        "title": "Variables de entorno por servicio",
+        "fragment": "tema-4-variables-de-entorno-por-servicio"
+      },
+      {
+        "title": "Healthchecks y depends_on",
+        "fragment": "tema-5-healthchecks-y-depends-on"
+      },
+      {
+        "title": "El error más común: el servicio arranca antes que su base de datos",
+        "fragment": "tema-6-el-error-mas-comun-el-servicio-arranca-antes-que-su-base-de-datos"
       }
     ],
     "13": [

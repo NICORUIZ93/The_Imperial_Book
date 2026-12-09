@@ -86,6 +86,8 @@ import { MS02_CONNECTION_REFUSED, MS02_DONDE_ESTAMOS, MS02_HTTP_INTERFACE, MS02_
 import { MS03_CONSUMIR, MS03_CONTRATO, MS03_DONDE_ESTAMOS, MS03_EVENTOS_DE_DOMINIO, MS03_PUBLICAR_KAFKA, MS03_TIPO_DESCONOCIDO } from './codigo-vivo/microservicios-03';
 import { MS04_CONFIG_SERVER, MS04_DONDE_ESTAMOS, MS04_EUREKA, MS04_LOADBALANCED, MS04_NO_REGISTRADO, MS04_PERFILES } from './codigo-vivo/microservicios-04';
 import { MS05_BFF, MS05_DONDE_ESTAMOS, MS05_FILTROS, MS05_GATEWAY, MS05_RATE_LIMITING, MS05_RUTAS, MS05_RUTA_NO_COINCIDE } from './codigo-vivo/microservicios-05';
+import { MS06_BULKHEAD, MS06_CIRCUIT_BREAKER, MS06_DONDE_ESTAMOS, MS06_ERROR_REINTENTOS, MS06_FALLBACK, MS06_RETRY, MS06_TIMELIMITER } from './codigo-vivo/microservicios-06';
+import { MS12_COMPOSE, MS12_DONDE_ESTAMOS, MS12_ERROR_BASE, MS12_HEALTHCHECK, MS12_IMAGEN, MS12_VARIABLES } from './codigo-vivo/microservicios-12';
 
 /**
  * Animaciones que una lección puede insertar con:
@@ -678,4 +680,17 @@ export const ANIMATIONS: Record<string, { title: string; component: Type<unknown
   'ms05-rate-limiting': { title: ANIMATION_TITLES['ms05-rate-limiting'], component: CodigoVivoComponent, inputs: { config: MS05_RATE_LIMITING } },
   'ms05-bff': { title: ANIMATION_TITLES['ms05-bff'], component: CodigoVivoComponent, inputs: { config: MS05_BFF } },
   'ms05-ruta-no-coincide': { title: ANIMATION_TITLES['ms05-ruta-no-coincide'], component: CodigoVivoComponent, inputs: { config: MS05_RUTA_NO_COINCIDE } },
+  'ms06-donde-estamos': { title: ANIMATION_TITLES['ms06-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS06_DONDE_ESTAMOS } },
+  'ms06-circuit-breaker': { title: ANIMATION_TITLES['ms06-circuit-breaker'], component: CodigoVivoComponent, inputs: { config: MS06_CIRCUIT_BREAKER } },
+  'ms06-fallback': { title: ANIMATION_TITLES['ms06-fallback'], component: CodigoVivoComponent, inputs: { config: MS06_FALLBACK } },
+  'ms06-retry': { title: ANIMATION_TITLES['ms06-retry'], component: CodigoVivoComponent, inputs: { config: MS06_RETRY } },
+  'ms06-timelimiter': { title: ANIMATION_TITLES['ms06-timelimiter'], component: CodigoVivoComponent, inputs: { config: MS06_TIMELIMITER } },
+  'ms06-bulkhead': { title: ANIMATION_TITLES['ms06-bulkhead'], component: CodigoVivoComponent, inputs: { config: MS06_BULKHEAD } },
+  'ms06-error-reintentos': { title: ANIMATION_TITLES['ms06-error-reintentos'], component: CodigoVivoComponent, inputs: { config: MS06_ERROR_REINTENTOS } },
+  'ms12-donde-estamos': { title: ANIMATION_TITLES['ms12-donde-estamos'], component: CodigoVivoComponent, inputs: { config: MS12_DONDE_ESTAMOS } },
+  'ms12-imagen': { title: ANIMATION_TITLES['ms12-imagen'], component: CodigoVivoComponent, inputs: { config: MS12_IMAGEN } },
+  'ms12-compose': { title: ANIMATION_TITLES['ms12-compose'], component: CodigoVivoComponent, inputs: { config: MS12_COMPOSE } },
+  'ms12-variables': { title: ANIMATION_TITLES['ms12-variables'], component: CodigoVivoComponent, inputs: { config: MS12_VARIABLES } },
+  'ms12-healthcheck': { title: ANIMATION_TITLES['ms12-healthcheck'], component: CodigoVivoComponent, inputs: { config: MS12_HEALTHCHECK } },
+  'ms12-error-base': { title: ANIMATION_TITLES['ms12-error-base'], component: CodigoVivoComponent, inputs: { config: MS12_ERROR_BASE } },
 };
