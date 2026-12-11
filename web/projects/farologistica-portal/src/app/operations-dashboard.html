@@ -1,0 +1,132 @@
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="FaroLogística 360, inicio">
+      <span class="brand-mark" aria-hidden="true">F360</span>
+      <span><strong>FaroLogística 360</strong><small>Centro de operaciones</small></span>
+    </a>
+    <div class="session">
+      @if (auth.authenticated()) {
+        <span class="identity">Sesión: {{ auth.username() }}</span>
+        <button class="button button-quiet" type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+      } @else {
+        <button class="button button-primary" type="button" (click)="iniciarSesion()">Iniciar sesión</button>
+      }
+    </div>
+  </header>
+
+  <section class="intro">
+    <div>
+      <p class="eyebrow">Despacho · Última milla</p>
+      <h1>Pedidos bajo control</h1>
+      <p class="subtitle">Crea pedidos, asigna conductores y sigue cada cambio con autorización del servidor.</p>
+    </div>
+    <button class="button button-quiet" type="button" [disabled]="cargando() || !auth.authenticated()" (click)="recargar()">
+      {{ cargando() ? 'Actualizando…' : 'Actualizar' }}
+    </button>
+  </section>
+
+  @if (auth.error()) {
+    <p class="notice notice-error" role="alert">{{ auth.error() }}</p>
+  }
+  @if (error()) {
+    <p class="notice notice-error" role="alert">{{ error() }}</p>
+  }
+  @if (aviso()) {
+    <p class="notice notice-success" role="status">{{ aviso() }}</p>
+  }
+
+  @if (!auth.authenticated()) {
+    <section class="welcome card">
+      <div class="welcome-icon" aria-hidden="true">↗</div>
+      <div>
+        <h2>Conecta con el entorno local</h2>
+        <p>Inicia sesión con Keycloak para consultar únicamente tus pedidos. La API y Floci se ejecutan en tu equipo.</p>
+        <button class="button button-primary" type="button" (click)="iniciarSesion()">Continuar con Keycloak</button>
+      </div>
+    </section>
+  } @else {
+    <section class="workspace">
+      <form class="card create-form" (submit)="crear($event)">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nuevo despacho</p>
+            <h2>Crear pedido</h2>
+          </div>
+          <span class="section-index">01</span>
+        </div>
+        <label>
+          Cliente
+          <input required maxlength="120" autocomplete="name" [value]="cliente()" (input)="actualizarCliente($event)">
+        </label>
+        <label>
+          Dirección de entrega
+          <input required maxlength="240" autocomplete="street-address" [value]="direccion()" (input)="actualizarDireccion($event)">
+        </label>
+        <label>
+          Valor del pedido (COP)
+          <input required min="1" step="1" type="number" inputmode="numeric" [value]="valor()" (input)="actualizarValor($event)">
+        </label>
+        <button class="button button-primary button-wide" [disabled]="guardando()" type="submit">
+          {{ guardando() ? 'Guardando…' : 'Crear pedido' }}
+        </button>
+        <p class="helper">El pedido queda asociado a la identidad autenticada.</p>
+      </form>
+
+      <section class="card orders-panel" aria-labelledby="orders-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Seguimiento</p>
+            <h2 id="orders-title">Tus pedidos <span class="count">{{ pedidos().length }}</span></h2>
+          </div>
+          <span class="section-index">02</span>
+        </div>
+
+        @if (cargando()) {
+          <p class="empty-state" role="status">Cargando pedidos…</p>
+        } @else if (!pedidos().length) {
+          <p class="empty-state">Todavía no hay pedidos. Crea uno para iniciar el flujo.</p>
+        } @else {
+          <div class="order-list">
+            @for (pedido of pedidos(); track pedido.id) {
+              <article class="order">
+                <div class="order-main">
+                  <div>
+                    <p class="order-id">Pedido #{{ pedido.id }}</p>
+                    <h3>{{ pedido.cliente }}</h3>
+                    <p class="address">{{ pedido.direccion }}</p>
+                  </div>
+                  <span class="status" [attr.data-status]="pedido.estado">{{ pedido.estado }}</span>
+                </div>
+                <div class="order-meta">
+                  <span>{{ pedido.valor | number }} COP</span>
+                  <span>{{ pedido.conductor || 'Sin conductor asignado' }}</span>
+                </div>
+                <div class="order-actions">
+                  @if (pedido.estado === 'CREADO') {
+                    <button class="button button-secondary" type="button" (click)="asignar(pedido)">Asignar conductor</button>
+                  }
+                  @for (siguiente of transiciones(pedido.estado); track siguiente) {
+                    <button class="button button-secondary" type="button" (click)="cambiarEstado(pedido, siguiente)">
+                      {{ siguiente === 'EN_RUTA' ? 'Iniciar ruta' : siguiente === 'ENTREGADO' ? 'Marcar entregado' : 'Registrar incidencia' }}
+                    </button>
+                  }
+                  @if (pedido.estado === 'EN_RUTA' || pedido.estado === 'INCIDENCIA') {
+                    <label class="upload-control">
+                      <span>Adjuntar evidencia</span>
+                      <input type="file" accept="image/png,image/jpeg" (change)="subirEvidencia(pedido, $event)">
+                    </label>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </section>
+  }
+
+  <footer>
+    <span>Entorno de aprendizaje local · Sin conexión a AWS real</span>
+    <span>API :8081 · Keycloak :8180 · Floci :4566</span>
+  </footer>
+</main>

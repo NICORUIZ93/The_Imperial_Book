@@ -1,0 +1,10 @@
+.gradle/
+**/build/
+certs/*.key
+certs/*.csr
+certs/*.srl
+certs/*.crt
+certs/*.ext
+
+mobile/build 2/
+**/build 2/

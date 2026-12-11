@@ -12,12 +12,10 @@ web/.angular/cache/
 web/ng-serve*.log
 web/scripts/.translation-cache.json
 examples/node/node_modules/
-
 # Python
 .venv/
 __pycache__/
 *.pyc
-
 # Generated lesson backups and local data
 web/public/content/lecciones/*.bak
 data/
@@ -30,49 +28,40 @@ datos-locales/
 .agents/*
 !.agents/skills/
 skills-lock.json
-
 # Local editor/OS state and intermediate rendering outputs
 .archify/
 .DS_Store
 ._*
 .vscode/
 /tmp/
-
 # Recibos de build de archify: metadatos de finalize, no assets web.
 # Solo se publican los .html de los diagramas, no sus recibos.
 web/public/visuals/**/*.finalize.json
 web/public/visuals/**/*.finalize-summary.json
 web/public/visuals/**/*.browser-check.json
 web/public/visuals/**/*.delivery.json
-
 # Flutter build artifacts
 **/.dart_tool/
-
 # pubspec.lock de paquetes Flutter (no se versiona)
-
 # Artefactos Maven de los laboratorios procedentes del material de referencia
 /examples/reparto-material/**/target/
 /examples/reparto-material/**/bin/
 /examples/reparto-material/**/obj/
-
 # Artefactos compilados de los laboratorios Java
 examples/reparto-material/clean-architecture/build/
-
 # Salida de compilación de ejemplos Java (Gradle/Javac)
 examples/**/bin/
 examples/**/target/
-
 # Gradle de los laboratorios: conservar wrappers y fuentes
 examples/**/.gradle/
 examples/**/build/
 examples/**/.sonar/
 !examples/**/gradle/wrapper/gradle-wrapper.jar
-
 # Resultados intermedios de herramientas de agente: salida de MCP, presentaciones y worktrees.
 .manus/
-.qoder/
 manus-slides/
-
 # Artefactos pesados generados / huérfanos — se conservan en disco local pero no se versionan.
 # PDF de imágenes Reparto: no lo consume validate.sh, la app ni el contenido (huérfano).
 docs/imagenes-reparto/imagenes-tecnicas-reparto.pdf
+# macOS
+**/.DS_Store
