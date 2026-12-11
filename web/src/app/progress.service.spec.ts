@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { ProgressService } from './progress.service';
 
 describe('ProgressService', () => {
@@ -156,10 +157,9 @@ describe('ProgressService', () => {
 
   it('keeps in-memory progress and surfaces a clear error on import if localStorage throws', () => {
     const service = TestBed.inject(ProgressService);
-    const originalSetItem = localStorage.setItem;
-    localStorage.setItem = () => {
+    const setItemSpy = vi.spyOn(Object.getPrototypeOf(localStorage), 'setItem').mockImplementation(() => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
-    };
+    });
     try {
       expect(() => service.toggleModuleComplete('java', 0)).not.toThrow();
       expect(service.isModuleComplete('java', 0)).toBe(true);
@@ -168,7 +168,7 @@ describe('ProgressService', () => {
       expect(() => service.importProgress(backup))
         .toThrowError('No hay espacio disponible en el navegador para guardar la copia.');
     } finally {
-      localStorage.setItem = originalSetItem;
+      setItemSpy.mockRestore();
     }
   });
 
