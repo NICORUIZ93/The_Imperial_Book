@@ -1,75 +1,90 @@
 # Módulo 3: Portal de operaciones con Angular
 
-El portal permite que operaciones organice el despacho y conozca el estado real de cada pedido. Las pantallas
-consumen el contrato acordado, sin confiar en datos locales como autoridad.
+El portal real está en `web/projects/farologistica-portal`. Usa Keycloak PKCE y la API local; la web no decide permisos de pedidos.
 
 ### Tema 1: Tablero de despacho y búsqueda · Aplicación · 40 min
 
 #### Explicación
 
-El tablero agrupa pedidos por estado y permite localizar uno por identificador, zona o conductor. La API sigue
-siendo la fuente de verdad; los filtros del navegador solo determinan qué subconjunto se muestra.
+Operaciones inicia sesión como `ana`, crea pedidos, asigna el conductor local `1` y consulta cambios y evidencias.
 
 #### Ejemplos
 
 ```mermaid
 flowchart LR
-    API[Pedidos API] --> Service[Servicio Angular]
-    Service --> State[Estado de pantalla]
-    State --> Board[Tablero por estado]
-    State --> Search[Búsqueda y filtros]
-    Board --> Detail[Detalle autorizado]
-    Search --> Detail
+    Operaciones --> Portal[Portal Angular]
+    Portal -->|OIDC PKCE| Keycloak
+    Portal -->|REST| API[Pedidos API]
+    API --> DB[(PostgreSQL)]
 ```
+
+Desde la raíz del repositorio:
+
+```bash
+cd web
+npm ci
+npm run start:farologistica
+```
+
+```salida
+Servidor Angular disponible en http://localhost:4200
+```
+
+Abre `http://localhost:4200` e inicia sesión con `ana` / `ana-local-only`.
 
 #### Comprueba que funciona
 
-Busca un pedido existente y uno inexistente. Confirma que el filtro no cambia el estado del servidor y que abrir
-el detalle vuelve a respetar los permisos de la API.
+Crea un pedido, asígnalo a `1` y revisa que aparezca en la lista. Luego inicia sesión en el móvil como `bruno` para comprobar la ruta asignada.
 
 ### Tema 2: Estados de carga, error y vacío · Aplicación · 35 min
 
 #### Explicación
 
-Una interfaz confiable distingue entre esperar una respuesta, no tener resultados y haber recibido un error.
-No muestres una lista vacía como si fuera una carga exitosa cuando la petición falló.
+La pantalla distingue carga, vacío y error. La API responde `401`, `403` o `404` según el fallo; el cliente muestra el error en vez de fingir una respuesta exitosa.
 
 #### Ejemplos
 
 ```mermaid
 stateDiagram-v2
     [*] --> Cargando
-    Cargando --> ConDatos: respuesta con pedidos
-    Cargando --> SinResultados: respuesta vacía
-    Cargando --> Error: petición fallida
+    Cargando --> Datos
+    Cargando --> Vacio
+    Cargando --> Error
     Error --> Cargando: reintentar
-    SinResultados --> Cargando: cambiar filtro
+```
+
+```bash
+cd web
+npm run test:farologistica
+npm run build:farologistica
+```
+
+```salida
+Pruebas del portal: pasan
+Build de farologistica-portal: completado
 ```
 
 #### Comprueba que funciona
 
-Simula respuesta lenta, vacía y fallida. Comprueba que cada estado tiene texto y acción comprensibles y que
-reintentar no crea pedidos ni asignaciones.
+Las pruebas y el build deben terminar correctamente. Desconecta el backend y comprueba que la interfaz muestra el fallo de conexión, no una lista vacía presentada como válida.
 
 ### Tema 3: Accesibilidad y diseño responsive · Aplicación · 40 min
 
 #### Explicación
 
-Operaciones puede usar teclado, lector de pantalla o una pantalla estrecha. Orden del foco, etiquetas accesibles,
-contraste y estados visibles hacen que el despacho no dependa solo del color o del mouse.
+El portal prioriza la lista de pedidos, el cliente, la dirección, el conductor y el estado. Las acciones de guardar y cambiar estado permanecen conectadas a la API.
 
 #### Ejemplos
 
 ```mermaid
-flowchart TD
-    A[Abrir tablero] --> B[Navegar por teclado]
-    B --> C[Filtrar pedidos con etiquetas]
-    C --> D[Abrir detalle con nombre accesible]
-    D --> E[Actualizar estado]
-    E --> F[Confirmación visible y anunciada]
+flowchart LR
+    Teclado --> Acciones[Acciones accesibles]
+    Acciones --> Lista[Lista responsive]
+    Lista --> Detalle[Detalle del pedido]
 ```
+
+Los endpoints consumidos son `GET/POST /pedidos`, `PUT /pedidos/{id}/conductor/{conductorId}`, `PATCH /pedidos/{id}/estado` y `POST /pedidos/{id}/evidencias`.
 
 #### Comprueba que funciona
 
-Completa una asignación solo con teclado y verifica el foco después de guardar. Reduce el ancho de la pantalla y
-confirma que acciones, estados y errores siguen identificables sin depender del color.
+Prueba el tablero en una ventana estrecha y navega con teclado. Confirma que puedes encontrar un pedido y que la API responde `404` si otra cuenta intenta consultarlo.

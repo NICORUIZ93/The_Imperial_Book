@@ -5,7 +5,8 @@
 	}
 }
 
-# Sitio público en la LAN (cambia :80 por tu dominio para TLS automático con Let's Encrypt)
+# HTTP para la LAN: Compose publica el puerto 8888 del host hacia este :80.
+# HTTPS no está configurado; un dominio requiere revisar también Compose, firewall y router.
 :80 {
 	encode zstd gzip
 

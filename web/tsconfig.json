@@ -28,6 +28,12 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/farologistica-portal/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/farologistica-portal/tsconfig.spec.json"
     }
   ]
 }

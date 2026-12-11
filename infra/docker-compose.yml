@@ -100,7 +100,7 @@ services:
       - ./prometheus/reglas.yml:/etc/prometheus/reglas.yml:ro
       - prometheus_data:/prometheus
     # Solo accesible desde la propia placa (no tiene contraseña). Para verlo desde el Mac:
-    #   ssh -L 9090:127.0.0.1:9090 deploy@<ip-orange-pi>  y abre http://localhost:9090
+    #   ssh -L 9090:127.0.0.1:9090 kali@IP_ORANGE_PI  y abre http://localhost:9090
     ports:
       - "127.0.0.1:9090:9090"
     extra_hosts:

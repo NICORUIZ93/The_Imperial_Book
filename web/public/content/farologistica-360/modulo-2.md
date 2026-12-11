@@ -1,81 +1,107 @@
 # Módulo 2: Backend seguro con Spring Boot y PostgreSQL
 
-Este módulo convierte el contrato en servicios locales protegidos. El laboratorio `reparto-ms` existente aporta
-una base verificable para la comunicación segura entre pedidos y conductores.
+El backend ejecutable está en `projects/farologistica-360`; ambos servicios comparten el Compose local de PostgreSQL y validan tokens emitidos por Keycloak.
 
 ### Tema 1: Límites de servicio y persistencia · Aplicación · 45 min
 
 #### Explicación
 
-El servicio de pedidos es dueño de sus tablas y transacciones. Si consulta a conductores, usa el contrato del otro
-servicio en vez de leer su base de datos. PostgreSQL conserva el estado transaccional del pedido.
+`pedidos-service` es dueño de pedidos, eventos, evidencias y outbox. `conductores-service` publica el dato mínimo para asignar el conductor. El esquema se crea en PostgreSQL local.
 
 #### Ejemplos
 
 ```mermaid
 flowchart LR
-    Client[Angular o Flutter] --> API[Pedidos API]
-    API --> DB[(PostgreSQL de pedidos)]
-    API -->|contrato HTTP| Drivers[Conductores API]
-    Drivers --> DriversDB[(PostgreSQL de conductores)]
+    Pedidos[Pedidos service] --> DB[(PostgreSQL)]
+    Conductores[Conductores service] --> DB
+    Pedidos -->|consulta asignación| Conductores
+```
+
+Desde la raíz del repositorio:
+
+```bash
+cd projects/farologistica-360
+./gradlew test
+```
+
+```salida
+BUILD SUCCESSFUL
 ```
 
 #### Comprueba que funciona
 
-Identifica el servicio dueño de cada tabla y elimina lecturas directas a bases ajenas. Verifica que la API usa una
-transacción para guardar el cambio de estado y su registro de auditoría.
+El resultado esperado es `BUILD SUCCESSFUL`. En `PedidoAccessTest` identifica las pruebas de propietario, driver asignado, transición y evidencia.
 
 ### Tema 2: Inicio de sesión con OIDC · Aplicación · 45 min
 
 #### Explicación
 
-Keycloak funciona como proveedor de identidad local. El cliente inicia sesión mediante OpenID Connect (OIDC) y
-recibe un token firmado; la API valida emisor, firma y vigencia antes de aceptar una petición protegida.
+Keycloak firma los tokens. La API valida emisor y firma, y exige scopes distintos para leer y escribir. El usuario local `bruno` tiene el claim firmado `conductor_id=1`; `ana` es la cuenta de operaciones.
 
 #### Ejemplos
 
 ```mermaid
 sequenceDiagram
-    participant User as Usuario
-    participant Client as Cliente web o móvil
-    participant KC as Keycloak local
+    participant App as App o portal
+    participant KC as Keycloak
     participant API as Pedidos API
-    User->>Client: inicia sesión
-    Client->>KC: flujo OIDC
-    KC-->>Client: token firmado
-    Client->>API: petición con token
-    API->>KC: valida claves públicas del emisor
-    API-->>Client: respuesta autorizada
+    App->>KC: Inicio de sesión OIDC
+    KC-->>App: Token firmado
+    App->>API: Petición con Bearer token
+    API->>KC: Obtiene claves públicas
+    API-->>App: Respuesta autorizada
 ```
+
+Desde la raíz del repositorio, prepara e inicia el entorno local:
+
+```bash
+cd projects/farologistica-360
+./scripts/generate-certs.sh
+docker compose --profile cloud up -d floci
+bash scripts/bootstrap-cloud-local.sh
+docker compose --profile app --profile cloud up -d --build
+curl -fsS http://localhost:8180/realms/reparto/.well-known/openid-configuration
+```
+
+```salida
+El documento OIDC incluye issuer, authorization_endpoint, token_endpoint y jwks_uri.
+```
+
+Para acceder a recursos locales, `pedidos-service` usa las claves públicas de Keycloak por la red de Compose. No se guardan secretos productivos en el repositorio.
 
 #### Comprueba que funciona
 
-Confirma que una petición sin token se rechaza y que un token expirado no se acepta. Mantén las claves y secretos
-fuera del repositorio y usa datos ficticios en el entorno local.
+Ejecuta `bash scripts/verify-live.sh`. Confirma `401` sin token, `403` sin scope, `404` para otro usuario y el acceso mTLS al servicio de conductores.
 
 ### Tema 3: Autorización por recurso y comunicación segura · Aplicación · 50 min
 
 #### Explicación
 
-Autenticación identifica a la persona; autorización decide qué pedido puede consultar o cambiar. Entre servicios,
-el canal autenticado y la identidad reenviada deben permitir comprobar el origen y mantener el control de
-propiedad.
+Un conductor solo lee o modifica un pedido si su claim coincide con el conductor asignado. Entre los servicios, pedidos reenvía el JWT y presenta un certificado cliente mTLS.
 
 #### Ejemplos
 
 ```mermaid
-sequenceDiagram
-    participant Driver as Conductor autenticado
-    participant Orders as Pedidos API
-    participant Service as Conductores API
-    Driver->>Orders: consulta pedido-123
-    Orders->>Orders: compara propietario con identidad del token
-    Orders->>Service: solicitud interna autenticada
-    Service-->>Orders: datos mínimos del conductor
-    Orders-->>Driver: respuesta autorizada o rechazo
+flowchart LR
+    Conductor -->|JWT + scope| Pedidos[Pedidos API]
+    Pedidos -->|valida conductor_id y asignación| Pedido
+    Pedidos -->|mTLS + JWT reenviado| Conductores[Conductores service]
 ```
+
+Con el entorno iniciado desde `projects/farologistica-360`:
+
+```bash
+docker compose --profile app --profile cloud up -d --build
+bash scripts/verify-live.sh
+```
+
+```salida
+OK: el conductor solo recibe pedidos asociados a su identidad
+OK: conductores-service rechaza conexiones sin certificado cliente
+```
+
+El certificado de `conductores-service` incluye `DNS:conductores-service`; los archivos privados de `certs/` están ignorados por Git.
 
 #### Comprueba que funciona
 
-Ejecuta pruebas para dueño y no dueño del pedido. Comprueba que el rechazo no filtra datos y que los servicios
-internos no aceptan una identidad reenviada por un cliente sin validar.
+En la salida de `verify-live.sh`, confirma el `404` para otro usuario, el acceso a la ruta del conductor y el rechazo de la conexión mTLS sin certificado cliente.

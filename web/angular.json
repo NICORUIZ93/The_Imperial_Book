@@ -107,10 +107,74 @@
               "functions": 51,
               "lines": 54
             },
-            "setupFiles": [
-              "src/tests/almacenamiento.setup.ts"
-            ]
+            "setupFiles": ["src/tests/almacenamiento.setup.ts"]
           }
+        }
+      }
+    },
+    "farologistica-portal": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/farologistica-portal",
+      "sourceRoot": "projects/farologistica-portal/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/farologistica-portal/src/main.ts",
+            "tsConfig": "projects/farologistica-portal/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/farologistica-portal/public"
+              }
+            ],
+            "styles": ["projects/farologistica-portal/src/styles.scss"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "5kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "farologistica-portal:build:production"
+            },
+            "development": {
+              "buildTarget": "farologistica-portal:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
         }
       }
     }

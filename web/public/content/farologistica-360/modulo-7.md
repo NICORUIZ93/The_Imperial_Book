@@ -1,80 +1,89 @@
 # Módulo 7: Operación y entrega responsable
 
-El capstone termina con una instalación local reproducible, señales para operar el producto y un diseño opcional
-para AWS. El curso no despliega recursos reales ni presupone que haya presupuesto aprobado.
+El criterio de cierre es levantar el sistema local, completar la ruta del conductor y observar la evidencia procesada, sin desplegar AWS.
 
 ### Tema 1: Arquitectura local con Floci · Experto · 40 min
 
 #### Explicación
 
-Compose reúne la API, PostgreSQL, Keycloak y el worker; Floci emula los servicios AWS usados por el flujo de
-evidencias. El endpoint local debe quedar explícito para evitar que una prueba use por accidente una cuenta real.
+El proyecto separa perfiles de Compose: `cloud` añade Floci y `app` añade las APIs y el worker. PostgreSQL y Floci conservan sus volúmenes durante una parada normal.
 
 #### Ejemplos
 
 ```mermaid
 flowchart LR
-    Web[Angular] --> API[Spring Boot]
-    Mobile[Flutter] --> API
-    API --> DB[(PostgreSQL)]
-    API --> KC[Keycloak local]
-    API --> S3[S3 Floci]
-    API --> SQS[SQS Floci]
-    SQS --> Worker[Worker local]
+    Cloud[Perfil cloud] --> Floci
+    App[Perfil app] --> APIs[Servicios y worker]
+    APIs --> DB[(PostgreSQL)]
+    APIs --> Floci
+```
+
+```bash
+cd projects/farologistica-360
+docker compose --profile app --profile cloud ps
+docker compose --profile app --profile cloud logs --tail=80
+bash scripts/verify-live.sh
+bash scripts/verify-cloud-local.sh
+```
+
+```salida
+Servicios Up y saludables
+Verificaciones verify-live y verify-cloud-local: OK
 ```
 
 #### Comprueba que funciona
 
-Levanta el perfil local, verifica el endpoint de salud y crea un bucket y una cola de prueba. Confirma que las
-variables de entorno apuntan a Floci y usan credenciales ficticias.
+Los servicios deben estar `Up`, PostgreSQL `healthy`, Floci `healthy` y ambas pruebas de aceptación deben terminar con `OK`.
 
 ### Tema 2: Logs, métricas y recuperación · Experto · 40 min
 
 #### Explicación
 
-Los registros correlacionados con un identificador de petición ayudan a seguir el recorrido entre servicios.
-Las métricas muestran latencia, fallos y reintentos; los logs no deben incluir tokens, fotos ni datos personales.
+El worker reintenta mensajes y usa la DLQ. Los logs sirven para diagnóstico y no deben incluir tokens ni imágenes. Los datos del curso son locales y de prueba.
 
 #### Ejemplos
 
 ```mermaid
 flowchart LR
-    Client[Cliente] --> API[Pedidos API]
-    API -->|requestId| Worker[Worker]
-    API --> Logs[Logs estructurados]
-    Worker --> Logs
-    API --> Metrics[Métricas de salud]
-    Worker --> Metrics
-    Logs --> Runbook[Diagnóstico y recuperación]
-    Metrics --> Runbook
+    SQS --> Worker
+    Worker -->|fallo temporal| Reintento
+    Reintento --> Worker
+    Worker -->|reintentos agotados| DLQ
+    Worker -->|diagnóstico| Logs
+```
+
+Para detener el entorno sin borrar datos locales:
+
+```bash
+docker compose --profile app --profile cloud stop
+```
+
+```salida
+Los contenedores quedan detenidos; los volúmenes locales permanecen.
 ```
 
 #### Comprueba que funciona
 
-Sigue una petición de prueba por su identificador y verifica que aparece en ambos servicios. Provoca un error
-controlado y confirma que la guía de recuperación señala el componente sin revelar información sensible.
+Inicia los servicios de nuevo y repite las verificaciones. No borres volúmenes si quieres conservar pedidos y objetos creados durante el curso.
 
 ### Tema 3: AWS opcional con presupuesto y reversión · Experto · 45 min
 
 #### Explicación
 
-AWS es una etapa opcional posterior a Floci. Antes de cualquier despliegue real se revisan costos, región,
-permisos, plan de infraestructura, presupuesto, aprobación humana y procedimiento de eliminación.
+Floci no prueba IAM, costos, cuotas ni paridad total con AWS. La infraestructura productiva no forma parte del capstone terminado y no se modifica desde los ejercicios.
 
 #### Ejemplos
 
 ```mermaid
-flowchart TD
-    Local[Capstone probado en local] --> Plan[Plan de infraestructura]
-    Plan --> Review[Revisión de permisos y costos]
-    Review --> Budget{Presupuesto y aprobación}
-    Budget -->|No| Stop[No desplegar]
-    Budget -->|Sí| Deploy[Despliegue breve y supervisado]
-    Deploy --> Verify[Verificar criterios]
-    Verify --> Rollback[Reversión y eliminación documentadas]
+flowchart LR
+    Revisión[Revisión humana] -->|aprueba plan, costos y rollback| Decisión{¿Aprobación explícita?}
+    Decisión -->|no| Local[Continuar en entorno local]
+    Decisión -->|sí| Plan[Preparar una fase separada]
+    Plan -.->|no ejecutar en este curso| Apply[terraform apply]
 ```
+
+Antes de una futura práctica AWS, el equipo debe revisar plan, región, permisos mínimos, presupuesto y reversión. Un humano aprueba explícitamente el despliegue.
 
 #### Comprueba que funciona
 
-Entrega el plan y la estimación sin ejecutarlos. Verifica que exista un presupuesto aprobado, un rol de privilegio
-mínimo y una ruta de reversión antes de considerar cualquier prueba en AWS.
+Entrega una lista de riesgos y un plan de costos, pero no ejecutes `terraform apply` ni crees recursos reales.

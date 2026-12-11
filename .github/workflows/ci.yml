@@ -32,11 +32,62 @@ jobs:
       - name: Run unit tests
         run: npm test -- --watch=false
 
+      - name: Test FaroLogística portal
+        run: npm run test:farologistica
+
       - name: Build production bundle
         run: npm run build
+
+      - name: Build FaroLogística portal
+        run: npm run build:farologistica
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Run E2E tests (desktop)
         run: npx playwright test --project=desktop --reporter=line
+
+  farologistica-backend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: projects/farologistica-360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Run backend tests
+        run: ./gradlew test
+
+  farologistica-mobile:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: projects/farologistica-360/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+          cache-dependency-path: projects/farologistica-360/mobile/pubspec.lock
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze mobile app
+        run: flutter analyze
+
+      - name: Run mobile tests
+        run: flutter test

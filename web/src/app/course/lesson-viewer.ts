@@ -933,7 +933,7 @@ export class LessonViewerComponent implements OnDestroy {
    * fácil de saltarse al leer.
    */
   /**
-   * Plantilla académica única (docs/PLANTILLA_CURSO.md): convierte el Markdown
+   * Estándar de contenido (docs/ESTANDAR.md): convierte el Markdown
    * del tema en las piezas del libro de texto sin escribir HTML a mano.
    * - Ficha de término: párrafo con solo el término en negrita + lista cuyo
    *   primer punto es «Definición técnica:» → tarjeta con técnico y sencillo

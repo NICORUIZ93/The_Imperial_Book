@@ -1,82 +1,95 @@
 # Módulo 4: Aplicación Flutter para conductores
 
-El cliente de campo permite consultar asignaciones y reportar entregas en condiciones de conectividad variable.
-La app conserva cambios pendientes y explica cuándo se sincronizaron.
+La app móvil está en `projects/farologistica-360/mobile`. La ruta de Bruno se limita a pedidos asignados al conductor local `1`.
 
 ### Tema 1: Flujo de entrega en el móvil · Integración · 40 min
 
 #### Explicación
 
-El conductor consulta sus pedidos asignados, abre el detalle y registra entrega o incidencia. La app solo ofrece
-transiciones válidas y muestra la confirmación devuelta por la API.
+La app inicia sesión con Authorization Code + PKCE, lee `GET /pedidos/asignados` y ofrece únicamente las transiciones válidas del pedido.
 
 #### Ejemplos
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Asignaciones
-    Asignaciones --> Detalle: abrir pedido propio
-    Detalle --> EnRuta: iniciar recorrido
-    EnRuta --> Entregado: confirmar entrega
-    EnRuta --> Incidencia: informar problema
-    Entregado --> [*]
-    Incidencia --> Detalle: revisar instrucción
+sequenceDiagram
+    participant App as Flutter
+    participant KC as Keycloak
+    participant API as Pedidos API
+    App->>KC: PKCE
+    KC-->>App: Token
+    App->>API: GET /pedidos/asignados
+    API-->>App: Pedidos del conductor
 ```
+
+```bash
+cd projects/farologistica-360/mobile
+flutter pub get
+flutter analyze
+flutter test
+```
+
+Para Android Emulator, antes de `flutter run` ejecuta:
+
+```bash
+adb reverse tcp:8180 tcp:8180
+adb reverse tcp:8081 tcp:8081
+```
+
+```salida
+No issues found!
+All tests passed.
+```
+
+Inicia sesión con `bruno` / `bruno-local-only`.
 
 #### Comprueba que funciona
 
-Recorre un pedido asignado desde la lista hasta su estado final. Confirma que la app no permite modificar pedidos
-que no pertenecen a la persona autenticada.
+Asigna un pedido desde el portal y confirma que aparece en el móvil. Una cuenta sin claim `conductor_id` no tiene ruta asignada.
 
 ### Tema 2: Cambios offline y sincronización idempotente · Integración · 50 min
 
 #### Explicación
 
-Sin conexión, la app guarda una operación pendiente con identificador estable. Al recuperar conectividad la
-reenvía; si la respuesta se pierde, repetir la misma clave no duplica el cambio.
+Si no hay red, la app guarda el estado pendiente junto con una clave estable. Los metadatos se almacenan en secure storage; la imagen se cifra con AES-GCM antes de guardarse.
 
 #### Ejemplos
 
 ```mermaid
-sequenceDiagram
-    participant App as App Flutter
-    participant Local as Cola local
-    participant API
-    App->>Local: guarda entrega pendiente + clave
-    Local-->>App: muestra pendiente de sincronizar
-    App->>API: envía operación al recuperar red
-    API-->>App: confirma estado y clave
-    App->>Local: marca operación sincronizada
+flowchart LR
+    Accion --> Cola[Cola offline]
+    Cola -->|cifra| AES[AES-GCM]
+    AES -->|red disponible| API[API con Idempotency-Key]
+    API -->|confirmación| Borrar[Quitar operación pendiente]
 ```
+
+1. Abre un pedido que está `ASIGNADO`.
+2. Activa modo avión y marca `EN_RUTA`.
+3. Reinicia la app; el cambio debe seguir pendiente.
+4. Recupera la conexión; la app sincroniza y elimina la operación solo después de recibir confirmación.
 
 #### Comprueba que funciona
 
-Activa modo avión, registra un cambio y reinicia la app. Restaura la conexión y comprueba que el estado se
-sincroniza una sola vez y que el pendiente desaparece solo tras una confirmación.
+Ejecuta `flutter test`. Las pruebas cubren persistencia tras recrear el almacén, aislamiento por usuario, bloqueo de dos transiciones pendientes y cifrado/descifrado de la evidencia.
 
 ### Tema 3: Ubicación y evidencia con permiso explícito · Integración · 45 min
 
 #### Explicación
 
-La app pide permiso de ubicación en el momento en que una función lo necesita y explica su propósito. La evidencia
-se asocia al pedido autorizado; no se guarda una foto o una coordenada en logs de diagnóstico.
+El móvil solicita permiso de cámara al tomar evidencia. El capstone no registra ubicación GPS ni guarda la foto en texto claro durante la cola offline.
 
 #### Ejemplos
 
 ```mermaid
-sequenceDiagram
-    participant Driver as Conductor
-    participant App as App Flutter
-    participant OS as Sistema operativo
-    participant API
-    Driver->>App: activa registro de entrega
-    App->>OS: solicita permiso contextual
-    OS-->>App: permiso concedido o denegado
-    App->>API: registra solo los datos autorizados
-    API-->>App: confirma o informa alternativa
+flowchart LR
+    Permiso{Permiso de cámara}
+    Permiso -->|concedido| Captura[Capturar evidencia]
+    Permiso -->|denegado| Aviso[Informar al usuario]
+    Captura --> Cifrado[Cifrar en cola offline]
+    Cifrado --> API[Subir al recuperar conexión]
 ```
+
+En un pedido `EN_RUTA`, selecciona **Tomar evidencia**. La app guarda la imagen cifrada y la reenvía con `Idempotency-Key` cuando vuelve la conectividad.
 
 #### Comprueba que funciona
 
-Prueba permiso concedido, denegado y revocado. Confirma que la entrega puede continuar sin ubicación si la
-operación no la exige y que la app comunica dónde queda la evidencia.
+Prueba permiso de cámara aceptado y denegado. En ambos casos la app informa el resultado; no se inicia seguimiento de ubicación.

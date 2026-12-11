@@ -1,95 +1,103 @@
 # Módulo 1: Dominio y contrato de la API
 
-Antes de construir clientes, este módulo acuerda qué significan pedido, asignación, entrega y evidencia, y cómo
-se comunican por HTTP.
+El portal y el móvil comparten el mismo modelo de pedido; la API aplica reglas y permisos aunque un cliente envíe una petición manualmente.
 
 ### Tema 1: Modelo de dominio y propiedad de datos · Fundamentos · 35 min
 
 #### Explicación
 
-El pedido conserva su identidad e historial; la asignación enlaza el pedido con un conductor; la evidencia guarda
-una referencia al archivo, no los bytes dentro de la base transaccional. El servicio dueño de cada dato decide cómo
-se consulta y modifica.
+`pedidos-service` es dueño del pedido, su historial y las referencias de evidencia. `conductores-service` responde por el conductor; no se consulta directamente una base ajena.
 
 #### Ejemplos
 
 ```mermaid
-erDiagram
-    CLIENTE ||--o{ PEDIDO : crea
-    PEDIDO ||--o{ ASIGNACION : recibe
-    CONDUCTOR ||--o{ ASIGNACION : atiende
-    PEDIDO ||--o{ EVENTO_ESTADO : registra
-    PEDIDO ||--o{ EVIDENCIA : conserva_referencia
+flowchart LR
+    Portal --> Pedidos[Pedidos service]
+    Movil --> Pedidos
+    Pedidos --> DB[(PostgreSQL)]
+    Pedidos --> Conductores[Conductores service]
 ```
+
+| Operación | Ruta | Acceso |
+|---|---|---|
+| Crear y listar pedidos de operaciones | `POST/GET /pedidos` | `pedidos:write` / `pedidos:read` |
+| Listar ruta del conductor | `GET /pedidos/asignados` | `pedidos:read` + claim `conductor_id` |
+| Asignar conductor | `PUT /pedidos/{id}/conductor/{conductorId}` | Dueño + `pedidos:write` |
+| Cambiar estado | `PATCH /pedidos/{id}/estado` | Dueño o conductor asignado |
+| Historial | `GET /pedidos/{id}/eventos` | Dueño o conductor asignado |
+| Adjuntar archivo | `POST /pedidos/{id}/evidencias` | Dueño o conductor asignado |
 
 #### Comprueba que funciona
 
-Para cada entidad, registra quién la crea y cuál servicio la modifica. Comprueba que la evidencia se representa
-con una clave de objeto y que el pedido conserva el identificador de su propietario.
+Lee `PedidoController` y `PedidosSecurityConfig`. Cada ruta debe exigir scope y validar propiedad/asignación en el controlador.
 
 ### Tema 2: Estados, idempotencia y auditoría · Fundamentos · 35 min
 
 #### Explicación
 
-Una transición válida cambia el estado una sola vez en el dominio, aunque el cliente repita la petición por una
-conexión inestable. El historial permite explicar quién produjo cada cambio y cuándo.
+Las transiciones válidas son `ASIGNADO → EN_RUTA`, `EN_RUTA → ENTREGADO|INCIDENCIA` e `INCIDENCIA → EN_RUTA`. El cliente envía `Idempotency-Key`; el historial guarda actor y estado.
 
 #### Ejemplos
 
 ```mermaid
-sequenceDiagram
-    participant App as App del conductor
-    participant API
-    participant DB as PostgreSQL
-    App->>API: PATCH entrega + clave de idempotencia
-    API->>DB: valida dueño y transición
-    DB-->>API: guarda estado e historial una vez
-    API-->>App: estado confirmado
-    App->>API: reintenta la misma clave
-    API-->>App: devuelve el resultado ya registrado
+stateDiagram-v2
+    ASIGNADO --> EN_RUTA
+    EN_RUTA --> ENTREGADO
+    EN_RUTA --> INCIDENCIA
+    INCIDENCIA --> EN_RUTA
 ```
+
+```bash
+curl -X PATCH http://localhost:8081/pedidos/42/estado \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Idempotency-Key: demo-ruta-42' \
+  -H 'Content-Type: application/json' \
+  -d '{"estado":"EN_RUTA"}'
+```
+
+```salida
+HTTP 200
+{"id":42,"estado":"EN_RUTA"}
+```
+
+Una transición válida responde `200`. Repetirla con la misma clave devuelve el resultado; reutilizar esa clave para otro estado responde `409`.
 
 #### Comprueba que funciona
 
-Repite una transición con la misma clave y verifica que no aparezcan dos eventos. Intenta una transición no
-permitida y confirma que la API conserva el estado anterior.
+Ejecuta `bash scripts/verify-live.sh` desde `projects/farologistica-360` y comprueba el rechazo sin token (`401`), sin scope (`403`) y entre usuarios (`404`).
 
 ### Tema 3: Contrato REST para los clientes · Fundamentos · 40 min
 
 #### Explicación
 
-El contrato define rutas, campos, permisos y errores antes de que Angular y Flutter implementen sus pantallas.
-Este ejemplo ilustra la forma acordada del recurso; no es una respuesta capturada de un servidor en ejecución.
+Los pedidos contienen identificador, cliente, dirección, valor, estado y, si están asignados, conductor. La API no devuelve claves internas de S3.
 
 #### Ejemplos
 
 ```mermaid
-sequenceDiagram
-    participant Client as Angular o Flutter
-    participant API as Pedidos API
-    participant DB as PostgreSQL
-    Client->>API: GET /api/pedidos/pedido-123
-    API->>API: valida identidad y propiedad
-    API->>DB: consulta pedido
-    DB-->>API: datos permitidos
-    API-->>Client: recurso y estado HTTP
+flowchart LR
+    Cliente -->|HTTP + JWT| API[Pedidos API]
+    API -->|valida scope y acceso| Pedido
+    Pedido -->|DTO sin claves S3| Cliente
 ```
 
 ```json
 {
-  "pedidoId": "pedido-123",
+  "id": 42,
+  "cliente": "Ana",
+  "direccion": "Calle 1",
+  "valor": 10000,
   "estado": "ASIGNADO",
-  "conductorId": "conductor-45",
-  "version": 3
+  "conductorId": 1,
+  "conductor": "Carlos Ruiz"
 }
 ```
 
-```resultado
-Recurso de ejemplo: GET /api/pedidos/pedido-123
-La API devuelve solo campos autorizados para la persona autenticada.
+```salida
+HTTP 200 OK
+Pedido con id, estado y conductor asignado; sin claves internas de S3.
 ```
 
 #### Comprueba que funciona
 
-Documenta el método, ruta, permiso y respuesta para crear, asignar y consultar un pedido. Asegúrate de describir
-los errores de autenticación, propiedad y transición inválida sin revelar datos privados.
+En `PedidoAccessTest`, busca casos para dueño, conductor asignado, conductor distinto, transición repetida y archivo rechazado. Cada caso debe comprobar el estado HTTP y no solo el cuerpo.
