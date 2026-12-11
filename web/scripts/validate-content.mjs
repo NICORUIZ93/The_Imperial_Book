@@ -13,6 +13,11 @@ const contentDir = path.join(publicDir, 'content');
 
 const errors = [];
 const warnings = [];
+const MATH_COURSES = new Set([
+  'algebra-lineal', 'calculo', 'matematicas-base', 'ecuaciones-diferenciales',
+  'fisica-em', 'circuitos-i', 'circuitos-ii', 'control-1', 'control-2',
+  'electronica-i', 'electronica-potencia', 'senales-sistemas',
+]);
 
 // 1. Paridad entre tracks/*.track.ts y modulo-N.md
 const trackEntries = getTrackEntries();
@@ -72,10 +77,13 @@ for (const { courseId, ids } of trackEntries) {
 }
 
 // 1a. Paridad de temas entre los tracks y las lecciones de los cursos Spring prioritarios.
-for (const courseId of ['spring-boot', 'spring-microservices']) {
+for (const courseId of ['spring-boot', 'spring-microservices', 'ecuaciones-diferenciales']) {
   const trackPath = path.join(webDir, 'src', 'app', 'tracks', `${courseId}.track.ts`);
   const trackTopics = extractTrackModuleTopics(fs.readFileSync(trackPath, 'utf8'));
-  for (const [moduleId, lessonTopics] of Object.entries(expectedIndex[courseId] ?? {})) {
+  // En EDO, solo el módulo 2 usa sus conceptos como títulos de los temas.
+  const modules = Object.entries(expectedIndex[courseId] ?? {}).filter(([moduleId]) =>
+    courseId !== 'ecuaciones-diferenciales' || moduleId === '2');
+  for (const [moduleId, lessonTopics] of modules) {
     const declaredTopics = trackTopics.get(Number(moduleId));
     if (!declaredTopics) {
       errors.push(`Falta la lista de temas en el track ${courseId}, módulo ${moduleId}.`);
@@ -154,8 +162,10 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
     const fullPath = path.join(dir, file);
     const raw = fs.readFileSync(fullPath, 'utf8');
     const prose = stripFencedCode(raw);
-    // Formato nuevo (docs/FORMATO_CAPITULO.md): seis partes, fuentes, pasos de una operación.
-    for (const problema of revisarCapitulo(raw)) errors.push(`Calidad en ${entry.name}/${file}: ${problema}`);
+    const disciplina = MATH_COURSES.has(entry.name) ? 'matematicas' : 'programacion';
+    for (const problema of revisarCapitulo(raw, { disciplina })) {
+      errors.push(`Calidad en ${entry.name}/${file}: ${problema}`);
+    }
     const proseNoInlineCode = prose.replace(/`[^`\n]+`/g, '');
 
     for (const m of proseNoInlineCode.matchAll(mdImgRe)) {

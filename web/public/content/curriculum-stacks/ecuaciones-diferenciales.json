@@ -135,67 +135,67 @@
    "topicCount": 6,
    "topics": [
     {
-     "title": "Antes necesitas",
+     "title": "Reglas necesarias para separar e integrar",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 1,
-      "fragment": "tema-1-antes-necesitas"
+      "fragment": "tema-1-reglas-necesarias-para-separar-e-integrar"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Explicación",
+     "title": "Reconocer y separar variables",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 2,
-      "fragment": "tema-2-explicacion"
+      "fragment": "tema-2-reconocer-y-separar-variables"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Subir de nivel",
+     "title": "Construir la solución general paso a paso",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 3,
-      "fragment": "tema-3-subir-de-nivel"
+      "fragment": "tema-3-construir-la-solucion-general-paso-a-paso"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Tu práctica",
+     "title": "Aplicar condiciones iniciales",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 4,
-      "fragment": "tema-4-tu-practica"
+      "fragment": "tema-4-aplicar-condiciones-iniciales"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "¿Qué método es?",
+     "title": "Revisar soluciones perdidas y reconocer el método",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 5,
-      "fragment": "tema-5-que-metodo-es"
+      "fragment": "tema-5-revisar-soluciones-perdidas-y-reconocer-el-metodo"
      },
      "sources": [],
      "courseSources": []
     },
     {
-     "title": "Del libro",
+     "title": "Practicar con ejercicios de Zill",
      "status": "actual",
      "current": {
       "module": "2",
       "order": 6,
-      "fragment": "tema-6-del-libro"
+      "fragment": "tema-6-practicar-con-ejercicios-de-zill"
      },
      "sources": [],
      "courseSources": []

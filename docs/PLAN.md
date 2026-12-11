@@ -19,7 +19,7 @@ mantienen como referencias de alcance limitado; no sustituyen este plan ni el es
 - [ ] **Microservicios con Spring Boot: ampliar módulos 7–15.** Los módulos iniciales tienen ejemplos desarrollados; los posteriores aún son breves para el curso más completo de arquitectura distribuida.
 - [ ] **Microservicios con Node.js (16 módulos): ampliar.** ~1.300 palabras por módulo; M12–M15 anuncian 5 temas y desarrollan 4.
 - [ ] **Alinear lo que se anuncia con lo que se escribe en todos los cursos.** El conteo histórico halló 85 de 319 módulos; en la auditoría actual Spring Boot quedó alineado y se corrigió el único desfase detectado en Microservicios con Spring Boot M15. La validación automatizada track/Markdown ahora cubre estos dos cursos Spring; falta recalcular y revisar los demás cursos.
-- [ ] **Completar la transición al formato vigente.** El validador todavía admite capítulos heredados con el formato de seis temas descrito en `FORMATO_CAPITULO.md`. Migrar curso por curso y retirar esa compatibilidad solo cuando ya no existan capítulos que la usen.
+- [x] **Retirar la compatibilidad del formato heredado.** Se migró el módulo 2 de Ecuaciones Diferenciales y se retiró del validador la rama de seis temas. Otros capítulos con estructuras distintas a la validada permanecen intactos y no se convierten automáticamente.
 - [ ] **Agregar pantallazos reales.** Solo Control 1 tiene imágenes; el resto usa Mermaid o visuales HTML.
 
 ## P2 · Índice y navegación

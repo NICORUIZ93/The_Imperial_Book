@@ -19,9 +19,9 @@ Todo tema nuevo o reescrito usa estas tres secciones, en este orden, dentro de
 
 - **Explicación:** desarrolla la idea con precisión y lenguaje claro. Define los términos técnicos al
   presentarlos y explica para qué sirven. Mantén los párrafos breves y evita contenido de relleno.
-- **Ejemplos:** enseña el código o procedimiento completo, en pasos que aumentan gradualmente. Incluye la
-  animación requerida por el validador; muestra resultados que hayan sido ejecutados y comprobados, o aclara
-  honestamente lo que no se pudo ejecutar.
+- **Ejemplos:** enseña el código o procedimiento completo, en pasos que aumentan gradualmente. En cursos de
+  programación incluye la animación requerida por el validador; en matemáticas puede usar pasos, prácticas,
+  tablas o diagramas. Muestra resultados ejecutados y comprobados, o aclara honestamente lo que no se pudo ejecutar.
 - **Comprueba que funciona:** indica de dos a cuatro acciones concretas, qué resultado observar y cómo corregir
   el fallo más probable. Es una verificación guiada, no un cuestionario ni una lista de ejercicios.
 
@@ -40,12 +40,12 @@ para una línea `**Para ir más allá:**`. No agregues ejercicios, preguntas o r
 - No incluyas credenciales, secretos, direcciones privadas reales ni rutas locales del equipo.
 - Respeta el nivel, el orden y los títulos del curso. No modifiques otros módulos fuera del alcance asignado.
 
-## Compatibilidad durante la migración
+## Formatos anteriores
 
-El repositorio todavía contiene capítulos con el formato anterior de seis temas, que comienza con `Antes
-necesitas`. El validador los admite mientras se migran. No uses ese formato para crear capítulos nuevos; sus
-reglas detalladas y la compatibilidad actual están descritas en [FORMATO_CAPITULO.md](FORMATO_CAPITULO.md) y
-en `web/scripts/quality-rules.mjs`.
+El validador ya no reconoce el formato anterior de seis temas. El capítulo de variables separables de Ecuaciones
+Diferenciales se migró al formato vigente y se retiró esa compatibilidad. [FORMATO_CAPITULO.md](FORMATO_CAPITULO.md)
+conserva la estructura anterior solo como referencia histórica. Otros capítulos con estructuras no cubiertas por el
+validador permanecen intactos; no se convierten en lote.
 
 Las guías de curso y las instrucciones específicas de [METODO_CURSOS.md](METODO_CURSOS.md) pueden añadir
 contexto, pero no crear un estándar global distinto. Las versiones anteriores se conservan en

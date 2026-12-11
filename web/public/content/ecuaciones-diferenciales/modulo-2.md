@@ -8,8 +8,9 @@
 
 ## Aprende construyendo
 
-### Tema 1: Antes necesitas · Básico · 15 min
+### Tema 1: Reglas necesarias para separar e integrar · Básico · 15 min
 
+#### Explicación
 Estas son todas las reglas que usa el capítulo. Si fallas alguna práctica de este tema, repasa la [integración directa](/curso/ecuaciones-diferenciales/1) antes de seguir.
 
 | # | Regla | Qué dice |
@@ -26,6 +27,8 @@ Estas son todas las reglas que usa el capítulo. Si fallas alguna práctica de e
 | R9 | Exponente con suma | \(e^{a + b} = e^{a}\,e^{b}\) |
 | R11 | \(\tan\) deshace a \(\arctan\) | \(\tan(\arctan u) = u\) |
 | R12 | Valor absoluto | si \(\lvert u\rvert = c\) con \(c > 0\), entonces \(u = c\) o \(u = -c\); se escribe \(u = \pm c\) |
+
+#### Ejemplos
 
 ```practica
 id: edo2-pre1
@@ -67,8 +70,13 @@ paso: El número que multiplica es \(e^{5}\).
 paso: Con calculadora: \(e^{5} \approx 148{,}41\).
 ```
 
-### Tema 2: Explicación · Básico · 30 min
+#### Comprueba que funciona
 
+Las integrales de \(1/y\), \(y^n\) y \(e^{ky}\) deben coincidir con la tabla. Conserva el valor absoluto en \(\ln|y|\) hasta conocer el signo de la solución.
+
+### Tema 2: Reconocer y separar variables · Básico · 30 min
+
+#### Explicación
 ```video
 id: _qfPVq9o_F0
 inicio: 0:00
@@ -90,6 +98,8 @@ es decir, un factor que solo tiene \(x\) multiplicado por otro que solo tiene \(
 \[
 \int \frac{dy}{h(y)} = \int g(x)\,dx
 \]
+
+#### Ejemplos
 
 ```pasos
 titulo: Resolver \(\dfrac{dy}{dx} = x\,y\)
@@ -119,9 +129,16 @@ paso: **Comprobar: comparar.** \(A\,e^{x^2/2}\cdot x = x\cdot\big(A\,e^{x^2/2}\b
 campo-xy
 ```
 
-### Tema 3: Subir de nivel · Intermedio · 45 min
+#### Comprueba que funciona
 
+En cada ecuación, identifica un factor que dependa solo de \(x\) y otro solo de \(y\). Después de separar, verifica que las variables queden en lados distintos antes de integrar.
+
+### Tema 3: Construir la solución general paso a paso · Intermedio · 45 min
+
+#### Explicación
 Cada nivel agrega **una sola** cosa nueva (marcada con «Lo nuevo»). Los pasos que se repiten se escriben completos.
+
+#### Ejemplos
 
 ```pasos
 titulo: Nivel 1 · \(y' = 2y\) — la constante dentro del exponencial
@@ -212,9 +229,16 @@ paso: **Simplificar la izquierda** con R8: \(y = \ln(e^{x} + C)\).
 paso: **Cuidado:** \(\ln(e^{x} + C)\) **no** se puede separar en \(\ln e^{x} + \ln C\). El logaritmo de una suma no es la suma de los logaritmos.
 ```
 
-### Tema 4: Tu práctica · Intermedio · 45 min
+#### Comprueba que funciona
 
+Al terminar cada nivel, deriva la solución obtenida y sustituye \(y\) y \(y'\) en la ecuación original. Anota por separado cualquier solución que se haya excluido al dividir.
+
+### Tema 4: Aplicar condiciones iniciales · Intermedio · 45 min
+
+#### Explicación
 Escribe funciones así: `2e^(3x)`, `sqrt(x^3 + 4)`, `ln(e^x + 1)`, `tan(sin(x))`. Si te rindes, la solución aparece paso por paso.
+
+#### Ejemplos
 
 ```practica
 id: edo2-e1
@@ -383,7 +407,17 @@ paso: Simplificar la izquierda con R8: \(-y = \ln\left(\dfrac{3}{2} - \dfrac{1}{
 paso: Multiplicar por \(-1\): \(y = -\ln\left(\dfrac{3}{2} - \dfrac{1}{2}e^{2x}\right)\). Vale mientras lo de adentro del logaritmo sea positivo (\(x < \tfrac12\ln 3\)).
 ```
 
-### Tema 5: ¿Qué método es? · Intermedio · 10 min
+#### Comprueba que funciona
+
+Sustituye el punto inicial en la solución particular y comprueba la ecuación diferencial. Revisa también que raíces y logaritmos estén definidos en el intervalo de la solución.
+
+### Tema 5: Revisar soluciones perdidas y reconocer el método · Intermedio · 10 min
+
+#### Explicación
+
+Al dividir por una expresión que contiene \(y\), comprueba aparte los valores que hacen cero esa expresión. Una ecuación puede admitirlos como soluciones aunque no aparezcan en la familia obtenida.
+
+#### Ejemplos
 
 ```practica
 id: edo2-mix1
@@ -434,11 +468,22 @@ paso: \(x + y\) es una suma. No se puede escribir como \(g(x)\cdot h(y)\), así 
 paso: Es una ecuación **lineal** de primer orden; se resuelve en el capítulo 5.
 ```
 
-### Tema 6: Del libro · Intermedio · 60 min
+#### Comprueba que funciona
 
+Para clasificar una ecuación, separa primero los factores que dependen de \(x\) y de \(y\). Si hay una división por una expresión con \(y\), sustituye aparte sus ceros en la ecuación original.
+
+### Tema 6: Practicar con ejercicios de Zill · Intermedio · 60 min
+
+#### Explicación
 Resuelve en tu cuaderno y compara con las respuestas de los impares, que empiezan en [PDF 403](libro:zill-edo#403) (Ejercicios 2.2).
+
+#### Ejemplos
 
 | Ejercicios | Página | Problemas | Para comprobar |
 |---|---|---|---|
 | Zill 2.2 | [PDF 66](libro:zill-edo#66) | 1–22: resolver separando variables | impares |
 | Zill 2.2 | [PDF 66](libro:zill-edo#66) | 23–28: con condición inicial | 23, 25, 27 |
+
+#### Comprueba que funciona
+
+Al comparar tu desarrollo con las respuestas, confirma la ecuación, la condición inicial y el intervalo donde cada expresión está definida.

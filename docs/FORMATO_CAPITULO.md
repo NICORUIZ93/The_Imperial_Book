@@ -1,8 +1,8 @@
-# Formatos de capítulo durante la migración
+# Formato histórico de capítulos
 
-El estándar general está en [`ESTANDAR.md`](ESTANDAR.md). Este documento describe los dos formatos que el validador
-todavía admite durante la transición: el formato heredado de seis temas y el formato vigente de tres secciones.
-Usa el formato vigente para contenido nuevo.
+El estándar vigente está en [`ESTANDAR.md`](ESTANDAR.md). Este documento conserva la estructura anterior de seis
+temas como referencia para capítulos históricos. El validador ya no reconoce ese formato; usa el formato vigente
+de tres secciones para todo contenido nuevo o migrado.
 
 ## Formato heredado de seis temas
 
@@ -35,17 +35,9 @@ gráficas que se trazan, circuitos que cargan, fasores que giran, respuestas al 
 
 ## Revisión automática
 
-`npm run validate:content` revisa cada capítulo cuyo primer tema es «Antes necesitas»
-(reglas en `web/scripts/quality-rules.mjs`, con sus pruebas) y falla si:
-
-- los seis temas no están completos o en orden;
-- «Explicación» no tiene video, enlace `libro:` y un bloque ```pasos;
-- «Subir de nivel» no tiene de 4 a 6 bloques ```pasos;
-- falta una práctica en «Tu práctica» o «¿Qué método es?» (estas deben ser `tipo: mezcla`);
-- «Del libro» no enlaza el libro;
-- una práctica no trae solución con al menos dos líneas `paso:`;
-- un paso hace dos operaciones («se despeja y se integra»);
-- un párrafo pasa de 90 palabras o se repite.
+`npm run validate:content` no valida el formato histórico de seis temas. Revisa los capítulos que usan el formato
+vigente de tres secciones mediante `web/scripts/quality-rules.mjs`; las reglas exactas dependen de si el curso es de
+programación o matemáticas.
 
 ## Cursos de programación: así se hacen (modelo: Angular, capítulo 0)
 
