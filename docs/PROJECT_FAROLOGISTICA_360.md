@@ -1,6 +1,6 @@
 # FaroLogística 360
 
-Proyecto transversal de la academia: una plataforma de última milla construida por etapas dentro de los cursos existentes, no un curso independiente ni una colección de demos sin relación.
+Curso independiente de FaroLab y proyecto integrador de última milla. Tiene una secuencia y lecciones propias; Angular, Spring Boot, Flutter, Cloud y los demás cursos pueden servir como material de consulta, pero no son prerrequisitos para seguir esta ruta.
 
 ## Objetivo de negocio
 
@@ -78,19 +78,25 @@ Floci reduce el riesgo de desarrollo, pero no certifica que un `terraform apply`
 
 Azure y GCP se mantienen como comparaciones y laboratorios locales opcionales mediante `floci az` y `floci gcp`. No se promete un despliegue multi-cloud del producto: las diferencias de identidad, redes, datos, operación y coste se estudian antes de decidir una segunda nube.
 
-## Ruta dentro de los cursos existentes
+## Ruta del curso independiente
 
-El proyecto aprovecha las prácticas de cada curso sin abrir una ruta académica separada:
+El curso tiene su propio track en FaroLab y avanza desde el problema de negocio hasta un producto local
+integrado. Cada módulo produce una parte del mismo sistema; Floci es el entorno cloud inicial y AWS queda como
+etapa opcional que requiere revisión y aprobación explícitas.
 
-| Etapa del proyecto | Cursos y lecciones relacionadas |
-|---|---|
-| Experiencia y diseño de pantallas | Angular: maquetación, accesibilidad y proyecto final; Flutter: diseño visual, accesibilidad y proyecto final; iOS con SwiftUI: proyecto integrador. Aplicar UX/UI en las pantallas del producto. |
-| API, inicio de sesión, acceso a pedidos propios y comunicación segura | Spring Boot y Microservicios con Spring Boot: seguridad entre servicios y proyecto final. El laboratorio verificado `reparto-ms` es la base backend actual. |
-| Base de datos, fotos de entrega y avisos para tareas en segundo plano | SQL, Spring Boot y Cloud: almacenamiento de archivos, colas de mensajes y proyecto final serverless. El ejemplo Cloud enseña el patrón S3/SQS que se traslada al flujo de evidencia. |
-| Contenedores, infraestructura, pruebas automáticas y operación | Docker, Kubernetes y Cloud: laboratorio con Floci, observabilidad, resiliencia y paso de pruebas locales a nube. Empezar con Compose/Floci; desplegar en AWS solo tras aprobación. |
-| Comparación de plataformas cloud | Cloud: proyecto comparativo entre AWS, Azure y GCP en local. Es un ejercicio opcional, no requisito para lanzar la primera versión. |
+| Módulo | Etapa | Resultado |
+|---|---|---|
+| 0. Producto, operación y alcance | Fundamentos | Actores, flujo de pedido y criterios de aceptación. |
+| 1. Dominio y contrato de la API | Fundamentos | Modelo de pedido y contrato HTTP compartido por los clientes. |
+| 2. Backend seguro con Spring Boot y PostgreSQL | Aplicación | API con identidad y autorización por propiedad del recurso. |
+| 3. Portal de operaciones con Angular | Aplicación | Tablero de despacho accesible conectado a la API. |
+| 4. Aplicación Flutter para conductores | Integración | Entrega móvil con cola offline y sincronización idempotente. |
+| 5. Evidencias y procesamiento con S3, SQS y Floci | Integración | Carga de evidencia y worker con reintentos y cola de fallos. |
+| 6. Integración, pruebas y CI/CD | Integración | Pruebas y pipeline sin credenciales de producción. |
+| 7. Operación y entrega responsable | Experto | Capstone local, runbook y plan AWS opcional sin despliegue automático. |
 
-Los módulos individuales conservan sus ejercicios y progresión técnica. Este documento define el contexto empresarial común y el entregable que los conecta.
+La ruta es autocontenida: los tracks de Angular, Spring Boot, Flutter y Cloud amplían conceptos si el estudiante
+los necesita, pero el producto, los entregables y las verificaciones se explican dentro de este curso.
 
 ## Entregables y criterio de aceptación
 
@@ -101,9 +107,13 @@ Los módulos individuales conservan sus ejercicios y progresión técnica. Este 
 5. **Operación:** automatización ejecuta pruebas y análisis; registros enlazados por identificador de petición; métricas y guía para recuperarse de fallos.
 6. **Cloud real opcional:** plan de infraestructura revisado, permisos mínimos, presupuesto habilitado, prueba breve, reversión y eliminación de recursos documentadas.
 
-## Límite de esta primera entrega
+## Límite de la primera versión del curso
 
-Está implementado y verificado el backend del laboratorio de seguridad entre pedidos y conductores, y el aprovisionamiento local del almacenamiento de archivos y la cola de mensajes en Floci. Este documento fija el problema, las partes del sistema, el recorrido de aprendizaje y cómo comprobar el resultado. El portal Angular, las apps móviles, el procesamiento de evidencias y el despliegue AWS de FaroLogística 360 aún no están implementados; se construirán como siguientes incrementos verificables.
+El track independiente y sus ocho módulos de contenido ya están registrados en FaroLab. Las lecciones describen
+el flujo, la arquitectura y cómo comprobar cada etapa; no afirman que toda la aplicación esté construida. El
+laboratorio `reparto-ms` implementa y prueba parte del backend de seguridad, y Floci ya tiene la base local de S3
+y SQS. El portal Angular, la app Flutter, la integración del worker y el despliegue AWS del producto siguen como
+entregables de implementación del curso. No se han desplegado recursos reales.
 
 ## Diccionario breve
 

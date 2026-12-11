@@ -24,6 +24,7 @@ import { SPRING_MICROSERVICES_MODULES } from './tracks/spring-microservices.trac
 import { CLOUD_MODULES } from './tracks/cloud.track';
 import { ALGEBRA_LINEAL_MODULES } from './tracks/algebra-lineal.track';
 import { FISICA_EM_MODULES } from './tracks/fisica-em.track';
+import { FAROLOGISTICA_360_MODULES } from './tracks/farologistica-360.track';
 
 export type { CourseModule, Track };
 export { createModule };
@@ -127,6 +128,7 @@ export const TRACKS: Track[] = [
   // 04 · Arquitectura y Microservicios
   { id: 'clean-code', name: 'Clean Code y Arquitectura Hexagonal con Java y Spring', shortName: 'Clean Code', tagline: 'Código limpio, SOLID, pruebas y arquitectura hexagonal con Java 25 y Spring Boot 4.2.', color: '#6d28d9', icon: 'leaf', modules: CLEAN_CODE_MODULES },
   { id: 'spring-microservices', name: 'Microservicios con Spring Boot — de cero a profesional', shortName: 'Microservicios Spring', tagline: 'De tu primer servicio Spring Boot a Outbox, Sagas, Gateway, Resilience4j y Kubernetes.', color: '#15803d', icon: 'leaf', modules: SPRING_MICROSERVICES_MODULES },
+  { id: 'farologistica-360', name: 'FaroLogística 360: producto de última milla', shortName: 'FaroLogística 360', tagline: 'Curso independiente: del pedido al despacho, la entrega móvil y la evidencia procesada localmente con Floci.', color: '#e65b3d', icon: 'truck', modules: FAROLOGISTICA_360_MODULES },
   // 05 · Infraestructura y Cloud
   { id: 'docker', name: 'Docker y contenedores', shortName: 'Docker', tagline: 'Imágenes, BuildKit, redes, volúmenes, Compose y seguridad de contenedores.', color: '#0369a1', icon: 'container', modules: DOCKER_MODULES },
   { id: 'kubernetes', name: 'Kubernetes', shortName: 'Kubernetes', tagline: 'Pods, servicios, estrategias de despliegue, Helm, Ingress y operación del clúster.', color: '#1e3a8a', icon: 'ship', modules: KUBERNETES_MODULES },

@@ -37,7 +37,12 @@ export const ACADEMY_STAGES: AcademyStage[] = [
     trackIds: ['angular', 'flutter', 'ios'],
   },
   {
-    id: 'security', number: '06', title: 'Seguridad',
+    id: 'logistics', number: '06', title: 'FaroLogística 360 · Curso independiente',
+    description: 'Recorrido autónomo para diseñar un sistema de última milla, desde el pedido hasta la evidencia de entrega.',
+    trackIds: ['farologistica-360'],
+  },
+  {
+    id: 'security', number: '07', title: 'Seguridad',
     description: 'Ciberseguridad ofensiva y defensiva en un laboratorio aislado.',
     trackIds: ['ciberseguridad'],
   },
@@ -68,6 +73,7 @@ export const TRACK_PREREQUISITES: Record<string, string[]> = {
   angular: [],
   flutter: [],
   ios: [],
+  'farologistica-360': [],
   ciberseguridad: ['linux'],
 };
 

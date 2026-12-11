@@ -18,6 +18,7 @@ const MATH_COURSES = new Set([
   'fisica-em', 'circuitos-i', 'circuitos-ii', 'control-1', 'control-2',
   'electronica-i', 'electronica-potencia', 'senales-sistemas',
 ]);
+const PROJECT_COURSES = new Set(['farologistica-360']);
 
 // 1. Paridad entre tracks/*.track.ts y modulo-N.md
 const trackEntries = getTrackEntries();
@@ -77,7 +78,7 @@ for (const { courseId, ids } of trackEntries) {
 }
 
 // 1a. Paridad de temas entre los tracks y las lecciones de los cursos Spring prioritarios.
-for (const courseId of ['spring-boot', 'spring-microservices', 'ecuaciones-diferenciales']) {
+for (const courseId of ['spring-boot', 'spring-microservices', 'ecuaciones-diferenciales', 'farologistica-360']) {
   const trackPath = path.join(webDir, 'src', 'app', 'tracks', `${courseId}.track.ts`);
   const trackTopics = extractTrackModuleTopics(fs.readFileSync(trackPath, 'utf8'));
   // En EDO, solo el módulo 2 usa sus conceptos como títulos de los temas.
@@ -162,7 +163,9 @@ for (const entry of fs.readdirSync(contentDir, { withFileTypes: true })) {
     const fullPath = path.join(dir, file);
     const raw = fs.readFileSync(fullPath, 'utf8');
     const prose = stripFencedCode(raw);
-    const disciplina = MATH_COURSES.has(entry.name) ? 'matematicas' : 'programacion';
+    const disciplina = MATH_COURSES.has(entry.name)
+      ? 'matematicas'
+      : PROJECT_COURSES.has(entry.name) ? 'proyecto' : 'programacion';
     for (const problema of revisarCapitulo(raw, { disciplina })) {
       errors.push(`Calidad en ${entry.name}/${file}: ${problema}`);
     }

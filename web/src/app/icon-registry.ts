@@ -57,6 +57,7 @@ export const TRACK_MARKS: Record<string, string> = {
   'ios': '',
   'ciberseguridad': '🛡',
   'spring-microservices': 'µS',
+  'farologistica-360': '360',
   'docker': 'D',
   'kubernetes': 'K8s',
   'cloud': '☁',

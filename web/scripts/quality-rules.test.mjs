@@ -77,3 +77,14 @@ test('formato de temas: los enlaces externos solo van en «Para ir más allá»'
   assert.ok(revisarCapitulo(tema(' Ver [la guía](https://angular.dev).')).some(p => p.startsWith('enlace externo')));
   assert.deepEqual(revisarCapitulo(tema('\n\n**Para ir más allá:** [la guía](https://angular.dev).')), []);
 });
+
+test('en cursos de proyecto los diagramas Mermaid pueden acompañar los ejemplos', () => {
+  const conDiagrama = tema().replace(
+    /```animacion\nng-componente\n```/,
+    '```mermaid\nflowchart LR\n  Pedido --> Entrega\n```',
+  );
+  assert.deepEqual(revisarCapitulo(conDiagrama, { disciplina: 'proyecto' }), []);
+  const sinVisual = conDiagrama.replace(/```mermaid[\s\S]*?```/, '');
+  assert.ok(revisarCapitulo(sinVisual, { disciplina: 'proyecto' })
+    .some(problema => problema.includes('animación o un diagrama Mermaid')));
+});

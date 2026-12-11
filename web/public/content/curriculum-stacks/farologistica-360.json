@@ -1,0 +1,337 @@
+{
+ "schemaVersion": 1,
+ "stackId": "farologistica-360",
+ "modules": [
+  {
+   "id": "0",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Personas usuarias y límites de acceso",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 1,
+      "fragment": "tema-1-personas-usuarias-y-limites-de-acceso"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ciclo de vida de un pedido",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 2,
+      "fragment": "tema-2-ciclo-de-vida-de-un-pedido"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Alcance y criterios de aceptación",
+     "status": "actual",
+     "current": {
+      "module": "0",
+      "order": 3,
+      "fragment": "tema-3-alcance-y-criterios-de-aceptacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Modelo de dominio y propiedad de datos",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 1,
+      "fragment": "tema-1-modelo-de-dominio-y-propiedad-de-datos"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estados, idempotencia y auditoría",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 2,
+      "fragment": "tema-2-estados-idempotencia-y-auditoria"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Contrato REST para los clientes",
+     "status": "actual",
+     "current": {
+      "module": "1",
+      "order": 3,
+      "fragment": "tema-3-contrato-rest-para-los-clientes"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Límites de servicio y persistencia",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 1,
+      "fragment": "tema-1-limites-de-servicio-y-persistencia"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Inicio de sesión con OIDC",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 2,
+      "fragment": "tema-2-inicio-de-sesion-con-oidc"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Autorización por recurso y comunicación segura",
+     "status": "actual",
+     "current": {
+      "module": "2",
+      "order": 3,
+      "fragment": "tema-3-autorizacion-por-recurso-y-comunicacion-segura"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Tablero de despacho y búsqueda",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 1,
+      "fragment": "tema-1-tablero-de-despacho-y-busqueda"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Estados de carga, error y vacío",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 2,
+      "fragment": "tema-2-estados-de-carga-error-y-vacio"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Accesibilidad y diseño responsive",
+     "status": "actual",
+     "current": {
+      "module": "3",
+      "order": 3,
+      "fragment": "tema-3-accesibilidad-y-diseno-responsive"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Flujo de entrega en el móvil",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 1,
+      "fragment": "tema-1-flujo-de-entrega-en-el-movil"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Cambios offline y sincronización idempotente",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 2,
+      "fragment": "tema-2-cambios-offline-y-sincronizacion-idempotente"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Ubicación y evidencia con permiso explícito",
+     "status": "actual",
+     "current": {
+      "module": "4",
+      "order": 3,
+      "fragment": "tema-3-ubicacion-y-evidencia-con-permiso-explicito"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Carga autorizada de evidencia en S3",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 1,
+      "fragment": "tema-1-carga-autorizada-de-evidencia-en-s3"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Mensajes mínimos en SQS",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 2,
+      "fragment": "tema-2-mensajes-minimos-en-sqs"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Worker idempotente, reintentos y cola de fallos",
+     "status": "actual",
+     "current": {
+      "module": "5",
+      "order": 3,
+      "fragment": "tema-3-worker-idempotente-reintentos-y-cola-de-fallos"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Pruebas de contrato e integración",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 1,
+      "fragment": "tema-1-pruebas-de-contrato-e-integracion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Pipeline CI/CD reproducible",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 2,
+      "fragment": "tema-2-pipeline-ci-cd-reproducible"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Verificación de salud y recuperación",
+     "status": "actual",
+     "current": {
+      "module": "6",
+      "order": 3,
+      "fragment": "tema-3-verificacion-de-salud-y-recuperacion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "kind": "current",
+   "title": null,
+   "topicCount": 3,
+   "topics": [
+    {
+     "title": "Arquitectura local con Floci",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 1,
+      "fragment": "tema-1-arquitectura-local-con-floci"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "Logs, métricas y recuperación",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 2,
+      "fragment": "tema-2-logs-metricas-y-recuperacion"
+     },
+     "sources": [],
+     "courseSources": []
+    },
+    {
+     "title": "AWS opcional con presupuesto y reversión",
+     "status": "actual",
+     "current": {
+      "module": "7",
+      "order": 3,
+      "fragment": "tema-3-aws-opcional-con-presupuesto-y-reversion"
+     },
+     "sources": [],
+     "courseSources": []
+    }
+   ]
+  }
+ ],
+ "books": [],
+ "courses": [],
+ "booksRequiringOcr": []
+}

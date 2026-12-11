@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
  "summary": {
-  "currentTopics": 1494,
+  "currentTopics": 1518,
   "currentTopicsWithExactBookEvidence": 0,
   "bookCandidates": 0,
   "courseCandidates": 0,
   "courses": 0,
-  "provisionalTopics": 1494,
+  "provisionalTopics": 1518,
   "booksRequiringOcr": 0
  },
  "stacks": [
@@ -1449,6 +1449,70 @@
      "kind": "current",
      "title": null,
      "topicCount": 0
+    }
+   ]
+  },
+  {
+   "id": "farologistica-360",
+   "asset": "content/curriculum-stacks/farologistica-360.json",
+   "hasCurrentTrack": true,
+   "currentTopicCount": 24,
+   "exactBookEvidenceTopicCount": 0,
+   "bookCandidateCount": 0,
+   "courseCandidateCount": 0,
+   "topicCount": 24,
+   "moduleCount": 8,
+   "bookCount": 0,
+   "courseCount": 0,
+   "booksRequiringOcr": 0,
+   "modules": [
+    {
+     "id": "0",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "1",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "2",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "3",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "4",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "5",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "6",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
+    },
+    {
+     "id": "7",
+     "kind": "current",
+     "title": null,
+     "topicCount": 3
     }
    ]
   },

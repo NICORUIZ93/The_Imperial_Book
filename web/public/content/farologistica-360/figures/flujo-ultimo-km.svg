@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" role="img" aria-labelledby="title desc">
+  <title id="title">Flujo de una entrega de última milla</title>
+  <desc id="desc">Operaciones crea y asigna un pedido; el conductor registra entrega o incidencia; operaciones revisa el resultado.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5 0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="250" rx="18" fill="#f8fafc"/>
+  <g fill="#fff" stroke="#e65b3d" stroke-width="3">
+    <rect x="45" y="82" width="220" height="84" rx="14"/>
+    <rect x="345" y="82" width="220" height="84" rx="14"/>
+    <rect x="645" y="82" width="220" height="84" rx="14"/>
+    <rect x="945" y="82" width="210" height="84" rx="14"/>
+  </g>
+  <g fill="#243247" font-family="Arial, sans-serif" font-size="20" text-anchor="middle">
+    <text x="155" y="118">Operaciones</text>
+    <text x="155" y="145">crea y asigna</text>
+    <text x="455" y="118">Conductor</text>
+    <text x="455" y="145">actualiza estado</text>
+    <text x="755" y="118">Evidencia</text>
+    <text x="755" y="145">foto o firma</text>
+    <text x="1050" y="118">Operaciones</text>
+    <text x="1050" y="145">revisa resultado</text>
+  </g>
+  <g fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M265 124h70"/>
+    <path d="M565 124h70"/>
+    <path d="M865 124h70"/>
+  </g>
+</svg>

@@ -21,7 +21,8 @@ Todo tema nuevo o reescrito usa estas tres secciones, en este orden, dentro de
   presentarlos y explica para qué sirven. Mantén los párrafos breves y evita contenido de relleno.
 - **Ejemplos:** enseña el código o procedimiento completo, en pasos que aumentan gradualmente. En cursos de
   programación incluye la animación requerida por el validador; en matemáticas puede usar pasos, prácticas,
-  tablas o diagramas. Muestra resultados ejecutados y comprobados, o aclara honestamente lo que no se pudo ejecutar.
+  tablas o diagramas; en cursos de proyecto puede usar diagramas Mermaid o animaciones. Muestra resultados
+  ejecutados y comprobados, o aclara honestamente lo que no se pudo ejecutar.
 - **Comprueba que funciona:** indica de dos a cuatro acciones concretas, qué resultado observar y cómo corregir
   el fallo más probable. Es una verificación guiada, no un cuestionario ni una lista de ejercicios.
 

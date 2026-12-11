@@ -3943,6 +3943,120 @@
     "8": [],
     "9": []
   },
+  "farologistica-360": {
+    "0": [
+      {
+        "title": "Personas usuarias y límites de acceso",
+        "fragment": "tema-1-personas-usuarias-y-limites-de-acceso"
+      },
+      {
+        "title": "Ciclo de vida de un pedido",
+        "fragment": "tema-2-ciclo-de-vida-de-un-pedido"
+      },
+      {
+        "title": "Alcance y criterios de aceptación",
+        "fragment": "tema-3-alcance-y-criterios-de-aceptacion"
+      }
+    ],
+    "1": [
+      {
+        "title": "Modelo de dominio y propiedad de datos",
+        "fragment": "tema-1-modelo-de-dominio-y-propiedad-de-datos"
+      },
+      {
+        "title": "Estados, idempotencia y auditoría",
+        "fragment": "tema-2-estados-idempotencia-y-auditoria"
+      },
+      {
+        "title": "Contrato REST para los clientes",
+        "fragment": "tema-3-contrato-rest-para-los-clientes"
+      }
+    ],
+    "2": [
+      {
+        "title": "Límites de servicio y persistencia",
+        "fragment": "tema-1-limites-de-servicio-y-persistencia"
+      },
+      {
+        "title": "Inicio de sesión con OIDC",
+        "fragment": "tema-2-inicio-de-sesion-con-oidc"
+      },
+      {
+        "title": "Autorización por recurso y comunicación segura",
+        "fragment": "tema-3-autorizacion-por-recurso-y-comunicacion-segura"
+      }
+    ],
+    "3": [
+      {
+        "title": "Tablero de despacho y búsqueda",
+        "fragment": "tema-1-tablero-de-despacho-y-busqueda"
+      },
+      {
+        "title": "Estados de carga, error y vacío",
+        "fragment": "tema-2-estados-de-carga-error-y-vacio"
+      },
+      {
+        "title": "Accesibilidad y diseño responsive",
+        "fragment": "tema-3-accesibilidad-y-diseno-responsive"
+      }
+    ],
+    "4": [
+      {
+        "title": "Flujo de entrega en el móvil",
+        "fragment": "tema-1-flujo-de-entrega-en-el-movil"
+      },
+      {
+        "title": "Cambios offline y sincronización idempotente",
+        "fragment": "tema-2-cambios-offline-y-sincronizacion-idempotente"
+      },
+      {
+        "title": "Ubicación y evidencia con permiso explícito",
+        "fragment": "tema-3-ubicacion-y-evidencia-con-permiso-explicito"
+      }
+    ],
+    "5": [
+      {
+        "title": "Carga autorizada de evidencia en S3",
+        "fragment": "tema-1-carga-autorizada-de-evidencia-en-s3"
+      },
+      {
+        "title": "Mensajes mínimos en SQS",
+        "fragment": "tema-2-mensajes-minimos-en-sqs"
+      },
+      {
+        "title": "Worker idempotente, reintentos y cola de fallos",
+        "fragment": "tema-3-worker-idempotente-reintentos-y-cola-de-fallos"
+      }
+    ],
+    "6": [
+      {
+        "title": "Pruebas de contrato e integración",
+        "fragment": "tema-1-pruebas-de-contrato-e-integracion"
+      },
+      {
+        "title": "Pipeline CI/CD reproducible",
+        "fragment": "tema-2-pipeline-ci-cd-reproducible"
+      },
+      {
+        "title": "Verificación de salud y recuperación",
+        "fragment": "tema-3-verificacion-de-salud-y-recuperacion"
+      }
+    ],
+    "7": [
+      {
+        "title": "Arquitectura local con Floci",
+        "fragment": "tema-1-arquitectura-local-con-floci"
+      },
+      {
+        "title": "Logs, métricas y recuperación",
+        "fragment": "tema-2-logs-metricas-y-recuperacion"
+      },
+      {
+        "title": "AWS opcional con presupuesto y reversión",
+        "fragment": "tema-3-aws-opcional-con-presupuesto-y-reversion"
+      }
+    ]
+  },
   "fisica-em": {
     "0": [
       {

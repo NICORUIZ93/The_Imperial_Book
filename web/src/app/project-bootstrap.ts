@@ -207,6 +207,15 @@ const BOOTSTRAPS: Record<string, ProjectBootstrap> = {
     expected: 'Los microservicios Spring Boot compilan y sus pruebas unitarias e integración pasan.',
     recovery: ['Verifica JAVA_HOME y java -version >= 21.', 'Asegúrate de tener Docker encendido para Testcontainers.'],
   },
+  'farologistica-360': {
+    workspace: 'academia-labs/farologistica-360',
+    prerequisites: ['Git', 'Node.js LTS', 'Docker Compose', 'Java y Flutter al avanzar a sus módulos'],
+    createCommands: ['mkdir -p academia-labs/farologistica-360/{docs,evidence}', 'cd academia-labs/farologistica-360', 'git init'],
+    structure: ['README.md', 'api/', 'web/', 'mobile/', 'infra/', 'evidence/'],
+    runCommand: 'git status --short',
+    expected: 'El repositorio local existe y está listo para construir cada componente en los módulos siguientes.',
+    recovery: ['Comprueba que estás dentro de academia-labs/farologistica-360 con pwd.', 'Si Git no está disponible, instálalo antes de iniciar el repositorio.'],
+  },
   ciberseguridad: {
     workspace: '~/labs/ciberseguridad/aurora-cyber',
     prerequisites: ['Python 3', 'Nmap', 'Docker', 'curl'],

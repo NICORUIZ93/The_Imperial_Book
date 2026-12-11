@@ -72,6 +72,7 @@ function revisarTemas(md, { disciplina }) {
   const problemas = [];
   const lista = temas(md);
   const esMatematicas = disciplina === 'matematicas';
+  const esProyecto = disciplina === 'proyecto';
   if (!lista.length) problemas.push('no tiene temas');
   lista.forEach(({ nombre, cuerpo }) => {
     const partes = [...cuerpo.matchAll(/^#### (.+?)\s*$/gm)].map(m => m[1]);
@@ -83,6 +84,10 @@ function revisarTemas(md, { disciplina }) {
     const ejemplos = parte('Ejemplos');
     if (esMatematicas) {
       if (!ejemplos.trim()) problemas.push(`«${nombre}»: «Ejemplos» no tiene contenido`);
+    } else if (esProyecto) {
+      if (!bloques(ejemplos, 'animacion').length && !bloques(ejemplos, 'mermaid').length) {
+        problemas.push(`«${nombre}»: los ejemplos necesitan una animación o un diagrama Mermaid`);
+      }
     } else {
       if (!bloques(ejemplos, 'animacion').length) problemas.push(`«${nombre}»: los ejemplos necesitan una animación de código vivo`);
       // Cada ejemplo escrito muestra el código completo y su resultado (```resultado o ```salida), no pedazos sueltos.

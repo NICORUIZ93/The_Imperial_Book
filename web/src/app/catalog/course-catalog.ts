@@ -56,6 +56,7 @@ export class CourseCatalogComponent {
     { id: 'web', label: 'Desarrollo web' }, { id: 'backend', label: 'Backend' },
     { id: 'mobile', label: 'Aplicaciones móviles' }, { id: 'platform', label: 'Infraestructura y DevOps' },
     { id: 'security', label: 'Seguridad' }, { id: 'engineering', label: 'Ingeniería' },
+    { id: 'logistics', label: 'Logística' },
   ];
   readonly themeService = inject(ThemeService);
   readonly topicIndex = inject(TopicIndexService);
