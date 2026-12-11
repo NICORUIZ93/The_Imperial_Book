@@ -7,7 +7,7 @@ Academia en español para aprender programación de cero a experto. Es una aplic
 lecciones escritas en Markdown, guarda el progreso en el navegador y trae laboratorios que se ejecutan en
 tu computador, incluida una **nube local con Floci** (AWS, Azure y GCP sin cuenta ni costo).
 
-**Estado:** 28 cursos, 308 módulos y 1489 temas indexados, más 5 rutas (DevOps, Backend Java, Backend Node, Frontend y Móvil).
+**Estado:** 25 cursos técnicos, 354 módulos de libro y 1.671 temas indexados, organizados en 5 rutas de aprendizaje (DevOps, Backend Java, Backend Node, Frontend y Móvil).
 
 ## Empezar
 
@@ -40,6 +40,7 @@ npm run e2e
 | `docs/PLANTILLA_CURSO.md` | plantilla académica única de los cursos |
 | `docs/PLAN_PLANTILLA.md` | plan para llevar todos los cursos a la plantilla |
 | `docs/PENDIENTES.md` | lista de arreglos pendientes |
+| `docs/PROJECT_FAROLOGISTICA_360.md` | arquitectura y ruta transversal del proyecto logístico en los cursos |
 | `docs/referencias/` | libros, repos y herramientas de referencia |
 
 ## Licencia

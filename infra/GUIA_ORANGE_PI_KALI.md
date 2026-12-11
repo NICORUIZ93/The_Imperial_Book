@@ -10,7 +10,7 @@ Navegador LAN (http://IP-ORANGE-PI)
         ▼  Puerto 80/443
   [ Caddy 2.8 ]  ──► Logs JSON, compresión zstd/gzip, cabeceras seguras, métricas en :2020 (interno)
         │
-        ▼  Red interna bridge (imperial-net)
+        ▼  Red interna bridge (farolab-net)
   [ Nginx 1.27 ] ──► Usuario no-root, SPA Angular 21 (web/Dockerfile), /healthz
         ▲
         │
@@ -36,7 +36,7 @@ ssh kali@IP_ORANGE_PI
 Descarga y ejecuta el script de aprovisionamiento (`infra/scripts/bootstrap-orangepi.sh`), que instala Docker, crea el usuario no-root `deploy`, activa `ufw` y habilita `fail2ban`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NICORUIZ93/The_Imperial_Book/main/infra/scripts/bootstrap-orangepi.sh -o bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/NICORUIZ93/FaroLab/main/infra/scripts/bootstrap-orangepi.sh -o bootstrap.sh
 sudo bash bootstrap.sh
 ```
 
@@ -50,18 +50,18 @@ Cambia al usuario `deploy`, clona el repositorio y configura tus credenciales de
 
 ```bash
 sudo su - deploy
-git clone https://github.com/NICORUIZ93/The_Imperial_Book.git /opt/imperial-book
-cd /opt/imperial-book
-mkdir -p ~/.config/imperial-book
-printf 'GRAFANA_ADMIN_USER=admin\nGRAFANA_ADMIN_PASSWORD=%s\n' "$(openssl rand -base64 24 | tr -d '/+=')" > ~/.config/imperial-book/.env
-chmod 600 ~/.config/imperial-book/.env
-cat ~/.config/imperial-book/.env   # anota la clave de Grafana
+git clone https://github.com/NICORUIZ93/FaroLab.git /opt/farolab
+cd /opt/farolab
+mkdir -p ~/.config/farolab
+printf 'GRAFANA_ADMIN_USER=admin\nGRAFANA_ADMIN_PASSWORD=%s\n' "$(openssl rand -base64 24 | tr -d '/+=')" > ~/.config/farolab/.env
+chmod 600 ~/.config/farolab/.env
+cat ~/.config/farolab/.env   # anota la clave de Grafana
 ```
 
 Descarga la imagen publicada por GitHub y levanta todos los servicios (si aún no hay imagen publicada, añade `--build` para compilarla en la placa):
 
 ```bash
-docker compose --env-file ~/.config/imperial-book/.env -f infra/docker-compose.yml up -d
+docker compose --env-file ~/.config/farolab/.env -f infra/docker-compose.yml up -d
 ```
 
 Verifica que todos los contenedores estén `healthy` / `running` y prueba el *healthcheck*:
@@ -73,7 +73,7 @@ curl -i http://127.0.0.1:8888/healthz
 
 Desde tu Mac ya podrás abrir:
 - **La plataforma web:** `http://IP_ORANGE_PI:8888/`
-- **Grafana:** `http://IP_ORANGE_PI:3001/` (usuario `admin`, clave de `~/.config/imperial-book/.env`; tablero «Orange Pi · FaroLab»)
+- **Grafana:** `http://IP_ORANGE_PI:3001/` (usuario `admin`, clave de `~/.config/farolab/.env`; tablero «Orange Pi · FaroLab»)
 - **Prometheus:** solo desde la placa. Desde el Mac abre un túnel: `ssh -L 9090:127.0.0.1:9090 deploy@IP_ORANGE_PI` y entra a `http://localhost:9090/`
 
 ---
@@ -104,5 +104,5 @@ sudo ./svc.sh status
 3. Prueba generar tráfico contra la web y revisa los logs JSON estructurados de Caddy:
 
 ```bash
-docker compose -f /opt/imperial-book/infra/docker-compose.yml logs -f caddy
+docker compose -f /opt/farolab/infra/docker-compose.yml logs -f caddy
 ```

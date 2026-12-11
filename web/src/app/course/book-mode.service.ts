@@ -1,8 +1,8 @@
 import { Injectable, signal } from '@angular/core';
+import { readMigratedStorage } from '../brand-storage';
 
-const STORAGE_KEY = 'imperial-book-book-mode';
-/** Clave anterior: se sigue leyendo para no perder la preferencia guardada. */
-const LEGACY_KEY = 'academia-floci-book-mode';
+const STORAGE_KEY = 'farolab-book-mode';
+const LEGACY_STORAGE_KEYS = ['imperial-book-book-mode', 'academia-floci-book-mode'];
 
 /**
  * Modo de lectura del capítulo. Encendido, cada tema se lee como una página
@@ -28,7 +28,7 @@ export class BookModeService {
 
   private loadInitial(): boolean {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY);
+      const saved = readMigratedStorage(STORAGE_KEY, LEGACY_STORAGE_KEYS);
       if (saved === 'on') return true;
       if (saved === 'off') return false;
     } catch {

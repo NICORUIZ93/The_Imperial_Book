@@ -242,7 +242,10 @@ export const ANGULAR_MODULES: CourseModule[] = [
   m(34, 'Proyecto final', 'Proyecto final', 'Experto', '3 h 25 min', '#dd0031',
     'Construir de principio a fin la tienda de la Panadería La Espiga uniendo todo el curso: componentes, maquetación responsive, signals, servicios, httpResource contra un JSON, rutas con carga perezosa y un guard, el formulario de pedido con Signal Forms, un interceptor, pruebas y la construcción para publicarla.',
     ['Rutas con loadComponent', 'Maquetación responsive con Flexbox y CSS Grid', 'httpResource', 'Servicios que exponen signals', 'Guards funcionales: CanActivateFn', 'Signal Forms', 'Interceptores funcionales: HttpInterceptorFn', 'Pruebas y ng build', 'El error más común'],
-    ['Repite los ejemplos en tu aplicación'],
+    [
+      'Repite los ejemplos en tu aplicación',
+      'Extensión transversal opcional: diseña el portal de operaciones de FaroLogística 360 con estados de carga, error y vacío; valida responsive, WCAG AA y una tarea de usabilidad. Usa docs/PROJECT_FAROLOGISTICA_360.md como contexto.',
+    ],
     [],
     ['Angular', 'Vitest', 'Playwright'],
     'Dominar: Proyecto final.'),

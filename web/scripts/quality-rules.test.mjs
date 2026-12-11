@@ -3,12 +3,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { revisarCapitulo, esFormatoNuevo } from './quality-rules.mjs';
+import { extractTrackModuleTopics, normalizeTopicTitle } from './track-topic-parity.mjs';
 
 const piloto = fs.readFileSync(new URL('../public/content/ecuaciones-diferenciales/modulo-2.md', import.meta.url), 'utf8');
 
 test('el capítulo piloto cumple todas las reglas', () => {
   assert.ok(esFormatoNuevo(piloto));
   assert.deepEqual(revisarCapitulo(piloto), []);
+});
+
+test('extrae temas del track con sintaxis TypeScript y normaliza tildes', () => {
+  const topics = extractTrackModuleTopics(`
+    const modules = [
+      m(3, 'Pruebas', 'Pruebas', 'Aplicación', '2 h', '#000',
+        'Descripción', ['Dónde estamos', 'El error más común: pruebas frágiles'], [], [], [], 'Meta')
+    ];
+  `);
+  assert.deepEqual(topics.get(3), ['Dónde estamos', 'El error más común: pruebas frágiles']);
+  assert.equal(normalizeTopicTitle('El error mas comun: pruebas fragiles'), normalizeTopicTitle(topics.get(3)[1]));
 });
 
 test('los capítulos con el formato viejo no se revisan', () => {

@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: imperial-web
-  namespace: imperial-book
+  name: farolab-web
+  namespace: farolab
   labels:
-    app: imperial-web
+    app: farolab-web
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: imperial-web
+      app: farolab-web
   template:
     metadata:
       labels:
-        app: imperial-web
+        app: farolab-web
     spec:
       containers:
         - name: web
-          image: imperial-web:local
+          image: farolab-web:local
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

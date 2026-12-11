@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   // pruebas al final.
   await page.evaluate(() => {
     localStorage.clear();
-    localStorage.setItem('imperial-book-book-mode', 'off');
+    localStorage.setItem('farolab-book-mode', 'off');
   });
   await page.reload();
 });
@@ -215,7 +215,7 @@ test('accesibilidad y respaldo: exporta y restaura progreso desde controles etiq
   const downloadPromise = page.waitForEvent('download');
   await exportButton.click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe('the-imperial-book-progreso.json');
+  expect(download.suggestedFilename()).toBe('farolab-progreso.json');
   await expect(page.getByRole('status')).toContainText('Copia de progreso descargada.');
 
   await fileInput.setInputFiles({
@@ -472,7 +472,7 @@ test('lector: enlaza el tema con la práctica del capítulo cuando existe', asyn
 // pruebas lo activan y verifican la paginación editorial.
 
 async function enableBookMode(page: import('@playwright/test').Page): Promise<void> {
-  await page.evaluate(() => localStorage.setItem('imperial-book-book-mode', 'on'));
+  await page.evaluate(() => localStorage.setItem('farolab-book-mode', 'on'));
 }
 
 test('modo libro: portada, temas y cierre conservan todo el capítulo', async ({ page }) => {
@@ -552,7 +552,7 @@ test('modo libro: salir del modo devuelve el capítulo completo y persiste la el
 
   await expect(page.locator('.book-pagebar')).toHaveCount(0);
   await expect(page.locator('.topic-card').nth(1)).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('imperial-book-book-mode'))).toBe('off');
+  expect(await page.evaluate(() => localStorage.getItem('farolab-book-mode'))).toBe('off');
 
   await page.reload();
   await expect(page.locator('.book-pagebar')).toHaveCount(0);

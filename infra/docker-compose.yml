@@ -5,14 +5,14 @@
 
 services:
   web:
-    image: ${WEB_IMAGE:-ghcr.io/nicoruiz93/the-imperial-book-web:latest}
+    image: ${WEB_IMAGE:-ghcr.io/nicoruiz93/farolab-web:latest}
     build:
       context: ../web
       dockerfile: Dockerfile
-    container_name: imperial-web
+    container_name: farolab-web
     restart: unless-stopped
     networks:
-      - imperial-net
+      - farolab-net
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
       interval: 20s
@@ -26,7 +26,7 @@ services:
 
   caddy:
     image: caddy:2.8-alpine
-    container_name: imperial-proxy
+    container_name: farolab-proxy
     restart: unless-stopped
     ports:
       - "8888:80"
@@ -40,7 +40,7 @@ services:
       web:
         condition: service_healthy
     networks:
-      - imperial-net
+      - farolab-net
     deploy:
       resources:
         limits:
@@ -50,7 +50,7 @@ services:
   # Escucha en el 9100; el firewall solo lo deja abierto para la red interna de Docker.
   node-exporter:
     image: prom/node-exporter:v1.8.2
-    container_name: imperial-node-exporter
+    container_name: farolab-node-exporter
     restart: unless-stopped
     network_mode: host
     pid: host
@@ -71,7 +71,7 @@ services:
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
-    container_name: imperial-cadvisor
+    container_name: farolab-cadvisor
     restart: unless-stopped
     privileged: true
     devices:
@@ -82,7 +82,7 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     networks:
-      - imperial-net
+      - farolab-net
     deploy:
       resources:
         limits:
@@ -90,7 +90,7 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.55.1
-    container_name: imperial-prometheus
+    container_name: farolab-prometheus
     restart: unless-stopped
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -106,7 +106,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
-      - imperial-net
+      - farolab-net
     deploy:
       resources:
         limits:
@@ -114,7 +114,7 @@ services:
 
   grafana:
     image: grafana/grafana:11.3.0
-    container_name: imperial-grafana
+    container_name: farolab-grafana
     restart: unless-stopped
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
@@ -131,14 +131,14 @@ services:
     depends_on:
       - prometheus
     networks:
-      - imperial-net
+      - farolab-net
     deploy:
       resources:
         limits:
           memory: 256M
 
 networks:
-  imperial-net:
+  farolab-net:
     driver: bridge
 
 volumes:

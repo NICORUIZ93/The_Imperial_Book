@@ -1,18 +1,18 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: imperial-web
-  namespace: imperial-book
+  name: farolab-web
+  namespace: farolab
 spec:
   ingressClassName: nginx
   rules:
-    - host: imperial.local
+    - host: farolab.local
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: imperial-web
+                name: farolab-web
                 port:
                   number: 80

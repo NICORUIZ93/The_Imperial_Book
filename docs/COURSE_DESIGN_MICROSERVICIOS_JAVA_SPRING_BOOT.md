@@ -144,7 +144,7 @@ Ningún concepto nuevo aparece sin que el estudiante haya sentido el dolor que l
 | Ejercicios NO-USAR-X | Al menos 3 en el curso; marcados y justificados. |
 | Defensa final | ADR, diagrama C4, métricas, costo y respuesta a restricción sobrevenida. |
 
-## Mapeo con el track actual de Academia Floci
+## Mapeo con el track actual de FaroLab
 
 El track `spring-microservices` actual cubre el dominio técnico del diseño, con una estructura de 16 módulos (M0-M15) orientada al catálogo de la plataforma. El diseño de 22 semanas funciona como ruta instruccional: puede implementarse como secuencia de estudio, y los módulos existentes se mapean así:
 

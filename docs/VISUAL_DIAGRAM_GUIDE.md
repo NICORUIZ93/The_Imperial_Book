@@ -1,6 +1,6 @@
 # Guía visual y de diagramas para cursos
 
-Esta guía define **qué herramientas usar, cuándo y con qué estándar** para explicar temas en Academia Floci. Aplica a todos los cursos/tracks. Un diagrama o animación solo se incluye si explica algo concreto; si no aporta, se elimina.
+Esta guía define **qué herramientas usar, cuándo y con qué estándar** para explicar temas en FaroLab. Aplica a todos los cursos/tracks. Un diagrama o animación solo se incluye si explica algo concreto; si no aporta, se elimina.
 
 ## Principios obligatorios
 

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractModuleTopics, getTrackEntries, stripFencedCode } from './sync-indices.mjs';
 import { revisarCapitulo } from './quality-rules.mjs';
+import { extractTrackModuleTopics, normalizeTopicTitle } from './track-topic-parity.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(__dirname, '..');
@@ -66,6 +67,28 @@ for (const { courseId, ids } of trackEntries) {
     const mdPath = path.join(courseContentDir, `modulo-${id}.md`);
     if (fs.existsSync(mdPath)) {
       expectedIndex[courseId][String(id)] = extractModuleTopics(fs.readFileSync(mdPath, 'utf8'));
+    }
+  }
+}
+
+// 1a. Paridad de temas entre los tracks y las lecciones de los cursos Spring prioritarios.
+for (const courseId of ['spring-boot', 'spring-microservices']) {
+  const trackPath = path.join(webDir, 'src', 'app', 'tracks', `${courseId}.track.ts`);
+  const trackTopics = extractTrackModuleTopics(fs.readFileSync(trackPath, 'utf8'));
+  for (const [moduleId, lessonTopics] of Object.entries(expectedIndex[courseId] ?? {})) {
+    const declaredTopics = trackTopics.get(Number(moduleId));
+    if (!declaredTopics) {
+      errors.push(`Falta la lista de temas en el track ${courseId}, módulo ${moduleId}.`);
+      continue;
+    }
+    if (declaredTopics.length !== lessonTopics.length) {
+      errors.push(`Desfase de temas track/Markdown en ${courseId}/${moduleId}: track=${declaredTopics.length} vs MD=${lessonTopics.length}.`);
+      continue;
+    }
+    for (let i = 0; i < lessonTopics.length; i += 1) {
+      if (normalizeTopicTitle(declaredTopics[i]) !== normalizeTopicTitle(lessonTopics[i].title)) {
+        errors.push(`Desfase de título track/Markdown en ${courseId}/${moduleId} tema ${i + 1}: track="${declaredTopics[i]}" vs MD="${lessonTopics[i].title}".`);
+      }
     }
   }
 }

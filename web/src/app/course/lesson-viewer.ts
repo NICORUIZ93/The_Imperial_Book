@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BookOpen, Boxes, Check, CircleCheck, ChevronLeft, ChevronRight, Clock3, Code2, Copy, Database, Gauge, LockKeyhole, LucideAngularModule, ShieldCheck, Zap } from 'lucide-angular';
 import { map } from 'rxjs';
 import { Title } from '@angular/platform-browser';
+import { readMigratedStorage } from '../brand-storage';
 import { findTrack } from '../course-data';
 import { courseLevelLabel } from '../course-module.model';
 import { ContentService } from '../content.service';
@@ -2220,7 +2221,7 @@ export class LessonViewerComponent implements OnDestroy {
 
   private loadFontSize(): number {
     try {
-      const saved = Number(localStorage.getItem('imperial-book-font-size'));
+      const saved = Number(readMigratedStorage('farolab-font-size', ['imperial-book-font-size']));
       if (Number.isFinite(saved) && saved >= 15 && saved <= 22) return saved;
     } catch {
       // localStorage no disponible: se ignora
@@ -2232,7 +2233,7 @@ export class LessonViewerComponent implements OnDestroy {
     const next = Math.min(22, Math.max(15, this.fontSize() + delta));
     this.fontSize.set(next);
     try {
-      localStorage.setItem('imperial-book-font-size', String(next));
+      localStorage.setItem('farolab-font-size', String(next));
     } catch {
       // localStorage no disponible: se ignora
     }

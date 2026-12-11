@@ -137,7 +137,11 @@ export const FLUTTER_MODULES: CourseModule[] = [
   m(19, 'Proyecto final integrador: app aurora-app completa con Riverpod, Dio, SQLite offline, tests y release', 'Proyecto final', 'Experto', '4 h', '#02569b',
     'Consolida todo el recorrido en el entregable profesional completo de Tienda Aurora App: integra arquitectura feature-first, Riverpod, Dio + caché SQLite offline, go_router, Material 3, tests automatizados y pipeline de release.',
     ['Ensamblaje final: Composition Root, Riverpod, go_router y estrategia offline-first', 'Auditoría de calidad final: tests, rendimiento en DevTools y accesibilidad', 'Documentación de portafolio, arquitectura ADR y pipeline de CI/CD'],
-    ['Crea y ejecuta lib/main.dart dentro de ~/labs/flutter/aurora-app', 'Completa y verifica los 3 ejercicios de Proyecto final'],
+    [
+      'Crea y ejecuta lib/main.dart dentro de ~/labs/flutter/aurora-app',
+      'Completa y verifica los 3 ejercicios de Proyecto final',
+      'Extensión transversal: adapta el flujo del conductor de FaroLogística 360 con modo offline, sincronización idempotente y permiso de ubicación explícito; guía en docs/PROJECT_FAROLOGISTICA_360.md.',
+    ],
     ['¿Por qué nunca debes bloquear `main()` con una petición HTTP remota antes de llamar a `runApp(...)`?', '¿Qué tres pasos mínimos debe ejecutar tu pipeline de CI en Flutter antes de aprobar un Pull Request?'],
     ['Flutter 3.x', 'Riverpod', 'go_router', 'Dio + SQLite', 'flutter_test'],
     'Aplicación Tienda Aurora App (aurora-app) completa, probada, documentada y lista para publicación en tiendas'),

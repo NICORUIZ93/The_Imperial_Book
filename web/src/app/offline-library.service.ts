@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { readMigratedStorage } from './brand-storage';
 import { CourseModule } from './course-module.model';
 
 export type OfflineState = 'idle' | 'saving' | 'saved' | 'error';
@@ -9,7 +10,8 @@ export interface OfflineStatus {
   total: number;
 }
 
-const STORAGE_KEY = 'imperial-book.offline-tracks';
+const STORAGE_KEY = 'farolab.offline-tracks';
+const LEGACY_STORAGE_KEYS = ['imperial-book.offline-tracks'];
 /** Rutas de imágenes y figuras que una lección referencia desde su Markdown. */
 const ASSET_PATTERN = /(?:\(|src=["'])((?:\/)?(?:content|visuals|figures)\/[^)"'\s#?]+)/g;
 
@@ -71,7 +73,7 @@ export class OfflineLibraryService {
 
   private restore(): Record<string, OfflineStatus> {
     try {
-      const saved: string[] = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+      const saved: string[] = JSON.parse(readMigratedStorage(STORAGE_KEY, LEGACY_STORAGE_KEYS) ?? '[]');
       return Object.fromEntries(saved.map(id => [id, { state: 'saved' as const, done: 0, total: 0 }]));
     } catch {
       return {};

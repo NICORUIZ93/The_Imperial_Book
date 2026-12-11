@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "the-imperial-book": {
+    "farolab": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -90,10 +90,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "the-imperial-book:build:production"
+              "buildTarget": "farolab:build:production"
             },
             "development": {
-              "buildTarget": "the-imperial-book:build:development"
+              "buildTarget": "farolab:build:development"
             }
           },
           "defaultConfiguration": "development"

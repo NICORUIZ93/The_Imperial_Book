@@ -1,5 +1,5 @@
 {
-  "uid": "imperial-orangepi",
+  "uid": "farolab-orangepi",
   "title": "Orange Pi · FaroLab",
   "timezone": "browser",
   "schemaVersion": 39,
@@ -10,7 +10,7 @@
   },
   "tags": [
     "orangepi",
-    "imperial-book"
+    "farolab"
   ],
   "panels": [
     {
@@ -271,7 +271,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "container_memory_working_set_bytes{name=~\"imperial-.*\"}",
+          "expr": "container_memory_working_set_bytes{name=~\"farolab-.*\"}",
           "legendFormat": "{{name}}"
         }
       ],
@@ -299,7 +299,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(container_cpu_usage_seconds_total{name=~\"imperial-.*\"}[5m])",
+          "expr": "rate(container_cpu_usage_seconds_total{name=~\"farolab-.*\"}[5m])",
           "legendFormat": "{{name}}"
         }
       ],

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGEN: ghcr.io/${{ github.repository_owner }}/the-imperial-book-web
+  IMAGEN: ghcr.io/${{ github.repository_owner }}/farolab-web
 
 jobs:
   imagen:
@@ -86,8 +86,13 @@ jobs:
 
       - name: Archivo .env fuera del repositorio (se crea una vez con clave aleatoria)
         run: |
-          ENV_FILE="$HOME/.config/imperial-book/.env"
+          ENV_FILE="$HOME/.config/farolab/.env"
+          LEGACY_ENV_FILE="$HOME/.config/imperial-book/.env"
           mkdir -p "$(dirname "$ENV_FILE")"
+          if [ ! -f "$ENV_FILE" ] && [ -f "$LEGACY_ENV_FILE" ]; then
+            cp -p "$LEGACY_ENV_FILE" "$ENV_FILE"
+            echo "Se migró el archivo de configuración existente a $ENV_FILE."
+          fi
           if [ ! -f "$ENV_FILE" ]; then
             umask 077
             {
@@ -113,7 +118,7 @@ jobs:
         run: |
           set -a; . "$ENV_FILE"; set +a
           for i in $(seq 1 20); do
-            if docker exec imperial-grafana grafana cli admin reset-admin-password "$GRAFANA_ADMIN_PASSWORD" >/dev/null 2>&1; then
+            if docker exec farolab-grafana grafana cli admin reset-admin-password "$GRAFANA_ADMIN_PASSWORD" >/dev/null 2>&1; then
               echo "Contraseña de Grafana sincronizada."; exit 0
             fi
             sleep 3

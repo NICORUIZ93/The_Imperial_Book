@@ -42,7 +42,18 @@ describe('ProgressService', () => {
 
     expect(restored.isModuleComplete('java', 2)).toBe(true);
     expect(restored.isExerciseComplete('java', 2, 'fetch-lazy')).toBe(true);
-    expect(JSON.parse(localStorage.getItem('academia-progress-v2') ?? '{}').java.completedModules).toEqual([2]);
+    expect(JSON.parse(localStorage.getItem('farolab-progress-v2') ?? '{}').java.completedModules).toEqual([2]);
+  });
+
+  it('migrates saved progress to the FaroLab storage key', () => {
+    localStorage.setItem('academia-progress-v2', JSON.stringify({
+      java: { completedModules: [1], completedExercises: [], completedTopics: [] },
+    }));
+
+    const service = TestBed.inject(ProgressService);
+
+    expect(service.isModuleComplete('java', 1)).toBe(true);
+    expect(JSON.parse(localStorage.getItem('farolab-progress-v2') ?? '{}').java.completedModules).toEqual([1]);
   });
 
   it('rejects an invalid backup without changing current progress', () => {
@@ -57,6 +68,21 @@ describe('ProgressService', () => {
       tracks: { java: { completedModules: ['invalid'], completedExercises: [] } },
     }))).toThrowError('La copia contiene progreso inválido para la ruta "java".');
     expect(service.isModuleComplete('java', 1)).toBe(true);
+  });
+
+  it('exports the FaroLab backup format and still accepts earlier formats', () => {
+    const service = TestBed.inject(ProgressService);
+    expect(JSON.parse(service.exportProgress()).format).toBe('farolab-progress');
+
+    for (const format of ['imperial-book-progress', 'academia-floci-progress']) {
+      service.importProgress(JSON.stringify({
+        format,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        tracks: { java: { completedModules: [0], completedExercises: [] } },
+      }));
+      expect(service.isModuleComplete('java', 0)).toBe(true);
+    }
   });
 
   it('rejects backups larger than 1 MB', () => {
@@ -130,8 +156,8 @@ describe('ProgressService', () => {
 
   it('keeps in-memory progress and surfaces a clear error on import if localStorage throws', () => {
     const service = TestBed.inject(ProgressService);
-    const originalSetItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = () => {
+    const originalSetItem = localStorage.setItem;
+    localStorage.setItem = () => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     };
     try {
@@ -142,7 +168,7 @@ describe('ProgressService', () => {
       expect(() => service.importProgress(backup))
         .toThrowError('No hay espacio disponible en el navegador para guardar la copia.');
     } finally {
-      Storage.prototype.setItem = originalSetItem;
+      localStorage.setItem = originalSetItem;
     }
   });
 

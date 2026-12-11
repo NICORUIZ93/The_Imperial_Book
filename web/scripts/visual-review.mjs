@@ -24,7 +24,7 @@ for (const vp of viewports) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await ctx.newPage();
     // Fijar el tema antes de cargar la app.
-    await page.addInitScript(t => localStorage.setItem('imperial-book-theme', t), theme);
+    await page.addInitScript(t => localStorage.setItem('farolab-theme-v3', t), theme);
     for (const p of pages) {
       await page.goto(`${BASE}${p.url}`, { waitUntil: 'domcontentloaded' }).catch(() => {});
       await page.waitForTimeout(2500);

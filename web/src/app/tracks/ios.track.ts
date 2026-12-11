@@ -169,6 +169,7 @@ export const IOS_MODULES: CourseModule[] = [
       'Persiste datos localmente con SwiftData, sincronizados con la API',
       'Escribe tests de la capa de dominio con Swift Testing',
       'Sube un build a TestFlight para pruebas internas',
+      'Extensión transversal opcional: implementa en SwiftUI una vista del flujo de entrega de FaroLogística 360 como alternativa nativa al cliente Flutter; usa docs/PROJECT_FAROLOGISTICA_360.md como contrato de producto.',
     ],
     ['¿Qué decisión de arquitectura te resultó más natural en SwiftUI comparado con otros frameworks que conozcas?', '¿Qué parte del proyecto (concurrencia, persistencia, testing) requirió más iteración para sentirse "correcta"?'],
     ['SwiftUI', 'Swift Concurrency', 'SwiftData'],

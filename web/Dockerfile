@@ -18,7 +18,7 @@ FROM nginx:1.27-alpine AS runtime
 RUN rm -f /etc/nginx/conf.d/default.conf && mkdir -p /etc/nginx/snippets
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY nginx/cabeceras-seguridad.conf /etc/nginx/snippets/cabeceras-seguridad.conf
-COPY --from=builder /app/dist/the-imperial-book/browser /usr/share/nginx/html
+COPY --from=builder /app/dist/farolab/browser /usr/share/nginx/html
 
 # Permisos para ejecutar Nginx como usuario no root
 RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx \

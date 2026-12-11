@@ -9,7 +9,7 @@ if [[ "${EUID}" -ne 0 ]]; then
 fi
 
 DEPLOY_USER="${DEPLOY_USER:-deploy}"
-APP_DIR="/opt/imperial-book"
+APP_DIR="/opt/farolab"
 
 echo "==> [1/5] Actualizando paquetes base y herramientas de red/seguridad..."
 apt-get update -y
@@ -64,6 +64,6 @@ echo ""
 echo "Listo. Revisa las reglas con: sudo ufw status numbered"
 echo "Siguiente paso:"
 echo "  1. Cambia a tu usuario: sudo su - ${DEPLOY_USER}"
-echo "  2. Clona el repo en ${APP_DIR}: git clone https://github.com/NICORUIZ93/The_Imperial_Book.git ${APP_DIR}"
-echo "  3. Crea ~/.config/imperial-book/.env con GRAFANA_ADMIN_PASSWORD=<una clave tuya> (o deja que el CD la genere)"
-echo "  4. Levanta la pila: docker compose --env-file ~/.config/imperial-book/.env -f ${APP_DIR}/infra/docker-compose.yml up -d"
+echo "  2. Clona el repo en ${APP_DIR}: git clone https://github.com/NICORUIZ93/FaroLab.git ${APP_DIR}"
+echo "  3. Crea ~/.config/farolab/.env con GRAFANA_ADMIN_PASSWORD=<una clave tuya> (o deja que el CD la genere)"
+echo "  4. Levanta la pila: docker compose --env-file ~/.config/farolab/.env -f ${APP_DIR}/infra/docker-compose.yml up -d"

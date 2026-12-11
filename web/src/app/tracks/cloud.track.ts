@@ -684,6 +684,7 @@ export const CLOUD_MODULES: CourseModule[] = [
       'Agrega una cola SQS para procesar tareas en segundo plano',
       'Expón todo con API Gateway y protege las rutas con una política IAM de mínimo privilegio',
       'Documenta la API y escribe una guía de despliegue paso a paso',
+      'Extensión transversal: relaciona el patrón de adjuntos S3/SQS con la evidencia de entrega de FaroLogística 360 y aprovisiónalo localmente con Floci siguiendo docs/PROJECT_FAROLOGISTICA_360.md',
     ],
     ['¿Qué parte del sistema fue más difícil de integrar y por qué?', '¿Qué le faltaría a este proyecto para acercarse a un entorno de producción real?'],
     ['S3', 'SQS', 'DynamoDB', 'Lambda', 'API Gateway v1', 'IAM'],

@@ -23,7 +23,7 @@ describe('ThemeService', () => {
 
     expect(service.isDark()).toBe(true);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(localStorage.getItem('imperial-book-theme-v2')).toBe('dark');
+    expect(localStorage.getItem('farolab-theme-v3')).toBe('dark');
   });
 
   it('ignores the preference saved with the old palette', () => {
@@ -31,12 +31,13 @@ describe('ThemeService', () => {
     expect(TestBed.inject(ThemeService).theme()).toBe('light');
   });
 
-  it('restores the saved theme on creation', () => {
+  it('migrates the saved theme to the FaroLab storage key', () => {
     localStorage.setItem('imperial-book-theme-v2', 'dark');
 
     const service = TestBed.inject(ThemeService);
 
     expect(service.isDark()).toBe(true);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('farolab-theme-v3')).toBe('dark');
   });
 });

@@ -231,7 +231,7 @@ export class CourseCatalogComponent {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'the-imperial-book-progreso.json';
+      link.download = 'farolab-progreso.json';
       link.click();
       URL.revokeObjectURL(url);
       this.backupStatus.set('Copia de progreso descargada.');

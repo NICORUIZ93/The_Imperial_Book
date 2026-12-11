@@ -1,6 +1,6 @@
 import { BookModeService } from './book-mode.service';
 
-const STORAGE_KEY = 'imperial-book-book-mode';
+const STORAGE_KEY = 'farolab-book-mode';
 
 describe('BookModeService', () => {
   beforeEach(() => localStorage.clear());
@@ -30,5 +30,12 @@ describe('BookModeService', () => {
     localStorage.setItem(STORAGE_KEY, 'quizá');
 
     expect(new BookModeService().enabled()).toBe(false);
+  });
+
+  it('migra la preferencia guardada con el nombre anterior', () => {
+    localStorage.setItem('imperial-book-book-mode', 'on');
+
+    expect(new BookModeService().enabled()).toBe(true);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('on');
   });
 });

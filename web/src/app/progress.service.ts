@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { readMigratedStorage } from './brand-storage';
 import { TRACKS } from './course-data';
 import { applyRenumberings, latestRenumberingVersion, RENUMBERING_VERSION_KEY } from './module-renumbering';
 
@@ -53,15 +54,22 @@ const EMPTY_TRACK_PROGRESS: TrackProgress = {
   completedExercises: [],
   completedTopics: [],
 };
-const STORAGE_KEY = 'academia-progress-v2';
-const ACTIVITY_KEY = 'academia-activity-v1';
-const REVIEW_KEY = 'academia-review-v1';
-const XP_KEY = 'academia-xp-v1';
-const BADGES_KEY = 'academia-badges-v1';
+const STORAGE_KEY = 'farolab-progress-v2';
+const ACTIVITY_KEY = 'farolab-activity-v1';
+const REVIEW_KEY = 'farolab-review-v1';
+const XP_KEY = 'farolab-xp-v1';
+const BADGES_KEY = 'farolab-badges-v1';
+const LEGACY_STORAGE_KEYS = {
+  progress: ['academia-progress-v2'],
+  activity: ['academia-activity-v1'],
+  reviews: ['academia-review-v1'],
+  xp: ['academia-xp-v1'],
+  badges: ['academia-badges-v1'],
+  renumbering: ['imperial-book-renumbering-version'],
+};
 const LEGACY_CLOUD_KEY = 'cloud-local-academy-progress';
-const BACKUP_FORMAT = 'imperial-book-progress';
-/** Formato de las copias exportadas antes del cambio de nombre: se siguen aceptando. */
-const LEGACY_BACKUP_FORMAT = 'academia-floci-progress';
+const BACKUP_FORMAT = 'farolab-progress';
+const LEGACY_BACKUP_FORMATS = ['imperial-book-progress', 'academia-floci-progress'];
 const BACKUP_VERSION = 1;
 const MAX_BACKUP_BYTES = 1_000_000;
 
@@ -70,26 +78,26 @@ export class ProgressService {
   private state = signal<ProgressState>(this.loadInitialState());
   private activity = signal<Record<string, number>>(this.loadActivity());
   private reviews = signal<ReviewItem[]>(this.loadReviews());
-  private xp = signal<number>(this.loadNumber(XP_KEY));
-  private badges = signal<Badge[]>(this.loadList<Badge>(BADGES_KEY));
+  private xp = signal<number>(this.loadNumber(XP_KEY, LEGACY_STORAGE_KEYS.xp));
+  private badges = signal<Badge[]>(this.loadList<Badge>(BADGES_KEY, LEGACY_STORAGE_KEYS.badges));
 
-  private loadNumber(key: string): number {
+  private loadNumber(key: string, legacyKeys: readonly string[]): number {
     try {
-      const n = Number(localStorage.getItem(key) ?? 0);
+      const n = Number(readMigratedStorage(key, legacyKeys) ?? 0);
       return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
     } catch { return 0; }
   }
 
-  private loadList<T>(key: string): T[] {
+  private loadList<T>(key: string, legacyKeys: readonly string[]): T[] {
     try {
-      const parsed = JSON.parse(localStorage.getItem(key) ?? '[]');
+      const parsed = JSON.parse(readMigratedStorage(key, legacyKeys) ?? '[]');
       return Array.isArray(parsed) ? parsed as T[] : [];
     } catch { return []; }
   }
 
   private loadActivity(): Record<string, number> {
     try {
-      const raw = localStorage.getItem(ACTIVITY_KEY);
+      const raw = readMigratedStorage(ACTIVITY_KEY, LEGACY_STORAGE_KEYS.activity);
       if (raw) return JSON.parse(raw) as Record<string, number>;
     } catch { /* ignore */ }
     return {};
@@ -97,7 +105,7 @@ export class ProgressService {
 
   private loadReviews(): ReviewItem[] {
     try {
-      const raw = localStorage.getItem(REVIEW_KEY);
+      const raw = readMigratedStorage(REVIEW_KEY, LEGACY_STORAGE_KEYS.reviews);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return parsed as ReviewItem[];
@@ -123,7 +131,7 @@ export class ProgressService {
 
   private loadInitialState(): ProgressState {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = readMigratedStorage(STORAGE_KEY, LEGACY_STORAGE_KEYS.progress);
       if (raw) return this.applyPendingRenumberings(JSON.parse(raw) as ProgressState);
     } catch {
       // localStorage corrupto: se ignora y se continúa con estado vacío
@@ -143,7 +151,7 @@ export class ProgressService {
   /** Traduce el progreso si algún curso renumeró módulos desde la última visita (specs/020). */
   private applyPendingRenumberings(state: ProgressState): ProgressState {
     const latest = latestRenumberingVersion();
-    const applied = Number(localStorage.getItem(RENUMBERING_VERSION_KEY) ?? '0') || 0;
+    const applied = Number(readMigratedStorage(RENUMBERING_VERSION_KEY, LEGACY_STORAGE_KEYS.renumbering) ?? '0') || 0;
     if (applied >= latest) return state;
     const translated = applyRenumberings(state, applied);
     this.safeWriteStorage(STORAGE_KEY, JSON.stringify(translated));
@@ -246,7 +254,7 @@ export class ProgressService {
     }
     const backup = value as Record<string, unknown>;
     if (
-      (backup['format'] !== BACKUP_FORMAT && backup['format'] !== LEGACY_BACKUP_FORMAT) ||
+      (backup['format'] !== BACKUP_FORMAT && !LEGACY_BACKUP_FORMATS.includes(String(backup['format']))) ||
       backup['version'] !== BACKUP_VERSION ||
       typeof backup['exportedAt'] !== 'string' ||
       Number.isNaN(Date.parse(backup['exportedAt'])) ||

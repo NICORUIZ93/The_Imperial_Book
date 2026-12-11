@@ -108,7 +108,7 @@ export const SPRING_MICROSERVICES_MODULES: CourseModule[] = [
     'Plan de extracción incremental Strangler Fig desde monolito a catalogo-service con tráfico sombra y rollback'),
   m(15, 'Proyecto final: capstone Microservicios Spring Boot (aurora-spring-ms)', 'Capstone Spring', 'Experto', '3 h', '#15803d',
     'Integra toda la arquitectura Spring Boot en un entorno local reproducible: gateway (:8080), catalogo (:8081), pedidos (:8082) y pagos (:8083) con resiliencia, Outbox/Kafka, trazas OpenTelemetry y prueba de caída controlada.',
-    ['Orquestación completa de aurora-spring-ms (4 microservicios + PostgreSQL + Redis + Kafka)', 'Prueba de caos controlada: apagar catalogo-service y verificar resiliencia + idempotencia', 'Auditoría final y defensa arquitectónica de portafolio'],
+    ['Orquestación completa de aurora-ms (4 microservicios + PostgreSQL + Redis + Kafka)', 'Prueba de caos controlada: apagar catalogo-service y verificar resiliencia + idempotencia', 'Auditoría final de la Ruta Spring y cierre de portafolio'],
     ['Crea y verifica compose-aurora-ms.yaml dentro de ~/labs/spring-microservices/aurora-spring-ms', 'Completa y verifica los 3 ejercicios de Capstone Spring'],
     ['En `aurora-spring-ms` en producción, ¿cuál de los 4 servicios debe exponerse al tráfico externo de clientes y por qué?', '¿Qué tres elementos en tu repositorio demuestran madurez real en microservicios más allá de que el código compile?'],
     ['Spring Boot 4.x', 'Spring Cloud Gateway', 'Resilience4j', 'Kafka', 'PostgreSQL', 'Docker Compose'],

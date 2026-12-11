@@ -1,4 +1,4 @@
-# Libros relevantes para Academia Floci
+# Libros relevantes para FaroLab
 
 ## Libros clave (leídos/analizados)
 
@@ -98,4 +98,4 @@ Para actualizar el contenido a 2026, buscar:
 
 ## Libros NO relevantes para el sitio
 
-Los libros de otras categorías (Electrónica, Física, Matemáticas, IA/ML, C/C++, Python, Android/Kotlin, Flutter, JavaScript/Node, Diseño UI/UX, Videojuegos, Seguridad/Hacking, etc.) no son directamente relevantes para Academia Floci, que se enfoca en Java/Spring/Microservicios.
+Los libros de otras categorías (Electrónica, Física, Matemáticas, IA/ML, C/C++, Python, Android/Kotlin, Flutter, JavaScript/Node, Diseño UI/UX, Videojuegos, Seguridad/Hacking, etc.) no son directamente relevantes para FaroLab, que se enfoca en Java/Spring/Microservicios.

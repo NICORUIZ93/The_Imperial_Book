@@ -662,7 +662,7 @@ export const RENUMBERING_STEPS: RenumberingStep[] = [
   },
 ];
 
-export const RENUMBERING_VERSION_KEY = 'imperial-book-renumbering-version';
+export const RENUMBERING_VERSION_KEY = 'farolab-renumbering-version';
 
 function translateKey(key: string, map: Record<number, number>): string {
   const match = /^(\d+):(.*)$/s.exec(key);

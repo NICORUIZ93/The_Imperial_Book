@@ -12,11 +12,11 @@ Este manual explica **qué hace cada pieza**, **por qué está diseñada así**,
 | [web/.dockerignore](../web/.dockerignore) | Lista de exclusión de Docker | Evita copiar `node_modules`, `dist` o `.git` al contexto de build (ahorra cientos de MB y acelera el build en ARM64). |
 | [web/nginx/default.conf](../web/nginx/default.conf) y [cabeceras-seguridad.conf](../web/nginx/cabeceras-seguridad.conf) | Configuración del servidor web interno (va DENTRO de la imagen) | Sirve la SPA en el puerto `8080`, activa `gzip`, define caché, cabeceras de seguridad en cada ruta y expone `/healthz`. Al ir en la imagen, funciona igual en Docker Compose y en Kubernetes. |
 | [infra/caddy/Caddyfile](caddy/Caddyfile) | Configuración del *reverse proxy* público | Recibe tráfico en `:80/:443`, comprime (`zstd`/`gzip`), emite logs JSON, reenvía a `web:8080` y publica sus métricas en el puerto interno `:2020` (el API de administración `:2019` queda cerrado). |
-| [infra/docker-compose.yml](docker-compose.yml) | Orquestador de los 6 contenedores | Define servicios, red aislada `imperial-net`, volúmenes persistentes, *healthchecks* y límites de RAM. |
+| [infra/docker-compose.yml](docker-compose.yml) | Orquestador de los 6 contenedores | Define servicios, red aislada `farolab-net`, volúmenes persistentes, *healthchecks* y límites de RAM. |
 | [infra/prometheus/prometheus.yml](prometheus/prometheus.yml) | Configuración de recolección de métricas | Indica a Prometheus qué objetivos *scrapear* cada 15 segundos (`node-exporter`, `cadvisor`, `caddy`). |
 | [infra/prometheus/reglas.yml](prometheus/reglas.yml) | Alertas | Temperatura alta (la placa no tiene ventilador), disco casi lleno, memoria baja, objetivos caídos y errores 5xx. |
 | [infra/grafana/provisioning/](grafana/provisioning/) y [infra/grafana/dashboards/orangepi.json](grafana/dashboards/orangepi.json) | Aprovisionamiento automático de Grafana | Conecta Grafana con Prometheus y carga el tablero «Orange Pi · FaroLab» (temperatura, CPU, RAM, disco, red, contenedores y tráfico de la página). |
-| [infra/.env.example](.env.example) | Plantilla de variables (sin claves) | Muestra qué variables existen. El `.env` real vive FUERA del repositorio, en `~/.config/imperial-book/.env` del usuario `deploy`; si no existe, el CD lo crea con una contraseña aleatoria. |
+| [infra/.env.example](.env.example) | Plantilla de variables (sin claves) | Muestra qué variables existen. El `.env` real vive FUERA del repositorio, en `~/.config/farolab/.env` del usuario `deploy`; si no existe, el CD lo crea con una contraseña aleatoria. |
 | [infra/scripts/bootstrap-orangepi.sh](scripts/bootstrap-orangepi.sh) | Script de aprovisionamiento inicial en Kali | Instala Docker, crea el usuario `deploy`, configura el firewall `ufw` y activa `fail2ban`. |
 | [.github/workflows/cd-orangepi.yml](../.github/workflows/cd-orangepi.yml) | Pipeline de despliegue continuo (CD) | En cada `push` a `main`: GitHub valida, prueba y compila la imagen (arm64 + amd64) y la publica en GHCR; después la Orange Pi solo la descarga, reinicia la pila y verifica `/healthz`. |
 | [infra/GUIA_ORANGE_PI_KALI.md](GUIA_ORANGE_PI_KALI.md) | Guía rápida de puesta en marcha | Pasos ordenados para la primera instalación en la placa. |
@@ -28,8 +28,8 @@ Este manual explica **qué hace cada pieza**, **por qué está diseñada así**,
 ### A. Flujo de una petición web (usuario → página)
 1. El usuario en la LAN abre `http://IP_ORANGE_PI:8888/curso/electronica-i/6`.
 2. **Firewall:** ojo, los puertos que publica Docker (`8888`, `3001`) no pasan por `ufw`; Docker crea sus propias reglas. `ufw` protege los servicios instalados directamente en la placa. Por eso Prometheus se publica solo en `127.0.0.1`.
-3. **Caddy (`imperial-proxy`, puerto 8888 → 80 interno)** recibe la petición, registra el acceso en JSON y hace `reverse_proxy web:8080` por la red interna Docker `imperial-net`.
-4. **Nginx (`imperial-web`, puerto 8080)** busca el archivo en `/usr/share/nginx/html`. Como `/curso/electronica-i/6` es una ruta de Angular (no un archivo físico), `try_files $uri $uri/ /index.html` devuelve `index.html`, y Angular carga luego el Markdown y los SVGs desde `/content/...`.
+3. **Caddy (`farolab-proxy`, puerto 8888 → 80 interno)** recibe la petición, registra el acceso en JSON y hace `reverse_proxy web:8080` por la red interna Docker `farolab-net`.
+4. **Nginx (`farolab-web`, puerto 8080)** busca el archivo en `/usr/share/nginx/html`. Como `/curso/electronica-i/6` es una ruta de Angular (no un archivo físico), `try_files $uri $uri/ /index.html` devuelve `index.html`, y Angular carga luego el Markdown y los SVGs desde `/content/...`.
 
 ### B. Flujo de observabilidad (hardware/contenedores → dashboards)
 1. **`node-exporter`** (con la red del host, para ver las interfaces reales) lee `/proc` y `/sys` del host para medir CPU, RAM, red, disco y temperatura de la Orange Pi.
@@ -56,7 +56,7 @@ Este manual explica **qué hace cada pieza**, **por qué está diseñada así**,
 ### Caso 1 · Actualizar cursos, textos, estilos o código Angular
 - **Dónde:** `web/public/content/` (cursos y SVGs) o `web/src/` (componentes Angular).
 - **Cómo:** Edita, valida localmente (`npm run validate:content && npm test -- --watch=false`) y haz `git push origin main`.
-- **Qué pasa:** El workflow `.github/workflows/cd-orangepi.yml` detecta cambios en `web/**`, reconstruye `imperial-web` en la Orange Pi y valida `/healthz` automáticamente.
+- **Qué pasa:** El workflow `.github/workflows/cd-orangepi.yml` detecta cambios en `web/**`, actualiza `farolab-web` en la Orange Pi y valida `/healthz` automáticamente.
 
 ### Caso 2 · Publicar con un dominio propio y HTTPS automático
 - **Dónde:** `infra/caddy/Caddyfile`
@@ -72,17 +72,17 @@ Este manual explica **qué hace cada pieza**, **por qué está diseñada así**,
 ### Caso 4 · Ajustar RAM si tu Orange Pi tiene poca memoria (1 GB) o mucha (4–8 GB)
 - **Dónde:** `infra/docker-compose.yml` (sección `deploy.resources.limits.memory`).
 - **Si tienes 1 GB de RAM:** Puedes comentar temporalmente `cadvisor` (consume ~192 MB) y `grafana` cuando no estés midiendo, o usar `128M` en `web` y `192M` en `prometheus`.
-- **Aplicar:** `docker compose --env-file ~/.config/imperial-book/.env -f infra/docker-compose.yml up -d --remove-orphans`
+- **Aplicar:** `docker compose --env-file ~/.config/farolab/.env -f infra/docker-compose.yml up -d --remove-orphans`
 
 ### Caso 5 · Cambiar la contraseña de Grafana
-- **Dónde:** `~/.config/imperial-book/.env` del usuario `deploy` (en la Orange Pi, nunca en el repo). El siguiente despliegue aplica la clave nueva con `grafana cli admin reset-admin-password`.
+- **Dónde:** `~/.config/farolab/.env` del usuario `deploy` (en la Orange Pi, nunca en el repo). El siguiente despliegue aplica la clave nueva con `grafana cli admin reset-admin-password`.
 - **Cómo:** Edita `GRAFANA_ADMIN_PASSWORD` y recrea solo Grafana:
   ```bash
-  docker compose --env-file ~/.config/imperial-book/.env -f infra/docker-compose.yml up -d --force-recreate grafana
+  docker compose --env-file ~/.config/farolab/.env -f infra/docker-compose.yml up -d --force-recreate grafana
   ```
 
 ### Caso 6 · Agregar un nuevo servicio (ej. API Node/FastAPI o base de datos PostgreSQL)
-1. **En `infra/docker-compose.yml`:** Agrega el nuevo servicio (ej. `api`) conectado a `networks: [imperial-net]`. Si usa DB, monta un volumen nombrado para persistencia.
+1. **En `infra/docker-compose.yml`:** Agrega el nuevo servicio (ej. `api`) conectado a `networks: [farolab-net]`. Si usa DB, monta un volumen nombrado para persistencia.
 2. **En `infra/caddy/Caddyfile`:** Enruta `/api/*` al nuevo servicio antes del `reverse_proxy web:8080`:
    ```caddyfile
    handle /api/* {
@@ -90,7 +90,7 @@ Este manual explica **qué hace cada pieza**, **por qué está diseñada así**,
    }
    ```
 3. **En `infra/prometheus/prometheus.yml`:** Agrega el *job* de métricas del nuevo servicio si expone `/metrics`.
-4. **Aplicar:** `docker compose --env-file ~/.config/imperial-book/.env -f infra/docker-compose.yml up -d --build`
+4. **Aplicar:** `docker compose --env-file ~/.config/farolab/.env -f infra/docker-compose.yml up -d --build`
 
 ### Caso 7 · Cambiar qué hace el pipeline CI/CD
 - **Dónde:** `.github/workflows/cd-orangepi.yml` (despliegue en placa) y `.github/workflows/ci.yml` (pruebas en la nube de GitHub).
@@ -102,7 +102,7 @@ Este manual explica **qué hace cada pieza**, **por qué está diseñada así**,
 
 ### Comandos esenciales en la Orange Pi (como usuario `deploy`)
 ```bash
-cd /opt/imperial-book
+cd /opt/farolab
 
 # Ver estado de todos los contenedores y healthchecks
 docker compose -f infra/docker-compose.yml ps
@@ -115,7 +115,7 @@ docker compose -f infra/docker-compose.yml logs -f --tail=100
 docker compose -f infra/docker-compose.yml logs -f caddy
 
 # Reconstruir manualmente tras un cambio local
-docker compose --env-file ~/.config/imperial-book/.env -f infra/docker-compose.yml up -d --build
+docker compose --env-file ~/.config/farolab/.env -f infra/docker-compose.yml up -d --build
 
 # Apagar todo limpiamente (conserva volúmenes de Grafana y Prometheus)
 docker compose -f infra/docker-compose.yml down
@@ -125,7 +125,11 @@ docker compose -f infra/docker-compose.yml down
 
 | Síntoma | Causa probable | Cómo verificar y resolver |
 |---|---|---|
-| La web responde `502 Bad Gateway` | `imperial-web` está arrancando o falló | `docker compose -f infra/docker-compose.yml logs web` y `curl -i http://127.0.0.1:8888/healthz`. |
+| La web responde `502 Bad Gateway` | `farolab-web` está arrancando o falló | `docker compose -f infra/docker-compose.yml logs web` y `curl -i http://127.0.0.1:8888/healthz`. |
+
+### Migrar una instalación anterior
+
+El despliegue automático copia `~/.config/imperial-book/.env` a `~/.config/farolab/.env` si la nueva ruta todavía no existe. En instalaciones manuales, copia ese archivo con sus permisos antes de levantar la pila nueva. Conserva el checkout antiguo y no elimines volúmenes Docker hasta validar que FaroLab responde correctamente; esta guía no ejecuta cambios en la Orange Pi.
 | No abre desde tu Mac (`Connection refused`) | UFW bloqueó el puerto o Caddy no corre | En la placa: `docker compose -f infra/docker-compose.yml ps` y `ss -tulpn | grep 8888`. |
 | `docker build` muy lento o falla por RAM (solo si compilas en la placa con `--build`) | Orange Pi con poca RAM compilando Angular | Crea un *swapfile* de 2 GB temporal (`sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`). |
 | Se llena el disco / microSD | Imágenes viejas de Docker acumuladas | Ejecuta `docker system df` y limpia con `docker image prune -af` (no borra volúmenes activos). |

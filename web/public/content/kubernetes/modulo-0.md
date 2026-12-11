@@ -56,9 +56,9 @@ minikube addons enable metrics-server
 minikube addons list
 
 # 3. Cargar una imagen local sin subirla a Docker Hub y exponer el Service
-minikube image load imperial-web:local
+minikube image load farolab-web:local
 kubectl apply -f infra/k8s/
-minikube service imperial-web -n imperial-book --url
+minikube service farolab-web -n farolab --url
 # (O en otra terminal `minikube tunnel` para exponer LoadBalancer / Ingress en localhost)
 ```
 

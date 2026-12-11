@@ -25,7 +25,16 @@ describe('OfflineLibraryService', () => {
 
     expect(service.status('java').state).toBe('saved');
     expect(service.status('java').done).toBe(2);
-    expect(JSON.parse(localStorage.getItem('imperial-book.offline-tracks') ?? '[]')).toEqual(['java']);
+    expect(JSON.parse(localStorage.getItem('farolab.offline-tracks') ?? '[]')).toEqual(['java']);
+  });
+
+  it('restaura los cursos descargados con la clave anterior y la migra', () => {
+    localStorage.setItem('imperial-book.offline-tracks', '["java"]');
+
+    const service = TestBed.inject(OfflineLibraryService);
+
+    expect(service.status('java').state).toBe('saved');
+    expect(localStorage.getItem('farolab.offline-tracks')).toBe('["java"]');
   });
 
   it('marca error si falla la descarga de una lección', async () => {
