@@ -1,10 +1,16 @@
-# Formato de capítulo
+# Formatos de capítulo durante la migración
 
-Cada capítulo tiene seis temas, en este orden:
+El estándar general está en [`ESTANDAR.md`](ESTANDAR.md). Este documento describe los dos formatos que el validador
+todavía admite durante la transición: el formato heredado de seis temas y el formato vigente de tres secciones.
+Usa el formato vigente para contenido nuevo.
+
+## Formato heredado de seis temas
+
+Los capítulos existentes de este formato tienen seis temas, en este orden:
 
 1. **Antes necesitas** — las reglas que usa el capítulo (tabla numerada R1, R2…) y prácticas de diagnóstico.
    Si algo no se ha enseñado antes, se enseña aquí o el tema se mueve a un capítulo posterior. No se supone nada.
-2. **Explicación** — video elegido con `docs/SELECCION_VIDEOS.md`, definición y método citando el libro
+2. **Explicación** — video elegido con [los criterios de selección](REFERENCIAS.md#videos-criterios-de-seleccion), definición y método citando el libro
    (enlace `libro:<id>#<página>`), un ejemplo en bloque ```pasos y, si aporta, una **animación**.
 3. **Subir de nivel** — 4–6 bloques ```pasos; cada nivel agrega una sola cosa («Lo nuevo»).
 4. **Tu práctica** — bloques ```practica calificados, con solución en campos `paso:`.
@@ -56,13 +62,16 @@ Aprobado por Nicolás el 8 dic 2026 («así se deben hacer las cosas»):
 6. **Se muestra publicado** en la página real, no en un borrador aparte.
 7. La última parte se llama «De la documentación» y enlaza la documentación oficial.
 
-## Formato definitivo (8 dic 2026): tema → explicación → ejemplos
+## Formato vigente: Explicación → Ejemplos → Comprueba que funciona
 
-Decisión de Nicolás: cada tema tiene solo **Explicación** y **Ejemplos** (`####`). Sin ejercicios, preguntas ni retos: en vez de ejercicios, más temas.
+Cada tema tiene exactamente tres secciones `####`, en este orden: **Explicación**, **Ejemplos** y
+**Comprueba que funciona**. No agregues ejercicios, preguntas ni retos como secciones independientes.
 
 - Todo está dentro de la página: el estudiante no tiene que salir y el curso funciona sin conexión.
   No se ponen enlaces a lo que se puede explicar aquí; los externos solo van en una línea
   `**Para ir más allá:**`.
-- Sin secciones de relleno (nada de «¿Qué método es?», «De la documentación», tablas de contexto).
+- «Comprueba que funciona» indica los pasos observables de verificación; no es un cuestionario.
 - Muchos ejemplos que suben de a un escalón.
-- El validador (`scripts/quality-rules.mjs`, `revisarTemas`) lo revisa en cada capítulo con `#### Explicación`.
+- En cursos de programación, «Ejemplos» incluye animación de código vivo y los ejemplos muestran código completo
+  con su resultado.
+- El validador (`scripts/quality-rules.mjs`, `revisarTemas`) comprueba estas tres secciones por tema.

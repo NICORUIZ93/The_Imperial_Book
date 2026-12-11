@@ -10,6 +10,7 @@ on:
     paths:
       - "web/**"
       - "infra/**"
+      - "!infra/**/*.md"
       - ".github/workflows/cd-orangepi.yml"
   workflow_dispatch:
 

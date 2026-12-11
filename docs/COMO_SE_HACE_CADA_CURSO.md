@@ -1,10 +1,15 @@
 # Cómo se hace cada curso de FaroLab
 
-Este documento explica, curso por curso, cómo se está escribiendo y comprobando el contenido en el formato nuevo. Sirve para retomar el trabajo, para revisar un capítulo o para hacer un curso nuevo igual.
+Este documento describe el flujo y el estado de cada curso, y sirve para retomar o revisar su contenido.
 
-Última actualización: 9 de diciembre de 2026.
+Última actualización: 11 de diciembre de 2026.
 
-## 1. Lo que es igual en todos los cursos
+El estándar único está en [`ESTANDAR.md`](ESTANDAR.md). Esta guía describe el flujo por curso. La app aún admite
+capítulos existentes con el formato heredado de seis temas; sus reglas están en
+[`FORMATO_CAPITULO.md`](FORMATO_CAPITULO.md). El formato vigente de tres secciones es el objetivo para contenido
+nuevo y para las migraciones.
+
+## 1. Formato vigente de programación
 
 ### 1.1 Forma de un capítulo
 
@@ -64,7 +69,8 @@ Si algo no se puede ejecutar donde se trabaja:
 ### 1.4 Cómo se produce un curso
 
 1. **Temario.** Se escribe la lista de capítulos y temas con nombres oficiales (o se usa el que dio Nicolás).
-2. **Instrucciones.** Se escribe un archivo de instrucciones del curso (copias en `docs/metodo/`).
+2. **Instrucciones.** Se consultan las instrucciones específicas consolidadas en
+   [`METODO_CURSOS.md`](METODO_CURSOS.md), junto con el estándar vigente.
 3. **Agentes en paralelo.** El curso se reparte en 2 a 4 agentes por rangos de capítulos. Cada uno tiene su laboratorio y no toca el repositorio. El primero deja el proyecto base para los demás.
 4. **Entrega por capítulo.** Cada agente entrega el `modulo-N.md`, el archivo de animaciones con su lista, y los datos del índice (título, descripción, temas).
 5. **Integración.** Se copian los capítulos, se registran las animaciones, se actualiza `web/src/app/tracks/<curso>.track.ts` y se sincronizan los índices.
@@ -144,7 +150,7 @@ Casos especiales:
 | Dato | Valor |
 |---|---|
 | Carpeta | `web/public/content/spring-boot/` |
-| Temario | Capítulos 0 a 18 (lista completa en `docs/metodo/INSTRUCCIONES-SB.md`) |
+| Temario | Capítulos 0 a 18 (lista completa en `docs/METODO_CURSOS.md`, sección Spring Boot) |
 | Versión | Java 25, Spring Boot 4.2.0, Gradle 9.9.3, PostgreSQL 17, Redis 8, RabbitMQ 4, Kafka 4.1.1 |
 | Proyecto del curso | `reparto-api` (paquete `co.reparto.api`), que crece capítulo a capítulo |
 | Animaciones | `spring-boot-00.ts` … `spring-boot-18.ts` |
@@ -168,7 +174,7 @@ Casos especiales:
 | Dato | Valor |
 |---|---|
 | Carpeta | `web/public/content/spring-microservices/` |
-| Temario | Capítulos 0 a 15 (lista completa en `docs/metodo/INSTRUCCIONES-MS.md`) |
+| Temario | Capítulos 0 a 15 (lista completa en `docs/METODO_CURSOS.md`, sección Microservicios con Spring) |
 | Versión | Spring Boot 4.2.0, Spring Cloud 2026.0.0, Kafka 4.1.1, Redis 8, PostgreSQL 17 |
 | Proyecto del curso | `reparto-ms`: `reparto-api` partido en `pedidos-service` (8081), `conductores-service` (8082), `notificaciones-service` (8083) y `gateway` (8080) |
 | Animaciones | `microservicios-00.ts` … |
@@ -192,7 +198,7 @@ Casos especiales:
 | Dato | Valor |
 |---|---|
 | Carpeta | `web/public/content/flutter/` |
-| Temario | Capítulos 0 a 19 (lista completa en `docs/metodo/INSTRUCCIONES-FL.md`) |
+| Temario | Capítulos 0 a 19 (lista completa en `docs/METODO_CURSOS.md`, sección Flutter) |
 | Versión | Flutter 3.50, Dart 3.14 |
 | Proyecto del curso | `reparto_app`: la app de los conductores de Reparto (lista de pedidos, detalle, marcar entregado) |
 | Animaciones | `flutter-00.ts` … |
@@ -214,7 +220,7 @@ Estado: escritos 0, 1, 2, 10, 11 y 12; ninguno publicado todavía.
 |---|---|---|
 | Máquina de la nube (Linux) | Angular, Java, Spring, Docker, Flutter web y pruebas | 2 procesadores, poco disco, se reinicia a veces |
 | Mac de Nicolás | iOS en simulador, Docker con Colima, minikube | Claude no puede escribir en su Terminal: Nicolás pega los comandos |
-| Orange Pi | Donde queda publicado FaroLab (`http://192.168.2.21:8888`) | Solo despliegue |
+| Orange Pi | Donde queda publicado FaroLab (`http://IP_ORANGE_PI:8888`) | Solo despliegue; ver la [guía operativa](../infra/GUIA_ORANGE_PI_KALI.md) |
 
 Cómo se hace una prueba en el simulador del Mac:
 
@@ -230,17 +236,7 @@ El simulador se llama «iPhone FaroLab» (iPhone 17 Pro, iOS 27.2). La foto qued
 
 ## 4. Archivos de método
 
-En `docs/metodo/` están las instrucciones exactas que recibieron los agentes:
-
-| Archivo | Qué define |
-|---|---|
-| `INSTRUCCIONES.md` | Formato base del capítulo, animaciones y laboratorio (Angular) |
-| `INSTRUCCIONES-EJEMPLOS.md` | Cómo debe ser cada ejemplo: archivos completos y su resultado |
-| `INSTRUCCIONES-HEXAGONAL.md` | La explicación en tres párrafos y la parte 2 de Clean Code |
-| `INSTRUCCIONES-COMPRUEBA.md` | La sección «Comprueba que funciona» |
-| `INSTRUCCIONES-CC.md` | Clean Code, parte 1 |
-| `INSTRUCCIONES-SB.md` | Spring Boot: reglas y temario |
-| `INSTRUCCIONES-MS.md` | Microservicios: reglas y temario |
-| `INSTRUCCIONES-FL.md` | Flutter: reglas y temario |
+Las instrucciones históricas específicas por curso se consolidaron en
+[METODO_CURSOS.md](METODO_CURSOS.md); para trabajo nuevo prevalece el [estándar actual](ESTANDAR.md).
 
 Nota: las instrucciones más viejas todavía mencionan la línea «Fuente» y los bloques `pasos`. Las dos cosas se quitaron después; manda lo que dice este documento.

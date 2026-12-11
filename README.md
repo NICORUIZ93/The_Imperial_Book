@@ -37,11 +37,18 @@ npm run e2e
 | `web/public/content/<curso>/modulo-N.md` | lecciones en Markdown |
 | `web/src/app/tracks/*.track.ts` | definición de módulos por curso |
 | `web/public/content/topic-index.json` | índice de temas por curso y módulo |
-| `docs/PLANTILLA_CURSO.md` | plantilla académica única de los cursos |
-| `docs/PLAN_PLANTILLA.md` | plan para llevar todos los cursos a la plantilla |
-| `docs/PENDIENTES.md` | lista de arreglos pendientes |
+| `docs/ESTANDAR.md` | estándar vigente para crear y revisar contenido |
+| `docs/PLAN.md` | plan activo y tareas pendientes del repositorio |
+| `docs/COMO_SE_HACE_CADA_CURSO.md` | flujo de trabajo y estado por curso |
+| `docs/METODO_CURSOS.md` | instrucciones específicas consolidadas por curso |
+| `docs/REFERENCIAS.md` | libros, recursos, repositorios y material de referencia |
 | `docs/PROJECT_FAROLOGISTICA_360.md` | arquitectura y ruta transversal del proyecto logístico en los cursos |
-| `docs/referencias/` | libros, repos y herramientas de referencia |
+
+## Operación en Orange Pi
+
+- [Guía operativa](infra/GUIA_ORANGE_PI_KALI.md): acceso, puertos, despliegues, parámetros, diagnóstico y recuperación.
+- [Manual de infraestructura](infra/MANUAL_INFRAESTRUCTURA.md): arquitectura y responsabilidades de cada archivo.
+- [Guía completa en PDF](docs/GUIA_ORANGE_PI_FAROLAB.pdf): versión consolidada para consultar o imprimir.
 
 ## Licencia
 

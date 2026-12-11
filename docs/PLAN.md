@@ -1,8 +1,10 @@
-# Pendientes del proyecto
+# Plan maestro del proyecto FaroLab
 
-> Estándar de contenido: [`PLANTILLA_CURSO.md`](PLANTILLA_CURSO.md) · Plan de migración: [`PLAN_PLANTILLA.md`](PLAN_PLANTILLA.md).
+> Estándar vigente: [`ESTANDAR.md`](ESTANDAR.md). Este archivo es la lista central de tareas activas.
 
-Lista generada en la revisión completa del 2026-11-24. Marcar con `[x]` al cerrar cada punto.
+Revisado el 11 de diciembre de 2026. Los planes curriculares y diseños de proyectos específicos (por ejemplo,
+`PLAN_DE_TRABAJO.md`, `COURSE_DESIGN_MICROSERVICIOS_JAVA_SPRING_BOOT.md` y `PROJECT_FAROLOGISTICA_360.md`) se
+mantienen como referencias de alcance limitado; no sustituyen este plan ni el estándar vigente.
 
 ## P1 · Contenido (prioridad Java, Spring Boot, Microservicios)
 
@@ -17,7 +19,7 @@ Lista generada en la revisión completa del 2026-11-24. Marcar con `[x]` al cerr
 - [ ] **Microservicios con Spring Boot: ampliar módulos 7–15.** Los módulos iniciales tienen ejemplos desarrollados; los posteriores aún son breves para el curso más completo de arquitectura distribuida.
 - [ ] **Microservicios con Node.js (16 módulos): ampliar.** ~1.300 palabras por módulo; M12–M15 anuncian 5 temas y desarrollan 4.
 - [ ] **Alinear lo que se anuncia con lo que se escribe en todos los cursos.** El conteo histórico halló 85 de 319 módulos; en la auditoría actual Spring Boot quedó alineado y se corrigió el único desfase detectado en Microservicios con Spring Boot M15. La validación automatizada track/Markdown ahora cubre estos dos cursos Spring; falta recalcular y revisar los demás cursos.
-- [ ] **Aplicar el formato único a todos los cursos.** Hoy conviven al menos 4 estructuras; el estilo nuevo (Mecanismo, Regla práctica) solo está en 7 módulos de Java y 3 de Spring Boot.
+- [ ] **Completar la transición al formato vigente.** El validador todavía admite capítulos heredados con el formato de seis temas descrito en `FORMATO_CAPITULO.md`. Migrar curso por curso y retirar esa compatibilidad solo cuando ya no existan capítulos que la usen.
 - [ ] **Agregar pantallazos reales.** Solo Control 1 tiene imágenes; el resto usa Mermaid o visuales HTML.
 
 ## P2 · Índice y navegación
@@ -29,7 +31,7 @@ Lista generada en la revisión completa del 2026-11-24. Marcar con `[x]` al cerr
 
 - [ ] **Decidir qué hacer con los 34 visuales HTML sin usar** (de 63; ~9,5 MB, 23 de Java): enlazarlos desde su lección o moverlos a la rama `archivo`.
 - [ ] **Reducir el peso de los visuales** (~800 KB cada uno por fuentes incrustadas).
-- [x] **Piloto de visuales animados** con Dashmotion y Animdiagram (ver `docs/referencias/REPOS_HERRAMIENTAS.md`).
+- [x] **Piloto de visuales animados** con Dashmotion y Animdiagram (ver [referencias](REFERENCIAS.md#repositorios-y-herramientas)).
 - [ ] **Extender las figuras animadas** a más temas de Java, Spring Boot y Microservicios.
 
 ## P4 · Repositorio y herramientas
@@ -43,7 +45,7 @@ Lista generada en la revisión completa del 2026-11-24. Marcar con `[x]` al cerr
 - [x] **Limpiar `.gitignore`.** (2026-12-04: sin referencias a skills inexistentes.)
 - [x] **Carpetas vacías:** `scripts/tests/` y `docs/course-design/`. (2026-12-04: retiradas.)
 - [x] **Actualizar el comentario de `web/src/app/course-data.ts`.** (2026-12-04: corregido; Cloud tiene 36 módulos, 0–35.)
-- [ ] **Actualizar `docs/CONTENT_AUDIT_2026-05-22.md`** o reemplazarlo por esta lista.
+- [x] **Consolidar el plan activo y archivar la auditoría inicial.** (2026-12-11: `PLAN.md` reemplaza las listas generales anteriores; la auditoría de referencia se conserva en `docs/historico/`.)
 
 ## P5 · Código de la app
 
